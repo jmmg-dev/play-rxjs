@@ -951,7 +951,7 @@
     "isNewHint": "New in RxJS 7"
   },
   "seo": {
-    "homeTitle": "Play RxJS — Interactive RxJS documentation with live examples",
+    "homeTitle": "Play RxJS — RxJS documentation with live examples",
     "homeDescription": "Learn RxJS with a friendly documentation: observables, subjects and 140+ operators explained with editable examples you can run in real time.",
     "categoryTitle": "{title} — RxJS explained with live examples",
     "operatorTitle": "{name} — RxJS {category} with live example",
