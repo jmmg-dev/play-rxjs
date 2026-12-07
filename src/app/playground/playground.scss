@@ -232,11 +232,11 @@
   background: transparent;
   color: var(--muted);
   cursor: pointer;
-  &:hover:not(:disabled) {
+  &:hover:not([aria-disabled="true"]) {
     color: var(--pink);
     background: rgba(242, 153, 251, 0.08);
   }
-  &:disabled {
+  &[aria-disabled="true"] {
     opacity: 0.35;
     cursor: default;
   }
@@ -315,4 +315,17 @@
   .pg__static pre {
     font-size: 13px;
   }
+}
+
+/* Keyboard help: only shown while the editor has focus (it is also its aria-describedby) */
+.pg__keys {
+  display: none;
+  margin: 0;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  border-top: 1px solid rgba(242, 153, 251, 0.12);
+}
+.pg__editor:focus-within .pg__keys {
+  display: block;
 }

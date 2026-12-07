@@ -31,6 +31,8 @@ export interface EditorHandle {
 interface EditorOptions {
   doc: string;
   label: string;
+  /** Id of the element that explains the editor's keys (Tab indents, Esc then Tab leaves) */
+  describedBy?: string;
   onChange: (value: string) => void;
   onRun: () => void;
 }
@@ -123,7 +125,11 @@ export function createEditor(parent: HTMLElement, options: EditorOptions): Edito
           ...completionKeymap,
           indentWithTab,
         ]),
-        EditorView.contentAttributes.of({ 'aria-label': options.label, spellcheck: 'false' }),
+        EditorView.contentAttributes.of({
+          'aria-label': options.label,
+          ...(options.describedBy ? { 'aria-describedby': options.describedBy } : {}),
+          spellcheck: 'false',
+        }),
         EditorView.updateListener.of((update) => {
           if (update.docChanged && !silent) options.onChange(update.state.doc.toString());
         }),

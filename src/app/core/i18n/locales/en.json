@@ -867,6 +867,7 @@
     "console": "Console",
     "preview": "Sandbox",
     "editorLabel": "Editable code example",
+    "editorKeys": "Tab indents the code. To leave the editor, press Esc and then Tab.",
     "loadingEditor": "Loading editor…",
     "modified": "modified",
     "running": "running",
@@ -952,7 +953,7 @@
   },
   "seo": {
     "homeTitle": "Play RxJS — RxJS documentation with live examples",
-    "homeDescription": "Learn RxJS with a friendly documentation: observables, subjects and 140+ operators explained with editable examples you can run in real time.",
+    "homeDescription": "Learn RxJS with a friendly documentation: observables, subjects and {count} operators explained with editable examples you can run in real time.",
     "categoryTitle": "{title} — RxJS explained with live examples",
     "operatorTitle": "{name} — RxJS {category} with live example",
     "operatorTitleConcept": "{name} — RxJS {category}",

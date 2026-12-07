@@ -1,7 +1,7 @@
 import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CATEGORIES, getCategory, OPERATOR_CATEGORIES, TOTAL_ITEMS } from '../content/catalog';
+import { CATEGORIES, getCategory, OPERATOR_CATEGORIES, TOTAL_OPERATORS } from '../content/catalog';
 import { LANGS } from '../content/model';
 import { I18n } from '../core/i18n/i18n.service';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
@@ -29,7 +29,7 @@ export class HomePage {
   protected readonly author = AUTHOR;
   protected readonly paymentMethods = PAYMENT_METHODS;
   protected readonly stats = [
-    { value: TOTAL_ITEMS, label: 'ui.stats.operators' },
+    { value: TOTAL_OPERATORS, label: 'ui.stats.operators' },
     { value: CATEGORIES.length, label: 'ui.stats.sections' },
     { value: LANGS.length, label: 'ui.stats.languages' },
   ];
@@ -53,7 +53,7 @@ export class HomePage {
       this.i18n.lang();
       this.seo.update({
         title: this.i18n.t('seo.homeTitle'),
-        description: this.i18n.t('seo.homeDescription'),
+        description: this.i18n.t('seo.homeDescription', { count: TOTAL_OPERATORS }),
         path: '',
       });
     });

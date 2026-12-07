@@ -258,7 +258,8 @@ pre {
   &:active {
     transform: translateY(1px) scale(0.98);
   }
-  &:disabled {
+  &:disabled,
+  &[aria-disabled="true"] {
     opacity: 0.45;
     cursor: not-allowed;
   }

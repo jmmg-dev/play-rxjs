@@ -57,7 +57,8 @@ describe('Playground', () => {
     expect(el.querySelector('.pg__code')?.innerHTML).toContain('tok-');
     expect(el.querySelector('.pg__static')?.getAttribute('aria-label')).toContain('of');
     expect(el.querySelector('.pg__info')).toBeNull();
-    expect(resetButton().disabled).toBe(true);
+    expect(resetButton().getAttribute('aria-disabled')).toBe('true');
+    expect(resetButton().disabled).toBe(false); // still reachable with Tab
     expect(el.querySelector('.pg__empty')?.textContent).toBeTruthy();
   });
 
@@ -103,12 +104,21 @@ describe('Playground', () => {
     local.destroy();
   });
 
+  it('describes how to leave the editor with the keyboard', async () => {
+    const help = el.querySelector('.pg__keys')!;
+    expect(help.id).toBeTruthy();
+    expect(el.querySelector('.pg__static')?.getAttribute('aria-describedby')).toBe(help.id);
+    await loadEditor();
+    expect(el.querySelector('.cm-content')?.getAttribute('aria-describedby')).toBe(help.id);
+    expect(el.querySelector('.pg__run')?.getAttribute('aria-keyshortcuts')).toBe('Control+Enter');
+  });
+
   it('marks the example as modified after editing and restores it with Reset', async () => {
     const view = await loadEditor();
     view.dispatch({ changes: { from: 0, insert: '// edited\n' } });
     await fixture.whenStable();
     expect(el.querySelector('.pg__modified')).not.toBeNull();
-    expect(resetButton().disabled).toBe(false);
+    expect(resetButton().getAttribute('aria-disabled')).toBe('false');
     resetButton().click();
     await fixture.whenStable();
     expect(el.querySelector('.pg__modified')).toBeNull();

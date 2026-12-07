@@ -91,6 +91,7 @@ export class Playground {
       this.editor = createEditor(this.cmHost().nativeElement, {
         doc: this.current() ?? this.code(),
         label: `${this.i18n.t('ui.editorLabel')}: ${this.name()}`,
+        describedBy: `pg-keys-${this.name()}`,
         onChange: (value) => this.current.set(value),
         onRun: () => this.run(),
       });

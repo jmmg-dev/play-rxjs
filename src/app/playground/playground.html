@@ -27,7 +27,7 @@
         type="button"
         class="btn btn--ghost btn--sm"
         (click)="reset()"
-        [disabled]="!modified() && !running() && !logs().length"
+        [attr.aria-disabled]="!modified() && !running() && !logs().length"
         [attr.aria-label]="'ui.reset' | t"
       >
         <app-icon name="reset" [size]="15" />
@@ -49,6 +49,7 @@
         class="btn btn--primary btn--sm pg__run"
         (click)="run()"
         title="Ctrl + Enter"
+        aria-keyshortcuts="Control+Enter"
       >
         <app-icon name="play" [size]="15" />
         {{ 'ui.run' | t }}
@@ -83,6 +84,7 @@
         aria-readonly="false"
         tabindex="0"
         [attr.aria-label]="('ui.editorLabel' | t) + ': ' + name()"
+        [attr.aria-describedby]="'pg-keys-' + name()"
         (pointerdown)="focusEditor()"
         (focus)="focusEditor()"
       >
@@ -95,6 +97,7 @@
         ><code>@for (line of lines(); track $index) {<span [innerHTML]="line"></span>}</code></pre>
       </div>
     }
+    <p class="pg__keys" [id]="'pg-keys-' + name()">{{ 'ui.editorKeys' | t }}</p>
   </div>
 
   <div
@@ -118,7 +121,7 @@
         type="button"
         class="pg__clear"
         (click)="clear()"
-        [disabled]="!logs().length"
+        [attr.aria-disabled]="!logs().length"
         [attr.aria-label]="'ui.clear' | t"
         [attr.title]="'ui.clear' | t"
       >
