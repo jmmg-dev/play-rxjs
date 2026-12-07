@@ -22,11 +22,22 @@ obs$
   min: {
     code: `import { min, of } from 'rxjs';
 
-const obs$ = of(1, 2, 3, 4, 5);
+interface IProduct {
+  name: string;
+  price: number;
+}
 
-obs$
-  .pipe(min())
-  .subscribe((data: number) => console.log(data));`,
+const products$ = of<IProduct[]>(
+  { name: 'Keyboard', price: 49 },
+  { name: 'Mouse', price: 19 },
+  { name: 'Monitor', price: 189 },
+  { name: 'USB cable', price: 7 },
+);
+
+// With a comparator, min works on objects: here, the cheapest product
+products$
+  .pipe(min((a: IProduct, b: IProduct) => a.price - b.price))
+  .subscribe((p: IProduct) => console.log('Cheapest: ' + p.name + ' (' + p.price + ' €)'));`,
   },
   reduce: {
     code: `import { of, reduce } from 'rxjs';

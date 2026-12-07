@@ -8,7 +8,7 @@ export const SITE_NAME = 'Play RxJS';
 
 export const AUTHOR = {
   name: 'Juan Manuel Muñoz González',
-  jobTitle: 'Front End Architect',
+  jobTitle: 'Solution Architect',
   linkedin: 'https://www.linkedin.com/in/juan-manuel-muñoz-gonzález',
   web: 'https://jmmg.dev',
   repo: 'https://github.com/jmmg-dev/play-rxjs',

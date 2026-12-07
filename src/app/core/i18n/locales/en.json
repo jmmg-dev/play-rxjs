@@ -160,8 +160,8 @@
     },
     "raceWith": {
       "title": "raceWith",
-      "description": "<p>The <b>raceWith</b> operator is the <b>pipeable version</b> of race. The source observable <b>competes</b> with the observables you pass to it: the <b>first one to emit wins</b>, and all the others are unsubscribed.</p>",
-      "example": "<p>In this example, we simulate three servers with different response times.</p>"
+      "description": "<p>The <b>raceWith</b> operator is the <b>pipeable version</b> of race. The source observable <b>competes</b> with the observables you pass to it: the <b>first one to emit wins</b>, from then on only its values reach the subscriber, and all the others are <b>unsubscribed</b>, which also cancels their pending work (HTTP requests, timers…).</p><p>The difference with <b>race</b> is where you use it. race is a <b>creation function</b> that receives every competitor as an argument; raceWith goes <b>inside pipe()</b>, so the observable you are already working with takes part in the race. That makes it a good fit for chains of operators, for example adding a <b>fallback</b> or a <b>timeout</b> to a request without wrapping it.</p><p>Only the <b>first emission</b> counts: an observable that completes or errors without emitting does not win, but an error that arrives <b>first</b> does win and is propagated. raceWith replaces the old operator form of race, removed in RxJS 7.</p>",
+      "example": "<p>The API answers after 1.5 seconds, but the fallback emits at 0.8 seconds, so it wins and the API request is cancelled: only the cached data is printed. Change the API delay to 500 to see the opposite result.</p>"
     },
     "zip": {
       "title": "zip",
@@ -500,8 +500,8 @@
     },
     "min": {
       "title": "min",
-      "description": "<p>The <b>min</b> operator in RxJS is used to find the <b>minimum value</b> emitted by an observable. This operator compares all emitted values and returns the lowest one.</p>",
-      "example": "<p>min emits 1, the lowest value, when the observable completes.</p>"
+      "description": "<p>The <b>min</b> operator waits for the source to <b>complete</b> and then emits a <b>single value</b>: the smallest one it has seen. Until the source completes it emits nothing, so it does not work on infinite streams such as interval or fromEvent unless you limit them first with take, takeUntil or similar.</p><p>Without arguments it compares numbers with <b>&lt;</b>. You can pass a <b>comparator function</b> <b>(a, b) =&gt; number</b>, like the one used by Array.prototype.sort, to find the minimum of <b>objects</b> by any property: the cheapest product, the oldest date, the shortest name. When several values tie, min keeps the <b>first</b> one.</p><p>If the source completes <b>without emitting</b>, min completes without emitting either. Under the hood it is a <b>reduce</b> that keeps the lowest value, so if you also need the running minimum after every value, use <b>scan</b> with the same comparison instead.</p>",
+      "example": "<p>The source emits four products. min compares them by price with the comparator and, when the source completes, emits only the cheapest one: the USB cable at 7 €.</p>"
     },
     "reduce": {
       "title": "reduce",
@@ -545,8 +545,8 @@
     },
     "publishLast": {
       "title": "publishLast",
-      "description": "<p>The <b>publishLast</b> operator is like multicast with an <b>AsyncSubject</b>: it shares the source but only emits the <b>last value</b>, and only when the source <b>completes</b>. It is <b>deprecated</b> in favour of <b>connectable</b> with an AsyncSubject.</p>",
-      "example": "<p>The source emits 0 to 3, but both subscribers only receive the last value, 3, when the source completes.</p>"
+      "description": "<p>The <b>publishLast</b> operator is like multicast with an <b>AsyncSubject</b>: it shares a single subscription to the source among all subscribers but only emits the <b>last value</b>, and only when the source <b>completes</b>. If the source errors, every subscriber receives the error; if it completes without emitting, they only receive the completion.</p><p>It returns a <b>ConnectableObservable</b>: nothing happens until you call <b>connect()</b>. Unlike publish, publishReplay or publishBehavior, the AsyncSubject <b>remembers the final result</b>, so subscribers that arrive <b>after the source has completed</b> still receive that last value straight away. This made it useful to share the result of a one-off operation, such as a calculation or a request, among several consumers.</p><p>It is <b>deprecated</b> since RxJS 7 and will be removed in version 8. The replacement is <b>connectable(source$, { connector: () =&gt; new AsyncSubject() })</b> or, if you do not need to control when it connects, <b>share({ connector: () =&gt; new AsyncSubject() })</b>.</p>",
+      "example": "<p>The source emits 0 to 3 every half second, but subscriber A only receives 3, when the source completes. Subscriber B arrives at 3 seconds, after the source has completed, and still receives 3 immediately. The comment at the end shows the equivalent code without the deprecated operator.</p>"
     },
     "publishReplay": {
       "title": "publishReplay",
@@ -615,8 +615,8 @@
     },
     "mapTo": {
       "title": "mapTo",
-      "description": "<p>The <b>mapTo</b> operator in RxJS replaces each value emitted by an observable with a specific value you provide.</p>",
-      "example": "<p>In this example, with the mapTo operator, we replace all values from the observable with the value <b>strawberry</b>.</p>"
+      "description": "<p>The <b>mapTo</b> operator replaces <b>every value</b> emitted by the source with the <b>same constant value</b>. It does not look at the incoming value: it only cares about <b>when</b> the source emits, which makes it handy to turn events (clicks, ticks, messages) into a fixed signal such as <b>1</b>, <b>true</b> or an action name.</p><p>The key difference with <b>map</b> is that the argument of mapTo is <b>evaluated only once</b>, when the pipe is created. <b>mapTo(new Date())</b> emits the very same date forever, whereas <b>map(() =&gt; new Date())</b> creates a new one for each value. The same happens with objects: every emission shares the same reference.</p><p>mapTo is <b>deprecated</b> since RxJS 7 and will be removed in version 8. Replace <b>mapTo(x)</b> with <b>map(() =&gt; x)</b>: it behaves the same for constants and makes it explicit when the value has to be recalculated.</p>",
+      "example": "<p>Both subscriptions receive three ticks, one per second. mapTo prints the same time three times because now() ran only once, when the pipe was built; map calls now() on every tick and prints a different time each second.</p>"
     },
     "mergeMap": {
       "title": "mergeMap",

@@ -156,11 +156,16 @@ userService
   .subscribe((data: IUser[]) => console.log(data));`,
   },
   mapTo: {
-    code: `import { from, mapTo } from 'rxjs';
+    code: `import { interval, map, mapTo, take } from 'rxjs';
 
-from(['orange', 'lemon', 'melon'])
-  .pipe(mapTo('strawberry'))
-  .subscribe((data: string) => console.log(data));`,
+const now = () => new Date().toISOString().slice(11, 19);
+const ticks$ = interval(1000).pipe(take(3));
+
+// mapTo evaluates its argument only once: every tick gets the same time
+ticks$.pipe(mapTo(now())).subscribe((time: string) => console.log('mapTo -> ' + time));
+
+// map runs the function on every value: each tick gets the current time
+ticks$.pipe(map(() => now())).subscribe((time: string) => console.log('map   -> ' + time));`,
   },
   mergeMap: {
     code: `import { delay, from, mergeMap, of } from 'rxjs';

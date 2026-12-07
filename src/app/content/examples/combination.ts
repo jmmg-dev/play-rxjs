@@ -147,14 +147,14 @@ const obs3$ = of(3, 4, 5);
 race(obs1$, obs2$, obs3$).subscribe((data) => console.log(data));`,
   },
   raceWith: {
-    code: `import { delay, of, raceWith } from 'rxjs';
+    code: `import { delay, map, of, raceWith, timer } from 'rxjs';
 
-const slow$ = of('slow server').pipe(delay(2000));
-const fast$ = of('fast server').pipe(delay(500));
-const medium$ = of('medium server').pipe(delay(1000));
+// Change 1500 to 500 and run again: the API wins the race
+const api$ = of('Fresh data from the API').pipe(delay(1500));
+const fallback$ = timer(800).pipe(map(() => 'Cached data: the API took too long'));
 
-// The first observable to emit wins, the rest are unsubscribed
-slow$.pipe(raceWith(fast$, medium$)).subscribe((winner: string) => console.log(winner));`,
+// raceWith goes inside pipe(), so the request itself takes part in the race
+api$.pipe(raceWith(fallback$)).subscribe((data: string) => console.log(data));`,
   },
   startWith: {
     code: `import { delay, of, startWith } from 'rxjs';

@@ -95,9 +95,17 @@ const source$ = interval(500).pipe(
 ) as ConnectableObservable<number>;
 
 source$.subscribe((n: number) => console.log('Subscriber A -> ' + n));
-source$.subscribe((n: number) => console.log('Subscriber B -> ' + n));
+source$.connect();
 
-source$.connect();`,
+// B arrives after the source has completed and still receives the last value
+setTimeout(() => {
+  source$.subscribe((n: number) => console.log('Late subscriber B -> ' + n));
+}, 3000);
+
+// Modern equivalent (RxJS 7+), without the deprecated operator:
+// const last$ = connectable(interval(500).pipe(take(4)), {
+//   connector: () => new AsyncSubject<number>(),
+// });`,
   },
   publishReplay: {
     code: `import { ConnectableObservable, interval, publishReplay, take } from 'rxjs';
