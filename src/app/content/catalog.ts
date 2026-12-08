@@ -184,6 +184,15 @@ export const CATEGORIES: Category[] = [
   },
 ];
 
+/**
+ * Pages outside the documentation catalog: the free playground (code shared by link, so it is
+ * not indexed) and the page that explains the MCP server.
+ */
+export const TOOL_PAGES = [
+  { path: 'playground', indexable: false },
+  { path: 'mcp', indexable: true },
+] as const;
+
 export const GROUPS: GroupKey[] = ['fundamentals', 'operators', 'subjects', 'practice'];
 
 export const OPERATOR_CATEGORIES = CATEGORIES.filter((c) => c.group === 'operators');

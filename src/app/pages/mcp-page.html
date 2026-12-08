@@ -1,0 +1,106 @@
+<div class="page mcp">
+  <header class="mcp__hero">
+    <p class="eyebrow">{{ 'mcpPage.eyebrow' | t }}</p>
+    <h1 class="mcp__title">{{ 'mcpPage.title' | t }}</h1>
+    <p class="prose mcp__lead">{{ 'mcpPage.lead' | t }}</p>
+    <div class="mcp__endpoint">
+      <span class="mcp__endpoint-label">{{ 'mcpPage.endpoint' | t }}</span>
+      <code class="mono">{{ url }}</code>
+      <button
+        type="button"
+        class="btn btn--primary btn--sm"
+        (click)="copy('url', url)"
+        [attr.aria-label]="('mcpPage.copy' | t) + ': ' + url"
+      >
+        <app-icon [name]="copied() === 'url' ? 'check' : 'copy'" [size]="15" />
+        {{ (copied() === 'url' ? 'mcpPage.copied' : 'mcpPage.copy') | t }}
+      </button>
+    </div>
+    <span class="visually-hidden" aria-live="polite">{{
+      copied() ? ('mcpPage.copied' | t) : ''
+    }}</span>
+  </header>
+
+  <section class="mcp__section" aria-labelledby="features-title">
+    <h2 id="features-title">{{ 'mcpPage.featuresTitle' | t }}</h2>
+    <div class="mcp__features">
+      @for (f of features; track f.key) {
+        <article class="mcp__feature glass">
+          <span class="mcp__icon"><app-icon [name]="f.icon" [size]="22" /></span>
+          <h3>{{ 'mcpPage.features.' + f.key + '.title' | t }}</h3>
+          <p>{{ 'mcpPage.features.' + f.key + '.text' | t }}</p>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="mcp__section" aria-labelledby="install-title">
+    <h2 id="install-title">{{ 'mcpPage.installTitle' | t }}</h2>
+    <p class="prose">{{ 'mcpPage.installText' | t }}</p>
+    <div class="mcp__clients">
+      @for (client of clients; track client.id) {
+        <article class="mcp__client">
+          <h3>{{ 'mcpPage.clients.' + client.id + '.title' | t }}</h3>
+          <p>{{ 'mcpPage.clients.' + client.id + '.text' | t }}</p>
+          <div class="mcp__code">
+            <pre><code class="mono">{{ client.code }}</code></pre>
+            <button
+              type="button"
+              class="mcp__copy"
+              (click)="copy(client.id, client.code)"
+              [attr.aria-label]="
+                ('mcpPage.copy' | t) + ': ' + ('mcpPage.clients.' + client.id + '.title' | t)
+              "
+            >
+              <app-icon [name]="copied() === client.id ? 'check' : 'copy'" [size]="15" />
+            </button>
+          </div>
+        </article>
+      }
+      <article class="mcp__client">
+        <h3>{{ 'mcpPage.clients.other.title' | t }}</h3>
+        <p>{{ 'mcpPage.clients.other.text' | t }}</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="mcp__section" aria-labelledby="examples-title">
+    <h2 id="examples-title">{{ 'mcpPage.examplesTitle' | t }}</h2>
+    <ul class="mcp__examples">
+      @for (i of examples; track i) {
+        <li class="glass">
+          <app-icon name="terminal" [size]="16" />
+          <span>{{ 'mcpPage.examples.' + i | t }}</span>
+        </li>
+      }
+    </ul>
+    <p class="prose mcp__flow">{{ 'mcpPage.flow' | t }}</p>
+  </section>
+
+  <section class="mcp__section" aria-labelledby="tools-title">
+    <h2 id="tools-title">{{ 'mcpPage.toolsTitle' | t }}</h2>
+    <p class="prose">{{ 'mcpPage.toolsText' | t }}</p>
+    <dl class="mcp__tools">
+      @for (tool of tools; track tool) {
+        <div>
+          <dt class="mono">{{ tool }}</dt>
+          <dd>{{ 'mcpPage.tools.' + tool | t }}</dd>
+        </div>
+      }
+    </dl>
+  </section>
+
+  <section class="mcp__section mcp__privacy glass" aria-labelledby="privacy-title">
+    <span class="mcp__icon"><app-icon name="shield" [size]="22" /></span>
+    <div>
+      <h2 id="privacy-title">{{ 'mcpPage.privacyTitle' | t }}</h2>
+      <p>{{ 'mcpPage.privacyText' | t }}</p>
+    </div>
+  </section>
+
+  <div class="mcp__cta">
+    <a class="btn btn--primary" [routerLink]="nav.link('playground')">
+      <app-icon name="play" [size]="16" /> {{ 'mcpPage.ctaPlayground' | t }}
+    </a>
+  </div>
+</div>

@@ -949,15 +949,112 @@
       "error": "Error",
       "time": "Time"
     },
-    "isNewHint": "New in RxJS 7"
+    "isNewHint": "New in RxJS 7",
+    "tools": {
+      "title": "Tools",
+      "playground": "Playground",
+      "mcp": "MCP for your AI assistant"
+    }
   },
   "seo": {
     "homeTitle": "Play RxJS — RxJS documentation with live examples",
-    "homeDescription": "Learn RxJS with a friendly documentation: observables, subjects and {count} operators explained with editable examples you can run in real time.",
+    "homeDescription": "Learn RxJS with editable examples you run live: observables, subjects and {count} operators. And with its MCP server, right inside your AI assistant.",
     "categoryTitle": "{title} — RxJS explained with live examples",
     "operatorTitle": "{name} — RxJS {category} with live example",
     "operatorTitleConcept": "{name} — RxJS {category}",
-    "keywords": "RxJS, RxJS documentation, reactive programming, observables, RxJS operators, RxJS examples, RxJS playground, Angular",
-    "imageAlt": "Play RxJS: interactive RxJS documentation with live, editable examples"
+    "keywords": "RxJS, RxJS documentation, reactive programming, observables, RxJS operators, RxJS examples, RxJS playground, RxJS MCP, MCP server, Angular",
+    "imageAlt": "Play RxJS: interactive RxJS documentation with live, editable examples and an MCP server"
+  },
+  "mcpPanel": {
+    "eyebrow": "New · MCP server",
+    "title": "Play RxJS inside your AI assistant",
+    "text": "Connect Claude, Cursor or VS Code to Play RxJS: describe what you want to do and get the right operators, find deprecated APIs and bugs in your code (like subscriptions that are never cancelled) and open every solution in the playground with its marble diagrams.",
+    "cta": "Install the MCP",
+    "playground": "Open the playground",
+    "demoUser": "A search box that cancels the previous request",
+    "demoTool": "play-rxjs · find_operators",
+    "demoAnswer": "debounceTime + distinctUntilChanged + switchMap → open it in the playground"
+  },
+  "playgroundPage": {
+    "title": "Playground",
+    "description": "Write, paste or open RxJS code from a link, run it in the browser and see the marble diagrams of the operators it uses.",
+    "lead": "Write or paste RxJS code, run it and share it with a link. Below you will find the operators it uses, with their marble diagrams.",
+    "fromLink": "This code comes from a link. Review it before pressing Run: it runs only in your browser, isolated from the page.",
+    "invalidLink": "The link does not contain valid code, so the default example is shown.",
+    "copyLink": "Copy link",
+    "copied": "Link copied",
+    "usedTitle": "Operators in your code",
+    "usedHint": "Each diagram shows how the operator works on its own. Click an operator to open its page.",
+    "useInstead": "use",
+    "mcpTitle": "Use it from your AI assistant",
+    "mcpText": "With the Play RxJS MCP server, Claude, Cursor or VS Code open your code here, ready to run.",
+    "mcpCta": "See the MCP"
+  },
+  "mcpPage": {
+    "seoTitle": "RxJS MCP server for Claude, Cursor and VS Code",
+    "seoDescription": "Free MCP server for RxJS: your AI assistant finds the right operators, detects deprecated APIs and subscription bugs, and opens the code in the Play RxJS playground.",
+    "eyebrow": "MCP server",
+    "title": "Play RxJS in your AI assistant",
+    "lead": "Connect Claude, Cursor, VS Code or any MCP client to Play RxJS. Your assistant will choose the right operators, spot deprecated APIs and bugs in your RxJS code, and open every example in the playground with its marble diagrams.",
+    "endpoint": "Server URL",
+    "copy": "Copy",
+    "copied": "Copied",
+    "featuresTitle": "What it does",
+    "features": {
+      "find": {
+        "title": "Finds the right operators",
+        "text": "Describe what you want to do, in English or Spanish, and get the operators for it (never deprecated ones). A single operator comes with its page and an example; a combination, with a playground link that shows it working."
+      },
+      "review": {
+        "title": "Reviews your code",
+        "text": "Detects deprecated operators and APIs with their replacement, and common bugs: subscriptions that are never cancelled, subscribe() inside another subscribe() or a loop, shareReplay without refCount, mergeMap in a search box or operators that never emit."
+      },
+      "playground": {
+        "title": "Shows it in the playground",
+        "text": "Every suggestion and fix comes with a link that opens your code in the playground, ready to run, with the marble diagrams of its operators. Before changing your files, the assistant asks whether you want to see it on the web first or apply it directly."
+      }
+    },
+    "installTitle": "Installation",
+    "installText": "It is a remote server: there is nothing to download, and no account or API key is needed. Add the URL to your client:",
+    "clients": {
+      "claudeCode": {
+        "title": "Claude Code",
+        "text": "Run this in your terminal:"
+      },
+      "claude": {
+        "title": "Claude (desktop and web)",
+        "text": "Settings → Connectors → Add custom connector, with the name Play RxJS and this URL:"
+      },
+      "cursor": {
+        "title": "Cursor",
+        "text": "Add it to ~/.cursor/mcp.json (or to .cursor/mcp.json in your project):"
+      },
+      "vscode": {
+        "title": "VS Code (GitHub Copilot)",
+        "text": "Add it to .vscode/mcp.json in your project:"
+      },
+      "other": {
+        "title": "Other clients",
+        "text": "Any client that supports remote MCP servers (Streamable HTTP) works with the server URL."
+      }
+    },
+    "examplesTitle": "Try asking",
+    "examples": {
+      "0": "I need a search box that waits until the user stops typing and cancels the previous request.",
+      "1": "Review user.service.ts: is anything deprecated or leaking subscriptions?",
+      "2": "What is the difference between concatMap and exhaustMap? Show me both in the playground."
+    },
+    "flow": "The assistant answers with the operators, the links to their pages and a playground link with the code for your case, and asks whether you want to see it on playrxjs.com before applying it.",
+    "toolsTitle": "Tools",
+    "toolsText": "You don't have to call them: your assistant uses them on its own when you ask about RxJS.",
+    "tools": {
+      "find_operators": "Suggests the operators for a task described in natural language, with their pages and a runnable example.",
+      "analyze_code": "Finds deprecated APIs and bugs in RxJS code, each one with its explanation, its fix and the page that explains it.",
+      "playground_link": "Creates a link that opens the given code in the playground, with the marble diagrams of its operators.",
+      "get_operator": "Documentation of an operator: what it does, whether it is deprecated and what replaces it."
+    },
+    "privacyTitle": "Privacy",
+    "privacyText": "The code you send is analyzed in memory and discarded: it is neither stored nor executed on the server. Playground links carry the code in the part of the URL after #, which browsers never send to the server.",
+    "ctaPlayground": "Open the playground"
   }
 }

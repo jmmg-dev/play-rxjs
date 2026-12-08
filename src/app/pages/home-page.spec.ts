@@ -23,6 +23,26 @@ describe('HomePage', () => {
     );
   });
 
+  it('presents the MCP server in the description, the keywords and the JSON-LD', async () => {
+    await render('es');
+    const head = TestBed.inject(DOCUMENT).head;
+    expect(head.querySelector('meta[name="description"]')?.getAttribute('content')).toContain(
+      'servidor MCP',
+    );
+    expect(head.querySelector('meta[name="keywords"]')?.getAttribute('content')).toContain(
+      'MCP RxJS',
+    );
+    const graph = JSON.parse(head.querySelector('script#ld-json')!.textContent!)['@graph'];
+    expect(graph).toContainEqual(
+      expect.objectContaining({
+        '@type': 'SoftwareApplication',
+        '@id': 'https://playrxjs.com/mcp#app',
+        url: 'https://playrxjs.com/es/mcp',
+        author: { '@id': 'https://playrxjs.com/#author' },
+      }),
+    );
+  });
+
   it('shows the stats and links every operator category', async () => {
     const el = await render('en');
     expect(el.querySelectorAll('.stats__item')).toHaveLength(3);
@@ -52,5 +72,14 @@ describe('HomePage', () => {
     expect(kofi.rel).toBe('noopener');
     expect(kofi.classList).toContain('btn--primary');
     expect(kofi.textContent).toContain('Invítame a un café en Ko-fi');
+  });
+
+  it('promotes the MCP server with links to its page and the playground', async () => {
+    const el = await render('es');
+    const panel = el.querySelector('.mcp-panel')!;
+    expect(panel.querySelector('h2')?.id).toBe('mcp-title');
+    const links = [...panel.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    expect(links).toEqual(['/es/mcp', '/es/playground']);
+    expect(panel.querySelector('.mcp-panel__demo')?.getAttribute('aria-hidden')).toBe('true');
   });
 });

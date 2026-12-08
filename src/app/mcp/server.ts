@@ -1,0 +1,182 @@
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { z } from 'zod';
+import { Lang } from '../content/model';
+import { analyzeCode, Finding } from './analyze';
+import { docDescription, docTitle, docUrl, getDoc, playgroundUrl } from './docs';
+import { findOperators, Suggestion } from './find';
+
+export const MCP_VERSION = '1.0.0';
+
+export const INSTRUCTIONS = `Play RxJS (https://playrxjs.com) is an interactive RxJS 7.8 documentation in English and Spanish. Use these tools for any RxJS question and answer in the user's language (pass lang: "es" for Spanish, "en" otherwise).
+
+- Never recommend deprecated operators or APIs.
+- To choose operators for a task, call find_operators. When the answer is a single operator, give its page link and its playground link; when it is a combination of operators, give only the playground link. Once you write code adapted to the user's project, call playground_link with that code and share the link so they can run it and see it on playrxjs.com.
+- To review code, call analyze_code and explain every finding with its links. Prepare the fixed code and call playground_link with it.
+- Before applying any change to the user's files (an operator you suggested, a deprecated API or a problem), always ask whether they want to see it first on playrxjs.com (give the playground link) or apply it directly.`;
+
+const lang = z
+  .enum(['en', 'es'])
+  .optional()
+  .describe('Language of the answer and of the links: "es" for Spanish, "en" (default) otherwise.');
+
+const READ_ONLY = { readOnlyHint: true, destructiveHint: false, openWorldHint: false } as const;
+
+const text = (value: string) => ({ content: [{ type: 'text' as const, text: value }] });
+
+function formatSuggestion(s: Suggestion, index: number, l: Lang): string {
+  const names = s.operators.map((o) => o.id).join(' + ');
+  const lines = [`${index + 1}. ${names} (${s.type})`, `   ${s.explanation}`];
+  if (s.type === 'single') {
+    lines.push(`   ${l === 'es' ? 'Documentación' : 'Docs'}: ${s.pageUrl}`);
+  }
+  if (s.playgroundUrl) {
+    lines.push(
+      `   ${l === 'es' ? 'Ejemplo en el playground' : 'Example in the playground'}: ${s.playgroundUrl}`,
+    );
+  }
+  return lines.join('\n');
+}
+
+function formatFinding(f: Finding): string {
+  return [
+    `- [${f.kind} · ${f.severity}] line ${f.line}: ${f.snippet}`,
+    `  ${f.message}`,
+    `  → ${f.suggestion}`,
+    ...f.docs.map((d) => `  ${d.title}: ${d.url}`),
+  ].join('\n');
+}
+
+/** Creates the Play RxJS MCP server (one instance per request: the server is stateless). */
+export function createMcpServer(): McpServer {
+  const server = new McpServer(
+    {
+      name: 'play-rxjs',
+      title: 'Play RxJS',
+      version: MCP_VERSION,
+      websiteUrl: 'https://playrxjs.com',
+    },
+    { instructions: INSTRUCTIONS },
+  );
+
+  server.registerTool(
+    'find_operators',
+    {
+      title: 'Find RxJS operators',
+      description:
+        'Suggests the RxJS operators (never deprecated ones) for a task described in natural language, in English or Spanish, e.g. "search box that cancels the previous request". Returns the operator pages on playrxjs.com and a playground link with a runnable example.',
+      inputSchema: { goal: z.string().min(3).describe('What the user wants to do.'), lang },
+      annotations: READ_ONLY,
+    },
+    async ({ goal, lang: l = 'en' }) => {
+      const suggestions = await findOperators(goal, l);
+      if (!suggestions.length)
+        return text(
+          'No operator matches this description. Ask the user for more details, or use get_operator with an operator name.',
+        );
+      return text(
+        `${suggestions.map((s, i) => formatSuggestion(s, i, l)).join('\n\n')}\n\nNext: write the code for the user's case and call playground_link with it.`,
+      );
+    },
+  );
+
+  server.registerTool(
+    'get_operator',
+    {
+      title: 'Get an RxJS operator',
+      description:
+        'Documentation of an RxJS operator, concept or subject from playrxjs.com: what it does, whether it is deprecated (and its replacement) and the link to its page.',
+      inputSchema: { name: z.string().min(1).describe('Operator name, e.g. switchMap.'), lang },
+      annotations: READ_ONLY,
+    },
+    async ({ name, lang: l = 'en' }) => {
+      const doc = getDoc(name);
+      if (!doc) return text(`"${name}" is not documented on playrxjs.com. Try find_operators.`);
+      const lines = [`${docTitle(doc, l)} — ${docUrl(l, doc.path)}`, docDescription(doc, l)];
+      if (doc.deprecated) {
+        const replacement = getDoc(doc.deprecated);
+        lines.push(
+          `DEPRECATED (removed in RxJS 8). Use ${doc.deprecated} instead${replacement ? `: ${docUrl(l, replacement.path)}` : ''}.`,
+        );
+      }
+      return text(lines.join('\n\n'));
+    },
+  );
+
+  server.registerTool(
+    'analyze_code',
+    {
+      title: 'Analyze RxJS code',
+      description:
+        'Reviews TypeScript or JavaScript code that uses RxJS: deprecated operators and APIs (with their replacement) and common bugs such as subscriptions that are never cancelled (memory leaks), nested subscribe(), subscribe() in loops, shareReplay without refCount, mergeMap in a search or operators that never emit. Every finding links to the page on playrxjs.com that explains the fix.',
+      inputSchema: { code: z.string().min(1).describe('The code to review.'), lang },
+      annotations: READ_ONLY,
+    },
+    async ({ code, lang: l = 'en' }) => {
+      const findings = analyzeCode(code, l);
+      if (!findings.length)
+        return text(
+          'No deprecated APIs or known problems found. You can still share the code with playground_link.',
+        );
+      return text(
+        `${findings.length} finding(s):\n\n${findings.map(formatFinding).join('\n\n')}\n\nNext: prepare the fixed code and call playground_link with it. Before editing the user's files, ask whether they want to see the fix on playrxjs.com first or apply it directly.`,
+      );
+    },
+  );
+
+  server.registerTool(
+    'playground_link',
+    {
+      title: 'Open code in the Play RxJS playground',
+      description:
+        'Creates a playrxjs.com link that opens the given RxJS code in the playground, where the user can edit and run it and see the marble diagrams of the operators it uses. The code travels in the URL fragment: it is not stored anywhere.',
+      inputSchema: {
+        code: z.string().min(1).max(20000).describe('Self-contained, runnable RxJS code.'),
+        lang,
+      },
+      annotations: READ_ONLY,
+    },
+    async ({ code, lang: l = 'en' }) => text(await playgroundUrl(code, l)),
+  );
+
+  server.registerPrompt(
+    'review',
+    {
+      title: 'Review RxJS code',
+      description: 'Finds deprecated APIs and bugs in RxJS code and offers the fixes.',
+      argsSchema: { code: z.string().describe('Code to review (or a file name).') },
+    },
+    ({ code }) => ({
+      messages: [
+        {
+          role: 'user',
+          content: {
+            type: 'text',
+            text: `Review this RxJS code with the play-rxjs analyze_code tool. Explain each finding with its playrxjs.com links, prepare the fixed code, create a playground_link with it and ask me whether I want to see it on playrxjs.com first or apply it directly.\n\n${code}`,
+          },
+        },
+      ],
+    }),
+  );
+
+  server.registerPrompt(
+    'find',
+    {
+      title: 'Find the right RxJS operators',
+      description: 'Suggests the operators for a task and shows them working in the playground.',
+      argsSchema: { goal: z.string().describe('What you want to do.') },
+    },
+    ({ goal }) => ({
+      messages: [
+        {
+          role: 'user',
+          content: {
+            type: 'text',
+            text: `Use the play-rxjs find_operators tool to choose the RxJS operators for: ${goal}\nThen write the code for my case, create a playground_link with it and ask me whether I want to see it on playrxjs.com first or apply it directly.`,
+          },
+        },
+      ],
+    }),
+  );
+
+  return server;
+}

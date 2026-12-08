@@ -57,6 +57,11 @@ describe('routes', () => {
     expect(el.querySelector('app-marble-diagram')).not.toBeNull();
   });
 
+  it('renders the playground and the MCP pages', async () => {
+    expect((await visit('/es/playground')).querySelector('app-playground-page')).not.toBeNull();
+    expect((await visit('/en/mcp')).querySelector('app-mcp-page')).not.toBeNull();
+  });
+
   it('shows the not found page for unknown items, sections and languages', async () => {
     expect(
       (await visit('/en/operators/transformation/nope')).querySelector('app-not-found-page'),

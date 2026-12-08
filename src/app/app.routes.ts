@@ -39,6 +39,11 @@ export const routes: Routes = [
     resolve: { i18n: i18nResolver },
     children: [
       { path: '', loadComponent: () => import('./pages/home-page').then((m) => m.HomePage) },
+      {
+        path: 'playground',
+        loadComponent: () => import('./pages/playground-page').then((m) => m.PlaygroundPage),
+      },
+      { path: 'mcp', loadComponent: () => import('./pages/mcp-page').then((m) => m.McpPage) },
       ...CATEGORIES.flatMap((category) => [
         { path: category.path, loadComponent: categoryPage, data: { category: category.key } },
         {

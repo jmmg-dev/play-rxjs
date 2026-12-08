@@ -1,4 +1,4 @@
-import { CATEGORIES } from '../content/catalog';
+import { CATEGORIES, TOOL_PAGES } from '../content/catalog';
 import { LANGS } from '../content/model';
 import { localizedUrl } from './seo.service';
 
@@ -10,6 +10,7 @@ import { localizedUrl } from './seo.service';
 export function buildSitemap(): string {
   const paths = [
     '',
+    ...TOOL_PAGES.filter((p) => p.indexable).map((p) => `/${p.path}`),
     ...CATEGORIES.flatMap((c) => [`/${c.path}`, ...c.items.map((i) => `/${c.path}/${i.id}`)]),
   ];
   const urls = paths.flatMap((path) =>

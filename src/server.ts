@@ -5,7 +5,9 @@ import {
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
 import express from 'express';
+import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { join } from 'node:path';
+import { createMcpServer } from './app/mcp/server';
 import { buildSitemap } from './app/core/sitemap';
 import { DEFAULT_LANG, isLang } from './app/content/model';
 
@@ -30,6 +32,65 @@ app.get('/', (req, res) => {
   res.setHeader('Vary', 'Accept-Language, Cookie');
   res.setHeader('Cache-Control', 'private, max-age=0');
   res.redirect(302, `/${lang}`);
+});
+
+/**
+ * MCP server (Streamable HTTP, stateless): one server and transport per request.
+ * CORS is open so browser-based MCP clients can connect; nothing is stored.
+ */
+app.use('/mcp', (req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, GET, OPTIONS');
+  res.setHeader(
+    'Access-Control-Allow-Headers',
+    'Content-Type, Accept, Authorization, Mcp-Session-Id, Mcp-Protocol-Version, Last-Event-ID',
+  );
+  res.setHeader('Access-Control-Expose-Headers', 'Mcp-Session-Id, Mcp-Protocol-Version');
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method === 'OPTIONS') {
+    res.sendStatus(204);
+    return;
+  }
+  next();
+});
+
+app.post('/mcp', express.json({ limit: '200kb' }), async (req, res) => {
+  const server = createMcpServer();
+  const transport = new StreamableHTTPServerTransport({
+    sessionIdGenerator: undefined,
+    enableJsonResponse: true,
+  });
+  res.on('close', () => {
+    void transport.close();
+    void server.close();
+  });
+  try {
+    await server.connect(transport);
+    await transport.handleRequest(req, res, req.body);
+  } catch {
+    if (!res.headersSent)
+      res.status(500).json({
+        jsonrpc: '2.0',
+        error: { code: -32603, message: 'Internal server error' },
+        id: null,
+      });
+  }
+});
+
+/** A browser opening /mcp lands on the page that explains how to install the MCP server. */
+app.get('/mcp', (req, res) => {
+  if (req.accepts(['text/html', 'text/event-stream']) === 'text/html') {
+    const cookie = /(?:^|;\s*)lang=(\w+)/.exec(req.headers.cookie ?? '')?.[1];
+    const lang = isLang(cookie) ? cookie : req.acceptsLanguages('en', 'es') || DEFAULT_LANG;
+    res.redirect(302, `/${lang}/mcp`);
+    return;
+  }
+  res.setHeader('Allow', 'POST');
+  res.status(405).json({
+    jsonrpc: '2.0',
+    error: { code: -32000, message: 'Method not allowed: this MCP server only accepts POST.' },
+    id: null,
+  });
 });
 
 app.get('/sitemap.xml', (_req, res) => {

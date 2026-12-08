@@ -1,0 +1,106 @@
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { createMcpServer, INSTRUCTIONS, MCP_VERSION } from './server';
+
+async function connect() {
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  const server = createMcpServer();
+  const client = new Client({ name: 'test', version: '1.0.0' });
+  await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
+  return client;
+}
+
+const call = async (client: Client, name: string, args: Record<string, unknown>) => {
+  const result = await client.callTool({ name, arguments: args });
+  return (result.content as { type: string; text: string }[])[0].text;
+};
+
+describe('MCP server', () => {
+  let client: Client;
+  beforeEach(async () => (client = await connect()));
+  afterEach(() => client.close());
+
+  it('introduces itself with its instructions', () => {
+    expect(client.getServerVersion()).toMatchObject({ name: 'play-rxjs', version: MCP_VERSION });
+    expect(client.getInstructions()).toBe(INSTRUCTIONS);
+    expect(INSTRUCTIONS).toContain('Never recommend deprecated');
+  });
+
+  it('lists four read-only tools and two prompts', async () => {
+    const { tools } = await client.listTools();
+    expect(tools.map((t) => t.name)).toEqual([
+      'find_operators',
+      'get_operator',
+      'analyze_code',
+      'playground_link',
+    ]);
+    expect(tools.every((t) => t.annotations?.readOnlyHint)).toBe(true);
+    const { prompts } = await client.listPrompts();
+    expect(prompts.map((p) => p.name)).toEqual(['review', 'find']);
+  });
+
+  it('find_operators: combination with only the playground link', async () => {
+    const text = await call(client, 'find_operators', {
+      goal: 'buscador mientras escribe',
+      lang: 'es',
+    });
+    expect(text).toContain('debounceTime + distinctUntilChanged + switchMap (combination)');
+    expect(text).toContain(
+      'Ejemplo en el playground: https://playrxjs.com/es/playground?ref=mcp#code=',
+    );
+    expect(text.split('\n\n')[0]).not.toContain('Documentación');
+    expect(text).toContain('playground_link');
+  });
+
+  it('find_operators: a single operator gets its page', async () => {
+    const text = await call(client, 'find_operators', { goal: 'retry failed requests' });
+    expect(text).toContain('Docs: https://playrxjs.com/en/operators/error/retry?ref=mcp');
+    expect(await call(client, 'find_operators', { goal: 'zzz qqq' })).toContain('No operator');
+  });
+
+  it('get_operator: documentation and the replacement of deprecated ones', async () => {
+    expect(await call(client, 'get_operator', { name: 'switchMap' })).toContain(
+      'https://playrxjs.com/en/operators/transformation/switchMap?ref=mcp',
+    );
+    const pluck = await call(client, 'get_operator', { name: 'pluck', lang: 'es' });
+    expect(pluck).toContain('DEPRECATED');
+    expect(pluck).toContain(
+      'Use map instead: https://playrxjs.com/es/operators/transformation/map?ref=mcp',
+    );
+    expect(await call(client, 'get_operator', { name: 'nope' })).toContain('not documented');
+  });
+
+  it('analyze_code: findings with links, or a clean report', async () => {
+    const text = await call(client, 'analyze_code', { code: `source$.toPromise();` });
+    expect(text).toContain('1 finding(s)');
+    expect(text).toContain('[deprecated · warning] line 1');
+    expect(text).toContain('https://playrxjs.com/en/operators/');
+    expect(await call(client, 'analyze_code', { code: 'of(1).subscribe();' })).toContain(
+      'No deprecated APIs',
+    );
+  });
+
+  it('playground_link: a link with the code in the fragment', async () => {
+    expect(await call(client, 'playground_link', { code: 'of(1)', lang: 'es' })).toMatch(
+      /^https:\/\/playrxjs\.com\/es\/playground\?ref=mcp#code=[\w-]+$/,
+    );
+  });
+
+  it('rejects invalid arguments', async () => {
+    const result = await client.callTool({ name: 'playground_link', arguments: { code: '' } });
+    expect(result.isError).toBe(true);
+  });
+
+  it('prompts ask before applying changes', async () => {
+    const review = await client.getPrompt({
+      name: 'review',
+      arguments: { code: 'x$.subscribe()' },
+    });
+    expect((review.messages[0].content as { text: string }).text).toContain('analyze_code');
+    expect((review.messages[0].content as { text: string }).text).toContain('x$.subscribe()');
+    const find = await client.getPrompt({ name: 'find', arguments: { goal: 'polling' } });
+    expect((find.messages[0].content as { text: string }).text).toContain(
+      'find_operators tool to choose the RxJS operators for: polling',
+    );
+  });
+});

@@ -1,7 +1,7 @@
 {
   "name": "Play RxJS",
   "short_name": "Play RxJS",
-  "description": "Interactive RxJS documentation with live examples",
+  "description": "Interactive RxJS documentation with live examples and an MCP server",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#161117",

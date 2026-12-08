@@ -8,6 +8,7 @@ import {
   Injector,
   inject,
   input,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -41,6 +42,8 @@ export class Playground {
   readonly name = input.required<string>();
   /** HTML that explains what the example does, shown in a collapsible panel. */
   readonly info = input('');
+  /** Emits the code every time the user edits it. */
+  readonly codeChange = output<string>();
 
   private readonly i18n = inject(I18n);
   private readonly injector = inject(Injector);
@@ -92,7 +95,10 @@ export class Playground {
         doc: this.current() ?? this.code(),
         label: `${this.i18n.t('ui.editorLabel')}: ${this.name()}`,
         describedBy: `pg-keys-${this.name()}`,
-        onChange: (value) => this.current.set(value),
+        onChange: (value) => {
+          this.current.set(value);
+          this.codeChange.emit(value);
+        },
         onRun: () => this.run(),
       });
       this.editorReady.set(true);
@@ -142,6 +148,7 @@ export class Playground {
     this.logs.set([]);
     this.current.set(null);
     this.editor?.setValue(this.code());
+    this.codeChange.emit(this.code());
   }
 
   protected clear(): void {

@@ -1,0 +1,82 @@
+<div class="page">
+  <header class="pgp__header">
+    <p class="eyebrow">RxJS 7.8 · Playground</p>
+    <h1 class="pgp__title">{{ 'playgroundPage.title' | t }}</h1>
+    <p class="prose pgp__lead">{{ 'playgroundPage.lead' | t }}</p>
+  </header>
+
+  @if (source() === 'link') {
+    <aside class="callout" role="note">
+      <app-icon name="warning" [size]="18" />
+      <p>{{ 'playgroundPage.fromLink' | t }}</p>
+    </aside>
+  } @else if (source() === 'invalid') {
+    <aside class="callout" role="note">
+      <app-icon name="warning" [size]="18" />
+      <p>{{ 'playgroundPage.invalidLink' | t }}</p>
+    </aside>
+  }
+
+  <section class="pgp__playground" aria-labelledby="playground-title">
+    <div class="pgp__playground-head">
+      <h2 id="playground-title">
+        <app-icon name="bolt" [size]="20" />
+        {{ 'ui.playgroundTitle' | t }}
+      </h2>
+      <button type="button" class="btn btn--secondary btn--sm" (click)="copyLink()">
+        <app-icon [name]="copied() ? 'check' : 'link'" [size]="15" />
+        {{ (copied() ? 'playgroundPage.copied' : 'playgroundPage.copyLink') | t }}
+      </button>
+      <span class="visually-hidden" aria-live="polite">{{
+        copied() ? ('playgroundPage.copied' | t) : ''
+      }}</span>
+    </div>
+    <!-- Recreated when a link loads new code: the editor keeps its own copy of the text -->
+    @for (current of [code()]; track current) {
+      <app-playground [code]="current" name="playground" (codeChange)="onEdit($event)" />
+    }
+  </section>
+
+  @if (used().length) {
+    <section class="pgp__used" aria-labelledby="used-title">
+      <h2 id="used-title">{{ 'playgroundPage.usedTitle' | t }}</h2>
+      <p class="pgp__hint">{{ 'playgroundPage.usedHint' | t }}</p>
+      <ul class="pgp__chips">
+        @for (op of used(); track op.id) {
+          <li>
+            <a class="chip mono" [routerLink]="nav.link(op.path)">{{ op.id }}</a>
+            @if (op.deprecated) {
+              <span class="pgp__deprecated">
+                <span class="badge badge--deprecated">{{ 'ui.deprecated' | t }}</span>
+                @if (replacement(op); as link) {
+                  {{ 'playgroundPage.useInstead' | t }}
+                  <a class="mono" [routerLink]="link">{{ op.deprecated }}</a>
+                }
+              </span>
+            }
+          </li>
+        }
+      </ul>
+
+      @for (m of marbles(); track m.op.id) {
+        <figure class="pgp__marble">
+          <figcaption>
+            <a class="mono" [routerLink]="nav.link(m.op.path)">{{ m.op.id }}</a>
+          </figcaption>
+          <app-marble-diagram [data]="m.data" />
+        </figure>
+      }
+    </section>
+  }
+
+  <aside class="pgp__mcp glass">
+    <span class="pgp__mcp-icon"><app-icon name="plug" [size]="22" /></span>
+    <div>
+      <h2>{{ 'playgroundPage.mcpTitle' | t }}</h2>
+      <p>{{ 'playgroundPage.mcpText' | t }}</p>
+    </div>
+    <a class="btn btn--primary btn--sm" [routerLink]="nav.link('mcp')">
+      {{ 'playgroundPage.mcpCta' | t }} <app-icon name="arrowRight" [size]="15" />
+    </a>
+  </aside>
+</div>

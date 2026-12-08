@@ -1,4 +1,4 @@
-import { CATEGORIES } from '../src/app/content/catalog';
+import { CATEGORIES, TOOL_PAGES } from '../src/app/content/catalog';
 import { LANGS } from '../src/app/content/model';
 import { expect, expectAccessible, test } from './fixtures';
 
@@ -8,6 +8,7 @@ import { expect, expectAccessible, test } from './fixtures';
  */
 const PATHS = [
   '',
+  ...TOOL_PAGES.map((p) => `/${p.path}`),
   ...CATEGORIES.flatMap((c) => [`/${c.path}`, ...c.items.map((i) => `/${c.path}/${i.id}`)]),
 ];
 /** The browser logs the 404 of the document itself; on the error page that one is expected. */
@@ -16,11 +17,15 @@ function ignoreDocument404(errors: string[]): void {
 }
 
 const ROUTES = LANGS.flatMap((lang) => PATHS.map((path) => `/${lang}${path}`));
+/** Tool pages that are not indexable (the playground) stay out of the sitemap. */
+const HIDDEN = new Set(
+  LANGS.flatMap((lang) => TOOL_PAGES.filter((p) => !p.indexable).map((p) => `/${lang}/${p.path}`)),
+);
 
 test('the sitemap lists exactly the routes under test', async ({ request }) => {
   const xml = await (await request.get('/sitemap.xml')).text();
   const locs = [...xml.matchAll(/<loc>https:\/\/playrxjs\.com([^<]*)<\/loc>/g)].map((m) => m[1]);
-  expect(locs.sort()).toEqual([...ROUTES].sort());
+  expect(locs.sort()).toEqual(ROUTES.filter((r) => !HIDDEN.has(r)).sort());
 });
 
 for (const route of ROUTES) {
@@ -44,7 +49,13 @@ test('an unknown page answers with a real 404 and the error page', async ({ page
 
 test.describe('accessibility (axe, serious and critical issues)', () => {
   for (const lang of LANGS) {
-    for (const path of ['', '/operators/transformation', '/operators/transformation/switchMap']) {
+    for (const path of [
+      '',
+      '/mcp',
+      '/playground',
+      '/operators/transformation',
+      '/operators/transformation/switchMap',
+    ]) {
       test(`/${lang}${path}`, async ({ page }) => {
         await page.goto(`/${lang}${path}`);
         await expectAccessible(page);

@@ -9,6 +9,7 @@ import { Nav } from '../core/nav.service';
 import { Seo } from '../core/seo.service';
 import { AUTHOR, PAYMENT_METHODS } from '../core/site';
 import { Icon } from '../shared/icon';
+import { mcpServerSchema } from './mcp-page';
 
 @Component({
   selector: 'app-home-page',
@@ -50,11 +51,13 @@ export class HomePage {
 
   constructor() {
     effect(() => {
-      this.i18n.lang();
+      const lang = this.i18n.lang();
       this.seo.update({
         title: this.i18n.t('seo.homeTitle'),
         description: this.i18n.t('seo.homeDescription', { count: TOTAL_OPERATORS }),
         path: '',
+        // The MCP server is part of the site: search engines can show it with the home page
+        schema: [mcpServerSchema(lang, this.i18n.t('mcpPage.seoDescription'))],
       });
     });
   }

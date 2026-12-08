@@ -53,6 +53,30 @@
     <img src="/images/angular.webp" width="56" height="58" alt="Angular logo" loading="lazy" />
   </div>
 
+  <!-- MCP server -->
+  <section class="mcp-panel glass" aria-labelledby="mcp-title">
+    <div class="mcp-panel__text">
+      <p class="eyebrow"><app-icon name="plug" [size]="14" /> {{ 'mcpPanel.eyebrow' | t }}</p>
+      <h2 id="mcp-title">{{ 'mcpPanel.title' | t }}</h2>
+      <p class="prose">{{ 'mcpPanel.text' | t }}</p>
+      <div class="mcp-panel__ctas">
+        <a class="btn btn--primary" [routerLink]="nav.link('mcp')">
+          {{ 'mcpPanel.cta' | t }} <app-icon name="arrowRight" [size]="16" />
+        </a>
+        <a class="btn btn--ghost" [routerLink]="nav.link('playground')">
+          <app-icon name="play" [size]="16" /> {{ 'mcpPanel.playground' | t }}
+        </a>
+      </div>
+    </div>
+    <!-- Decorative: a sample conversation (the text above already says the same) -->
+    <div class="mcp-panel__demo mono" aria-hidden="true">
+      <p class="mcp-panel__user">&gt; {{ 'mcpPanel.demoUser' | t }}</p>
+      <p class="mcp-panel__tool">⏺ {{ 'mcpPanel.demoTool' | t }}</p>
+      <p class="mcp-panel__answer">{{ 'mcpPanel.demoAnswer' | t }}</p>
+      <p class="mcp-panel__link">playrxjs.com/playground#code=…</p>
+    </div>
+  </section>
+
   <!-- Features -->
   <section class="section" aria-labelledby="features-title">
     <h2 id="features-title" class="section__title">{{ 'ui.features.title' | t }}</h2>

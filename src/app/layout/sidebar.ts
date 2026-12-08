@@ -108,6 +108,21 @@ import { Icon } from '../shared/icon';
             }
           </div>
         }
+        <div class="group">
+          <p class="group__title">{{ 'ui.tools.title' | t }}</p>
+          @for (tool of tools; track tool.path) {
+            <a
+              class="cat__link tool-link"
+              [routerLink]="nav.link(tool.path)"
+              routerLinkActive="is-active"
+              ariaCurrentWhenActive="page"
+              (click)="nav.drawerOpen.set(false)"
+            >
+              <app-icon [name]="tool.icon" [size]="16" />
+              <span>{{ 'ui.tools.' + tool.path | t }}</span>
+            </a>
+          }
+        </div>
         <a
           class="support-link"
           [routerLink]="nav.link()"
@@ -208,6 +223,12 @@ import { Icon } from '../shared/icon';
       font-size: 0.93rem;
       &.is-active {
         color: var(--pink);
+      }
+    }
+    .tool-link {
+      flex: none;
+      app-icon {
+        color: var(--cyan);
       }
     }
     .cat__count {
@@ -333,6 +354,10 @@ import { Icon } from '../shared/icon';
 export class Sidebar {
   protected readonly nav = inject(Nav);
   protected readonly groups = GROUPS;
+  protected readonly tools = [
+    { path: 'playground', icon: 'play' },
+    { path: 'mcp', icon: 'plug' },
+  ];
 
   /** Sections the user opened or closed by hand; the rest follow the current page. */
   private readonly toggled = signal<Partial<Record<string, boolean>>>({});

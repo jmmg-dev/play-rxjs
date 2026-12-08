@@ -568,3 +568,66 @@
     transform: scale(1.12);
   }
 }
+
+.mcp-panel {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 2rem;
+  align-items: center;
+  margin: 0 0 4rem;
+  padding: 2.5rem;
+  border-radius: 22px;
+  border-color: rgba(242, 153, 251, 0.35);
+  box-shadow: var(--glow-pink);
+  h2 {
+    margin: 0.6rem 0 1rem;
+  }
+  .eyebrow app-icon {
+    vertical-align: -2px;
+  }
+  @media (max-width: 960px) {
+    grid-template-columns: 1fr;
+  }
+  @media (max-width: 600px) {
+    padding: 1.6rem;
+  }
+}
+
+.mcp-panel__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.mcp-panel__demo {
+  padding: 1.25rem 1.4rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.35);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  p {
+    margin: 0 0 0.6rem;
+  }
+  p:last-child {
+    margin: 0;
+  }
+}
+
+.mcp-panel__user {
+  color: var(--text);
+}
+
+.mcp-panel__tool {
+  color: var(--subtle);
+}
+
+.mcp-panel__answer {
+  color: var(--cyan);
+}
+
+.mcp-panel__link {
+  color: var(--pink);
+  text-decoration: underline;
+}

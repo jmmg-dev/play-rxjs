@@ -949,15 +949,112 @@
       "error": "Error",
       "time": "Tiempo"
     },
-    "isNewHint": "Nuevo en RxJS 7"
+    "isNewHint": "Nuevo en RxJS 7",
+    "tools": {
+      "title": "Herramientas",
+      "playground": "Playground",
+      "mcp": "MCP para tu asistente de IA"
+    }
   },
   "seo": {
     "homeTitle": "Play RxJS — Documentación de RxJS con ejemplos en vivo",
-    "homeDescription": "Aprende RxJS con una documentación amigable: observables, subjects y {count} operadores explicados con ejemplos editables que puedes ejecutar en tiempo real.",
+    "homeDescription": "Aprende RxJS con ejemplos editables que ejecutas en vivo: observables, subjects y {count} operadores. Y con su servidor MCP, también desde tu asistente de IA.",
     "categoryTitle": "{title} — RxJS explicado con ejemplos en vivo",
     "operatorTitle": "{name} — {category} de RxJS con ejemplo en vivo",
     "operatorTitleConcept": "{name} — {category} de RxJS",
-    "keywords": "RxJS, documentación RxJS, programación reactiva, observables, operadores RxJS, ejemplos RxJS, playground RxJS, Angular",
-    "imageAlt": "Play RxJS: documentación interactiva de RxJS con ejemplos editables en vivo"
+    "keywords": "RxJS, documentación RxJS, programación reactiva, observables, operadores RxJS, ejemplos RxJS, playground RxJS, MCP RxJS, servidor MCP, Angular",
+    "imageAlt": "Play RxJS: documentación interactiva de RxJS con ejemplos editables en vivo y servidor MCP"
+  },
+  "mcpPanel": {
+    "eyebrow": "Nuevo · Servidor MCP",
+    "title": "Play RxJS dentro de tu asistente de IA",
+    "text": "Conecta Claude, Cursor o VS Code a Play RxJS: describe lo que quieres hacer y recibe los operadores adecuados, encuentra APIs obsoletas y errores en tu código (como suscripciones que nunca se cancelan) y abre cada solución en el playground con sus diagramas de canicas.",
+    "cta": "Instalar el MCP",
+    "playground": "Abrir el playground",
+    "demoUser": "Un buscador que cancele la petición anterior",
+    "demoTool": "play-rxjs · find_operators",
+    "demoAnswer": "debounceTime + distinctUntilChanged + switchMap → ábrelo en el playground"
+  },
+  "playgroundPage": {
+    "title": "Playground",
+    "description": "Escribe, pega o abre desde un enlace código RxJS, ejecútalo en el navegador y mira los diagramas de canicas de los operadores que usa.",
+    "lead": "Escribe o pega código RxJS, ejecútalo y compártelo con un enlace. Debajo verás los operadores que usa, con sus diagramas de canicas.",
+    "fromLink": "Este código viene de un enlace. Revísalo antes de pulsar Ejecutar: se ejecuta solo en tu navegador, aislado de la página.",
+    "invalidLink": "El enlace no contiene código válido, así que se muestra el ejemplo por defecto.",
+    "copyLink": "Copiar enlace",
+    "copied": "Enlace copiado",
+    "usedTitle": "Operadores de tu código",
+    "usedHint": "Cada diagrama muestra cómo funciona el operador por separado. Pulsa un operador para abrir su página.",
+    "useInstead": "usa",
+    "mcpTitle": "Úsalo desde tu asistente de IA",
+    "mcpText": "Con el servidor MCP de Play RxJS, Claude, Cursor o VS Code abren tu código aquí, listo para ejecutar.",
+    "mcpCta": "Ver el MCP"
+  },
+  "mcpPage": {
+    "seoTitle": "Servidor MCP de RxJS para Claude, Cursor y VS Code",
+    "seoDescription": "Servidor MCP gratuito para RxJS: tu asistente de IA encuentra los operadores adecuados, detecta APIs obsoletas y errores de suscripción, y abre el código en el playground de Play RxJS.",
+    "eyebrow": "Servidor MCP",
+    "title": "Play RxJS en tu asistente de IA",
+    "lead": "Conecta Claude, Cursor, VS Code o cualquier cliente MCP a Play RxJS. Tu asistente elegirá los operadores adecuados, detectará APIs obsoletas y errores en tu código RxJS, y abrirá cada ejemplo en el playground con sus diagramas de canicas.",
+    "endpoint": "URL del servidor",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "featuresTitle": "Qué hace",
+    "features": {
+      "find": {
+        "title": "Encuentra los operadores adecuados",
+        "text": "Describe lo que quieres hacer, en español o en inglés, y recibe los operadores para ello (nunca obsoletos). Si es un solo operador, con su página y un ejemplo; si es una combinación, con un enlace al playground que la muestra funcionando."
+      },
+      "review": {
+        "title": "Revisa tu código",
+        "text": "Detecta operadores y APIs obsoletos con su sustituto, y errores habituales: suscripciones que nunca se cancelan, subscribe() dentro de otro subscribe() o de un bucle, shareReplay sin refCount, mergeMap en un buscador u operadores que nunca emiten."
+      },
+      "playground": {
+        "title": "Te lo enseña en el playground",
+        "text": "Cada sugerencia y cada corrección llegan con un enlace que abre tu código en el playground, listo para ejecutar, con los diagramas de canicas de sus operadores. Antes de tocar tus archivos, el asistente te pregunta si quieres verlo primero en la web o aplicarlo directamente."
+      }
+    },
+    "installTitle": "Instalación",
+    "installText": "Es un servidor remoto: no hay nada que descargar y no necesitas cuenta ni clave. Añade la URL a tu cliente:",
+    "clients": {
+      "claudeCode": {
+        "title": "Claude Code",
+        "text": "Ejecuta esto en tu terminal:"
+      },
+      "claude": {
+        "title": "Claude (escritorio y web)",
+        "text": "Configuración → Conectores → Añadir conector personalizado, con el nombre Play RxJS y esta URL:"
+      },
+      "cursor": {
+        "title": "Cursor",
+        "text": "Añádelo a ~/.cursor/mcp.json (o a .cursor/mcp.json en tu proyecto):"
+      },
+      "vscode": {
+        "title": "VS Code (GitHub Copilot)",
+        "text": "Añádelo a .vscode/mcp.json en tu proyecto:"
+      },
+      "other": {
+        "title": "Otros clientes",
+        "text": "Cualquier cliente compatible con servidores MCP remotos (Streamable HTTP) funciona con la URL del servidor."
+      }
+    },
+    "examplesTitle": "Prueba a pedirle",
+    "examples": {
+      "0": "Necesito un buscador que espere a que el usuario deje de escribir y cancele la petición anterior.",
+      "1": "Revisa user.service.ts: ¿hay algo obsoleto o suscripciones que no se cancelan?",
+      "2": "¿Qué diferencia hay entre concatMap y exhaustMap? Enséñamelos en el playground."
+    },
+    "flow": "El asistente responde con los operadores, los enlaces a sus páginas y un enlace al playground con el código para tu caso, y te pregunta si quieres verlo en playrxjs.com antes de aplicarlo.",
+    "toolsTitle": "Herramientas",
+    "toolsText": "No tienes que llamarlas: tu asistente las usa solo cuando le preguntas por RxJS.",
+    "tools": {
+      "find_operators": "Sugiere los operadores para una tarea descrita en lenguaje natural, con sus páginas y un ejemplo ejecutable.",
+      "analyze_code": "Encuentra APIs obsoletas y errores en código RxJS, cada uno con su explicación, su corrección y la página que lo explica.",
+      "playground_link": "Crea un enlace que abre el código en el playground, con los diagramas de canicas de sus operadores.",
+      "get_operator": "Documentación de un operador: qué hace, si está obsoleto y qué lo sustituye."
+    },
+    "privacyTitle": "Privacidad",
+    "privacyText": "El código que envías se analiza en memoria y se descarta: no se guarda ni se ejecuta en el servidor. Los enlaces al playground llevan el código en la parte de la URL que va tras el #, que los navegadores nunca envían al servidor.",
+    "ctaPlayground": "Abrir el playground"
   }
 }

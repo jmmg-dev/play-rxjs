@@ -100,4 +100,16 @@ describe('Sidebar', () => {
     fixture.detectChanges();
     expect(nav.drawerOpen()).toBe(false);
   });
+
+  it('links the playground and the MCP server in the tools group', async () => {
+    const { el, nav, fixture } = await setup('/es/mcp');
+    const tools = [...el.querySelectorAll<HTMLAnchorElement>('a.tool-link')];
+    expect(tools.map((a) => a.getAttribute('href'))).toEqual(['/es/playground', '/es/mcp']);
+    expect(tools[1].classList).toContain('is-active');
+    expect(tools[0].classList).not.toContain('is-active');
+    nav.drawerOpen.set(true);
+    fixture.detectChanges();
+    tools[0].dispatchEvent(new MouseEvent('click', { cancelable: true }));
+    expect(nav.drawerOpen()).toBe(false);
+  });
 });
