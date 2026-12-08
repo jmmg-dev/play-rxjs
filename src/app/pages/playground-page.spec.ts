@@ -41,17 +41,55 @@ describe('PlaygroundPage', () => {
     );
   });
 
-  it('starts with the example and the operators it uses, with their diagrams', async () => {
-    const { el, fixture } = await render();
+  it('starts with the example and the operators it uses, and runs it', async () => {
+    const { el } = await render();
     expect(el.querySelector('.callout')).toBeNull();
     expect(code(el)).toContain('interval(500)');
     expect(chips(el)).toEqual(['filter', 'interval', 'map', 'take']);
     expect(el.querySelector('a.chip')?.getAttribute('href')).toBe('/en/operators/filtering/filter');
-    await vi.waitFor(() => {
-      fixture.detectChanges();
-      expect(el.querySelectorAll('app-marble-diagram').length).toBeGreaterThan(0);
-    });
+    // Our own example runs by itself so that its marbles show at once
+    await vi.waitFor(() => expect(el.querySelector('app-playground iframe')).not.toBeNull(), 5000);
     expect(el.querySelector('.pgp__mcp a')?.getAttribute('href')).toBe('/en/mcp');
+  });
+
+  it('draws the live marbles of the code: the longest pipe above, the others below', async () => {
+    const { el, fixture } = await render();
+    // Let the automatic run of the example start first (it resets the marbles)
+    await vi.waitFor(() => expect(el.querySelector('app-playground iframe')).not.toBeNull(), 5000);
+    const playground = fixture.debugElement.query((d) => d.name === 'app-playground');
+    playground.triggerEventHandler('traceReset');
+    fixture.detectChanges();
+    expect(el.querySelector('.pgp__empty')?.textContent).toContain('pipe()');
+    expect(el.querySelector('.pgp__empty button')).toBeNull();
+
+    const ev = (chain: number, lane: number, seq: number) => ({
+      k: 'ev',
+      chain,
+      lane,
+      type: 'n',
+      t: seq,
+      seq,
+      v: String(seq),
+      full: String(seq),
+    });
+    playground.triggerEventHandler('traceData', [
+      { k: 'chain', chain: 1, lanes: [{ label: 'interval(500)' }, { label: 'map(…)' }] },
+      { k: 'chain', chain: 2, lanes: [{ label: 'timer(1)' }] },
+      ev(1, 0, 1),
+      ev(1, 1, 2),
+      ev(2, 0, 3),
+    ]);
+    fixture.detectChanges();
+    const diagrams = [...el.querySelectorAll('app-live-marbles')];
+    expect(diagrams).toHaveLength(2);
+    expect(el.querySelector('.pgp__marbles app-live-marbles')?.textContent).toContain(
+      'interval(500)',
+    );
+    expect(diagrams[1].textContent).toContain('timer(1)');
+
+    playground.triggerEventHandler('traceReset');
+    fixture.detectChanges();
+    expect(el.querySelectorAll('app-live-marbles')).toHaveLength(0);
   });
 
   it('loads the code of the link and warns where it comes from', async () => {
@@ -62,6 +100,12 @@ describe('PlaygroundPage', () => {
       expect(el.querySelector('.callout')?.textContent).toMatch(/link/i);
     });
     expect(code(el)).toContain(`pluck('name')`);
+    // Code from a link waits for the user to read it and press Run
+    expect(el.querySelector('app-playground iframe')).toBeNull();
+    const run = el.querySelector<HTMLButtonElement>('.pgp__empty button')!;
+    expect(run.textContent).toMatch(/run/i);
+    run.click();
+    await vi.waitFor(() => expect(el.querySelector('app-playground iframe')).not.toBeNull(), 5000);
     expect(chips(el)).toEqual(['pluck']);
     expect(el.querySelector('.badge--deprecated')).not.toBeNull();
     expect(el.querySelector('.pgp__deprecated a')?.getAttribute('href')).toBe(

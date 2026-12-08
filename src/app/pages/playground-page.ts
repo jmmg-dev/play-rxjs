@@ -3,15 +3,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   effect,
   inject,
   signal,
-  untracked,
+  viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { loadMarble } from '../content/catalog';
-import { MarbleData } from '../content/model';
 import { I18n } from '../core/i18n/i18n.service';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
 import { Nav } from '../core/nav.service';
@@ -19,9 +16,10 @@ import { Seo } from '../core/seo.service';
 import { SITE_NAME } from '../core/site';
 import { detectOperators, findOperator, UsedOperator } from '../mcp/detect';
 import { codeFragment, codeFromFragment } from '../mcp/share';
+import { LiveMarbles } from '../playground/live-marbles';
 import { Playground } from '../playground/playground';
+import { applyTrace, mainChain, TraceChain, TraceItem, traceViews } from '../playground/trace';
 import { Icon } from '../shared/icon';
-import { MarbleDiagram } from '../shared/marble-diagram';
 
 /** Shown when the page is opened without code in the link. */
 export const STARTER_CODE = `import { filter, interval, map, take } from 'rxjs';
@@ -35,13 +33,10 @@ interval(500)
   )
   .subscribe((value: number) => console.log(value));`;
 
-/** Marble diagrams shown at most (one per operator used, in order of appearance). */
-const MAX_MARBLES = 6;
-
 @Component({
   selector: 'app-playground-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Icon, MarbleDiagram, Playground, TranslatePipe],
+  imports: [RouterLink, Icon, LiveMarbles, Playground, TranslatePipe],
   templateUrl: './playground-page.html',
   styleUrl: './playground-page.scss',
 })
@@ -55,19 +50,18 @@ export class PlaygroundPage {
   protected readonly source = signal<'starter' | 'link' | 'invalid'>('starter');
   private readonly edited = signal<string | null>(null);
   protected readonly used = computed(() => detectOperators(this.edited() ?? this.code()));
-  private readonly usedKey = computed(() =>
-    this.used()
-      .map((o) => o.id)
-      .join(','),
-  );
-  protected readonly marbles = signal<{ op: UsedOperator; data: MarbleData }[]>([]);
   protected readonly copied = signal(false);
 
-  private destroyed = false;
+  /** Pipes traced in the last run: the longest one goes above the code. */
+  protected readonly chains = signal<TraceChain[]>([]);
+  protected readonly ran = signal(false);
+  /** Diagrams to draw: combinations joined with their inputs, inner pipes grouped. */
+  private readonly views = computed(() => traceViews(this.chains()));
+  protected readonly main = computed(() => mainChain(this.views()));
+  protected readonly others = computed(() => this.views().filter((c) => c !== this.main()));
+  private readonly playground = viewChild(Playground);
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => (this.destroyed = true));
-
     effect(() => {
       this.i18n.lang();
       this.seo.update({
@@ -76,18 +70,6 @@ export class PlaygroundPage {
         path: '/playground',
         // The code comes from whoever shared the link: never index it
         noindex: true,
-      });
-    });
-
-    // Diagrams of the operators used, reloaded only when that list changes (not on every key)
-    effect(() => {
-      this.usedKey();
-      const used = untracked(this.used).slice(0, MAX_MARBLES);
-      void Promise.all(
-        used.map(async (op) => ({ op, data: await loadMarble(op.category, op.id) })),
-      ).then((list) => {
-        if (this.destroyed || this.usedKey() !== used.map((o) => o.id).join(',')) return;
-        this.marbles.set(list.filter((m): m is { op: UsedOperator; data: MarbleData } => !!m.data));
       });
     });
 
@@ -102,11 +84,27 @@ export class PlaygroundPage {
       } else if (/[#&]code=/.test(hash)) {
         this.source.set('invalid');
       }
+      // Our own example runs by itself so its marbles show at once; code from a link waits
+      // for the user to read it and press Run
+      if (this.source() !== 'link') this.runCode();
     });
   }
 
   protected onEdit(code: string): void {
     this.edited.set(code);
+  }
+
+  protected runCode(): void {
+    void this.playground()?.run();
+  }
+
+  protected onTraceReset(): void {
+    this.chains.set([]);
+    this.ran.set(true);
+  }
+
+  protected onTrace(items: TraceItem[]): void {
+    this.chains.update((chains) => applyTrace(chains, items));
   }
 
   /** Replacement page of a deprecated operator. */

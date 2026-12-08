@@ -222,6 +222,10 @@
     color: var(--success);
     border-color: rgba(141, 255, 181, 0.35);
   }
+  &--done {
+    color: var(--cyan);
+    border-color: rgba(127, 219, 255, 0.35);
+  }
 }
 
 .pg__clear {

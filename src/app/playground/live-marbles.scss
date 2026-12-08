@@ -1,0 +1,132 @@
+:host {
+  display: block;
+}
+
+.live {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: #1d1620;
+  overflow: hidden;
+}
+
+.live__scroll {
+  padding: 0.5rem 0.5rem 0;
+}
+
+.live__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.live__label {
+  fill: var(--muted);
+  font: 500 12px var(--mono);
+}
+
+.live__lane {
+  stroke: rgba(245, 242, 240, 0.32);
+  stroke-width: 1.5;
+}
+
+.live__arrow {
+  fill: none;
+  stroke: rgba(245, 242, 240, 0.5);
+  stroke-width: 1.5;
+}
+
+.live__end {
+  fill: none;
+  stroke: var(--clear);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  &--error {
+    stroke: var(--danger);
+    stroke-width: 3;
+  }
+}
+
+.live__marble {
+  rect {
+    stroke: rgba(22, 17, 23, 0.65);
+    stroke-width: 1;
+  }
+  text {
+    fill: var(--dark);
+    font: 700 10.5px var(--mono);
+    pointer-events: none;
+  }
+  &--pink rect {
+    fill: var(--pink);
+  }
+  &--cyan rect {
+    fill: var(--cyan);
+  }
+  &--grad rect {
+    fill: #c9b6ff;
+  }
+}
+
+.live__separator {
+  stroke: rgba(245, 242, 240, 0.12);
+  stroke-dasharray: 4 5;
+}
+
+.live__grid {
+  stroke: rgba(245, 242, 240, 0.07);
+}
+
+.live__axis {
+  fill: var(--subtle);
+  font: 500 11px var(--mono);
+}
+
+.live__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  margin: 0.5rem 0 0;
+  padding: 0.7rem 1.1rem;
+  border-top: 1px solid var(--border);
+  list-style: none;
+  font: 500 0.76rem var(--mono);
+  color: var(--subtle);
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+}
+
+.live__legend-pill {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  &--pink {
+    background: var(--pink);
+  }
+  &--cyan {
+    background: var(--cyan);
+  }
+  &--grad {
+    background: #c9b6ff;
+  }
+}
+
+.live__legend-bar {
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--clear);
+}
+
+.live__legend-x {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.live__legend-time {
+  color: var(--text);
+}

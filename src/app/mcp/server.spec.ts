@@ -24,6 +24,10 @@ describe('MCP server', () => {
     expect(client.getServerVersion()).toMatchObject({ name: 'play-rxjs', version: MCP_VERSION });
     expect(client.getInstructions()).toBe(INSTRUCTIONS);
     expect(INSTRUCTIONS).toContain('Never recommend deprecated');
+    // The playground must get the code the user was shown, not another example
+    expect(INSTRUCTIONS).toContain('it must be the same code you show the user');
+    // Clients cut long instructions: keep them short
+    expect(INSTRUCTIONS.length).toBeLessThan(2048);
   });
 
   it('lists four read-only tools and two prompts', async () => {

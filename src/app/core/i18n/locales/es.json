@@ -872,6 +872,7 @@
     "modified": "modificado",
     "running": "ejecutando",
     "idle": "en espera",
+    "finished": "completado",
     "consoleEmpty": "Pulsa Ejecutar (Ctrl + Enter) para lanzar el ejemplo en tiempo real.",
     "consoleWaiting": "Ejecutando… la salida aparecerá aquí.",
     "compileError": "Error de compilación",
@@ -945,6 +946,9 @@
       "title": "Diagrama de canicas",
       "hint": "Cada línea es un observable en el tiempo, se lee de izquierda a derecha.",
       "value": "Valor emitido",
+      "number": "Número",
+      "text": "Texto",
+      "object": "Array u objeto",
       "complete": "Se completa",
       "error": "Error",
       "time": "Tiempo"
@@ -977,18 +981,27 @@
   },
   "playgroundPage": {
     "title": "Playground",
-    "description": "Escribe, pega o abre desde un enlace código RxJS, ejecútalo en el navegador y mira los diagramas de canicas de los operadores que usa.",
-    "lead": "Escribe o pega código RxJS, ejecútalo y compártelo con un enlace. Debajo verás los operadores que usa, con sus diagramas de canicas.",
+    "description": "Escribe, pega o abre desde un enlace código RxJS, ejecútalo en el navegador y mira en vivo sus diagramas de canicas: los valores que pasan por cada operador.",
+    "lead": "Escribe o pega código RxJS, pulsa Ejecutar y mira sus canicas en vivo: los valores que pasan por cada paso de cada pipe(). Compártelo con un enlace.",
     "fromLink": "Este código viene de un enlace. Revísalo antes de pulsar Ejecutar: se ejecuta solo en tu navegador, aislado de la página.",
     "invalidLink": "El enlace no contiene código válido, así que se muestra el ejemplo por defecto.",
     "copyLink": "Copiar enlace",
     "copied": "Enlace copiado",
     "usedTitle": "Operadores de tu código",
-    "usedHint": "Cada diagrama muestra cómo funciona el operador por separado. Pulsa un operador para abrir su página.",
+    "usedHint": "Pulsa un operador para abrir su página, con su explicación y ejemplos.",
     "useInstead": "usa",
     "mcpTitle": "Úsalo desde tu asistente de IA",
     "mcpText": "Con el servidor MCP de Play RxJS, Claude, Cursor o VS Code abren tu código aquí, listo para ejecutar.",
-    "mcpCta": "Ver el MCP"
+    "mcpCta": "Ver el MCP",
+    "marbles": {
+      "title": "Canicas de tu código",
+      "hint": "Un carril por paso del pipe(): arriba la fuente y debajo la salida de cada operador.",
+      "empty": "Pulsa Ejecutar y aquí verás en vivo los valores que pasan por cada operador de tu código.",
+      "noPipe": "Tu código todavía no ha pasado valores por ningún pipe(). Las canicas aparecen cuando usas operadores dentro de pipe().",
+      "others": "Otros pipe() de tu código",
+      "laneSummary": "{label}: {count} valores",
+      "laneSummaryOne": "{label}: 1 valor"
+    }
   },
   "mcpPage": {
     "seoTitle": "Servidor MCP de RxJS para Claude, Cursor y VS Code",

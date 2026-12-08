@@ -52,8 +52,56 @@
   }
 }
 
+.pgp__marbles {
+  margin-bottom: 2rem;
+  &--others {
+    margin-top: 2rem;
+    h2 {
+      margin: 0 0 1rem;
+      font-size: 1.3rem;
+    }
+    app-live-marbles + app-live-marbles {
+      margin-top: 1rem;
+    }
+  }
+}
+
+.pgp__marbles-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 1rem;
+  h2 {
+    margin: 0;
+    font-size: 1.3rem;
+  }
+  p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--subtle);
+  }
+}
+
+.pgp__empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem 1.2rem;
+  padding: 1.4rem 1.2rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: 18px;
+  color: var(--muted);
+  p {
+    flex: 1 1 320px;
+    margin: 0;
+  }
+}
+
 .pgp__used {
-  margin-top: 2.5rem;
+  margin-top: 2rem;
   h2 {
     margin: 0 0 0.4rem;
     font-size: 1.3rem;
@@ -87,14 +135,6 @@
   gap: 0.4rem;
   font-size: 0.85rem;
   color: var(--muted);
-}
-
-.pgp__marble {
-  margin: 0 0 1.5rem;
-  figcaption {
-    margin-bottom: 0.4rem;
-    font-weight: 600;
-  }
 }
 
 .pgp__mcp {

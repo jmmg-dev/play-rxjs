@@ -17,6 +17,28 @@
     </aside>
   }
 
+  <!-- Marbles of the user's own code, drawn live while it runs (the longest pipe first) -->
+  <section class="pgp__marbles" aria-labelledby="marbles-title">
+    <div class="pgp__marbles-head">
+      <h2 id="marbles-title">{{ 'playgroundPage.marbles.title' | t }}</h2>
+      <p>{{ 'playgroundPage.marbles.hint' | t }}</p>
+    </div>
+    @if (main(); as chain) {
+      <app-live-marbles [chain]="chain" />
+    } @else {
+      <div class="pgp__empty">
+        <p>
+          {{ (ran() ? 'playgroundPage.marbles.noPipe' : 'playgroundPage.marbles.empty') | t }}
+        </p>
+        @if (!ran()) {
+          <button type="button" class="btn btn--primary btn--sm" (click)="runCode()">
+            <app-icon name="play" [size]="15" /> {{ 'ui.run' | t }}
+          </button>
+        }
+      </div>
+    }
+  </section>
+
   <section class="pgp__playground" aria-labelledby="playground-title">
     <div class="pgp__playground-head">
       <h2 id="playground-title">
@@ -33,9 +55,25 @@
     </div>
     <!-- Recreated when a link loads new code: the editor keeps its own copy of the text -->
     @for (current of [code()]; track current) {
-      <app-playground [code]="current" name="playground" (codeChange)="onEdit($event)" />
+      <app-playground
+        [code]="current"
+        name="playground"
+        [trace]="true"
+        (codeChange)="onEdit($event)"
+        (traceReset)="onTraceReset()"
+        (traceData)="onTrace($event)"
+      />
     }
   </section>
+
+  @if (others().length) {
+    <section class="pgp__marbles pgp__marbles--others" aria-labelledby="others-title">
+      <h2 id="others-title">{{ 'playgroundPage.marbles.others' | t }}</h2>
+      @for (chain of others(); track chain.id) {
+        <app-live-marbles [chain]="chain" />
+      }
+    </section>
+  }
 
   @if (used().length) {
     <section class="pgp__used" aria-labelledby="used-title">
@@ -57,15 +95,6 @@
           </li>
         }
       </ul>
-
-      @for (m of marbles(); track m.op.id) {
-        <figure class="pgp__marble">
-          <figcaption>
-            <a class="mono" [routerLink]="nav.link(m.op.path)">{{ m.op.id }}</a>
-          </figcaption>
-          <app-marble-diagram [data]="m.data" />
-        </figure>
-      }
     </section>
   }
 

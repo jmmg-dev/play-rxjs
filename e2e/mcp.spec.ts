@@ -52,3 +52,25 @@ test('a playground link opens the shared code and runs it', async ({ page }) => 
   await playground.getByRole('button', { name: 'Run' }).click();
   await expect(playground.getByRole('listitem').filter({ hasText: '42' })).toBeVisible();
 });
+
+test('the shared code draws its live marbles, at their real time, and ends completed', async ({
+  page,
+}) => {
+  const code = `import { interval, map, take } from 'rxjs';\ninterval(300).pipe(map((n) => n * 10), take(3)).subscribe((v) => console.log(v));`;
+  await page.goto(`/en/playground#${await codeFragment(code)}`);
+  const marbles = page.getByRole('region', { name: 'Your code’s marbles' });
+  // Code from a link waits for the user: the marbles have their own Run button
+  await marbles.getByRole('button', { name: 'Run' }).click();
+  const diagram = marbles.getByRole('img');
+  await expect(diagram).toHaveAttribute(
+    'aria-label',
+    /interval\(300\): 3 values.*take\(3\): 3 values, completes/,
+  );
+  await expect(page.getByText('completed', { exact: true })).toBeVisible();
+  // Timers run at their pace even though the sandbox frame is not shown (Chrome would slow
+  // a hidden cross-origin frame down to one tick per second)
+  const times = await diagram.locator('g title').allTextContents();
+  const last = Math.max(...times.map((t) => Number(t.match(/(\d+) ms$/)![1])));
+  expect(last).toBeGreaterThan(850);
+  expect(last).toBeLessThan(1500);
+});

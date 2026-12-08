@@ -19,6 +19,7 @@ import { Icon } from '../shared/icon';
 import { highlightLines } from './highlight';
 import type { EditorHandle } from './editor';
 import { LogLevel, Sandbox } from './sandbox';
+import type { TraceItem } from './trace';
 
 interface LogEntry {
   id: number;
@@ -44,6 +45,12 @@ export class Playground {
   readonly info = input('');
   /** Emits the code every time the user edits it. */
   readonly codeChange = output<string>();
+  /** Records what flows through each pipe() step, for live marble diagrams. */
+  readonly trace = input(false);
+  /** A new run (or a reset) starts: previous trace data no longer applies. */
+  readonly traceReset = output<void>();
+  /** Trace data reported by the running code (only with `trace`). */
+  readonly traceData = output<TraceItem[]>();
 
   private readonly i18n = inject(I18n);
   private readonly injector = inject(Injector);
@@ -57,6 +64,8 @@ export class Playground {
     () => this.current() !== null && this.current() !== this.code(),
   );
   protected readonly running = signal(false);
+  /** The last run ended on its own: nothing is left pending. */
+  protected readonly finished = signal(false);
   protected readonly editorReady = signal(false);
   protected readonly logs = signal<LogEntry[]>([]);
   protected readonly frameHeight = signal(0);
@@ -75,6 +84,17 @@ export class Playground {
       this.sandbox = new Sandbox(this.frameHost().nativeElement, {
         onLog: (level, text) => this.push(level, text),
         onHeight: (height) => this.frameHeight.set(height),
+        // Count from the moment the code runs, not from the click (compiling and loading the
+        // sandbox take a while), so console times match the code and the marbles
+        onStart: () => (this.startedAt = performance.now()),
+        onTrace: (items) => this.traceData.emit(items),
+        // Nothing left to wait for (no timers, requests…): the run is over. Code with
+        // buttons keeps running, since a click can still start something.
+        onIdle: () => {
+          if (!this.running() || this.ui().length) return;
+          this.stop();
+          this.finished.set(true);
+        },
       });
       // Upgrade the static snippet to a full editor when the browser is idle
       if ('requestIdleCallback' in window)
@@ -118,6 +138,7 @@ export class Playground {
   async run(): Promise<void> {
     const source = this.editor?.getValue() ?? this.current() ?? this.code();
     this.logs.set([]);
+    this.finished.set(false);
     this.startedAt = performance.now();
     let compiled: string;
     try {
@@ -130,21 +151,29 @@ export class Playground {
     }
     if (this.destroyed) return;
     this.running.set(true);
-    this.sandbox?.run(compiled, this.ui(), {
-      running: this.i18n.t('ui.running'),
-      helpers: source.includes('userService') ? this.i18n.t('ui.sandboxHelpers') : '',
-      label: (key) => this.i18n.t(`ui.buttons.${key}`),
-    });
+    this.traceReset.emit();
+    this.sandbox?.run(
+      compiled,
+      this.ui(),
+      {
+        running: this.i18n.t('ui.running'),
+        helpers: source.includes('userService') ? this.i18n.t('ui.sandboxHelpers') : '',
+        label: (key) => this.i18n.t(`ui.buttons.${key}`),
+      },
+      this.trace(),
+    );
   }
 
   stop(): void {
     this.sandbox?.stop();
     this.running.set(false);
+    this.finished.set(false);
     this.frameHeight.set(0);
   }
 
   reset(): void {
     this.stop();
+    this.traceReset.emit();
     this.logs.set([]);
     this.current.set(null);
     this.editor?.setValue(this.code());

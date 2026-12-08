@@ -74,11 +74,45 @@ describe('Sandbox', () => {
     fromFrame({ tag: 'playrxjs', type: 'ready' });
     fromFrame({ tag: 'playrxjs', type: 'ready' });
     expect(post).toHaveBeenCalledTimes(1);
-    expect(post).toHaveBeenCalledWith({ tag: 'playrxjs', type: 'run', code: 'the code' }, '*');
+    expect(post).toHaveBeenCalledWith(
+      { tag: 'playrxjs', type: 'run', code: 'the code', trace: false },
+      '*',
+    );
   });
 
-  it('forwards logs and heights reported by the frame', () => {
+  it('asks for live marble data when tracing, and reports start, data and the end', () => {
+    const onStart = vi.fn();
+    const onTrace = vi.fn();
+    const onIdle = vi.fn();
+    sandbox.destroy();
+    sandbox = new Sandbox(host, { onLog, onHeight, onStart, onTrace, onIdle });
+    sandbox.run('code', [], labels, true);
+    const post = vi.spyOn(frame().contentWindow!, 'postMessage');
+    fromFrame({ tag: 'playrxjs', type: 'ready' });
+    expect(onStart).toHaveBeenCalledTimes(1);
+    expect(post.mock.calls[0][0]).toMatchObject({ trace: true });
+    const items = [{ k: 'lanes', chain: 1, labels: ['map(…)'] }];
+    fromFrame({ tag: 'playrxjs', type: 'trace', payload: items });
+    fromFrame({ tag: 'playrxjs', type: 'trace', payload: 'not a list' });
+    fromFrame({ tag: 'playrxjs', type: 'idle' });
+    expect(onTrace.mock.calls).toEqual([[items]]);
+    expect(onIdle).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps a frame without controls out of sight but in the viewport, taking no room', () => {
+    // Chrome slows the timers of a cross-origin frame that is clipped or scrolled away
     sandbox.run('x', [], labels);
+    expect(frame().style.position).toBe('fixed');
+    expect(frame().style.opacity).toBe('0');
+    expect(frame().getAttribute('aria-hidden')).toBe('true');
+    expect(frame().tabIndex).toBe(-1);
+    fromFrame({ tag: 'playrxjs', type: 'height', payload: 120 });
+    expect(onHeight).toHaveBeenCalledWith(0);
+  });
+
+  it('forwards logs and heights reported by a frame with controls', () => {
+    sandbox.run('x', [{ kind: 'button', id: 'go', label: 'go' }], labels);
+    expect(frame().style.position).toBe('');
     fromFrame({ tag: 'playrxjs', type: 'log', payload: { level: 'warn', text: 'careful' } });
     fromFrame({ tag: 'playrxjs', type: 'height', payload: 120 });
     fromFrame({ tag: 'playrxjs', type: 'height', payload: 'not a number' });

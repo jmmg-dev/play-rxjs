@@ -113,9 +113,12 @@
       <span class="pg__console-title">
         <app-icon name="terminal" [size]="15" />
         {{ 'ui.console' | t }}
-        <span class="pg__state" [class.pg__state--on]="running()">{{
-          (running() ? 'ui.running' : 'ui.idle') | t
-        }}</span>
+        <span
+          class="pg__state"
+          [class.pg__state--on]="running()"
+          [class.pg__state--done]="finished()"
+          >{{ (running() ? 'ui.running' : finished() ? 'ui.finished' : 'ui.idle') | t }}</span
+        >
       </span>
       <button
         type="button"

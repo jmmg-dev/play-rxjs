@@ -872,6 +872,7 @@
     "modified": "modified",
     "running": "running",
     "idle": "idle",
+    "finished": "completed",
     "consoleEmpty": "Press Run (Ctrl + Enter) to execute the example in real time.",
     "consoleWaiting": "Running… the output will appear here.",
     "compileError": "Compilation error",
@@ -945,6 +946,9 @@
       "title": "Marble diagram",
       "hint": "Each line is an observable over time, read from left to right.",
       "value": "Emitted value",
+      "number": "Number",
+      "text": "Text",
+      "object": "Array or object",
       "complete": "Completes",
       "error": "Error",
       "time": "Time"
@@ -977,18 +981,27 @@
   },
   "playgroundPage": {
     "title": "Playground",
-    "description": "Write, paste or open RxJS code from a link, run it in the browser and see the marble diagrams of the operators it uses.",
-    "lead": "Write or paste RxJS code, run it and share it with a link. Below you will find the operators it uses, with their marble diagrams.",
+    "description": "Write, paste or open RxJS code from a link, run it in the browser and watch its marble diagrams live: the values that go through each operator.",
+    "lead": "Write or paste RxJS code, press Run and watch its marbles live: the values that go through each step of every pipe(). Share it with a link.",
     "fromLink": "This code comes from a link. Review it before pressing Run: it runs only in your browser, isolated from the page.",
     "invalidLink": "The link does not contain valid code, so the default example is shown.",
     "copyLink": "Copy link",
     "copied": "Link copied",
     "usedTitle": "Operators in your code",
-    "usedHint": "Each diagram shows how the operator works on its own. Click an operator to open its page.",
+    "usedHint": "Click an operator to open its page, with its explanation and examples.",
     "useInstead": "use",
     "mcpTitle": "Use it from your AI assistant",
     "mcpText": "With the Play RxJS MCP server, Claude, Cursor or VS Code open your code here, ready to run.",
-    "mcpCta": "See the MCP"
+    "mcpCta": "See the MCP",
+    "marbles": {
+      "title": "Your code’s marbles",
+      "hint": "One lane per pipe() step: the source on top, then the output of each operator.",
+      "empty": "Press Run and you will see here, live, the values that go through each operator of your code.",
+      "noPipe": "Your code has not sent values through any pipe() yet. Marbles show up when you use operators inside pipe().",
+      "others": "Other pipe() calls in your code",
+      "laneSummary": "{label}: {count} values",
+      "laneSummaryOne": "{label}: 1 value"
+    }
   },
   "mcpPage": {
     "seoTitle": "RxJS MCP server for Claude, Cursor and VS Code",

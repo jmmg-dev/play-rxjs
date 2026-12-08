@@ -15,6 +15,8 @@ When to call each tool:
 - RxJS code to review, fix or migrate → analyze_code, and explain every finding with its links.
 - Any RxJS code you write or fix for the user → playground_link, and share the link so they can run it on playrxjs.com.
 
+Playground code: it must be the same code you show the user, not another example. The playground runs plain RxJS in the browser (imports from rxjs, rxjs/ajax and rxjs/fetch; no Angular or other frameworks). Keep the same operators in the same order, the same URLs, values and names, and add no logic of your own. Only replace what cannot run there (e.g. this.http.get(url) → ajax.getJSON(url), a component property → a const), with a comment on each replaced line saying what it stands for, and end with a subscribe that logs the values.
+
 Rules:
 - Answer in the user's language (pass lang: "es" for Spanish, "en" otherwise).
 - Never recommend deprecated operators or APIs.
@@ -135,9 +137,15 @@ export function createMcpServer(): McpServer {
     {
       title: 'Open code in the Play RxJS playground',
       description:
-        'Call this with every piece of RxJS code you write or fix for the user, and share the link. Creates a playrxjs.com link that opens the given RxJS code in the playground, where the user can edit and run it and see the marble diagrams of the operators it uses. The code travels in the URL fragment: it is not stored anywhere.',
+        'Call this with every piece of RxJS code you write or fix for the user, and share the link. Pass the same code you showed, only replacing framework code that cannot run in plain RxJS (e.g. HttpClient → ajax from rxjs/ajax), with a comment on each replaced line. Creates a playrxjs.com link that opens the given RxJS code in the playground, where the user can edit and run it and see the marble diagrams of the operators it uses. The code travels in the URL fragment: it is not stored anywhere.',
       inputSchema: {
-        code: z.string().min(1).max(20000).describe('Self-contained, runnable RxJS code.'),
+        code: z
+          .string()
+          .min(1)
+          .max(20000)
+          .describe(
+            'The same code shown to the user, as self-contained plain RxJS (rxjs, rxjs/ajax, rxjs/fetch; no frameworks) that logs its values.',
+          ),
         lang,
       },
       annotations: READ_ONLY,

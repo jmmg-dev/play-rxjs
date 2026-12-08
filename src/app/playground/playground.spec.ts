@@ -142,7 +142,8 @@ describe('Playground', () => {
     await fromFrame({ type: 'height', payload: 80 });
     expect(logs()).toEqual(['1', 'boom']);
     expect(el.querySelector('.log--error')).not.toBeNull();
-    expect(el.querySelector<HTMLElement>('.pg__sandbox')!.style.height).toBe('80px');
+    // No controls: the frame stays out of sight and takes no room
+    expect(el.querySelector<HTMLElement>('.pg__sandbox')!.style.height).toBe('0px');
 
     expect(button('.btn--secondary').getAttribute('aria-label')).toBe('Stop');
     button('.btn--secondary').click();
@@ -154,6 +155,44 @@ describe('Playground', () => {
     button('.pg__clear').click();
     await fixture.whenStable();
     expect(logs()).toEqual([]);
+  });
+
+  it('traces the run for live marbles and shows it completed when nothing is left', async () => {
+    fixture.componentRef.setInput('trace', true);
+    const resets = vi.fn();
+    const data = vi.fn();
+    fixture.componentInstance.traceReset.subscribe(resets);
+    fixture.componentInstance.traceData.subscribe(data);
+    button('.pg__run').click();
+    await vi.waitFor(() => expect(frame()).not.toBeNull(), 5000);
+    expect(resets).toHaveBeenCalledTimes(1);
+
+    const post = vi.spyOn(frame()!.contentWindow!, 'postMessage');
+    await fromFrame({ type: 'ready' });
+    expect(post.mock.calls[0][0]).toMatchObject({ trace: true });
+    const items = [{ k: 'lanes', chain: 1, labels: ['take(1)'] }];
+    await fromFrame({ type: 'trace', payload: items });
+    expect(data).toHaveBeenCalledWith(items);
+
+    await fromFrame({ type: 'idle' });
+    expect(frame()).toBeNull();
+    expect(el.querySelector('.pg__state')?.textContent?.trim()).toBe('completed');
+    expect(el.querySelector('.pg__state')?.classList).toContain('pg__state--done');
+
+    resetButton().click();
+    await fixture.whenStable();
+    expect(resets).toHaveBeenCalledTimes(2);
+    expect(el.querySelector('.pg__state')?.textContent?.trim()).toBe('idle');
+  });
+
+  it('keeps running code with controls when it goes idle: a click can start it again', async () => {
+    fixture.componentRef.setInput('trace', true);
+    fixture.componentRef.setInput('ui', [{ kind: 'button', id: 'go', label: 'go' }]);
+    button('.pg__run').click();
+    await vi.waitFor(() => expect(frame()).not.toBeNull(), 5000);
+    await fromFrame({ type: 'idle' });
+    expect(frame()).not.toBeNull();
+    expect(el.querySelector('.pg__state')?.textContent?.trim()).toBe('running');
   });
 
   it('runs with Ctrl+Enter from the editor using the edited code', async () => {
