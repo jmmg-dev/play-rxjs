@@ -7,12 +7,19 @@ import { findOperators, Suggestion } from './find';
 
 export const MCP_VERSION = '1.0.0';
 
-export const INSTRUCTIONS = `Play RxJS (https://playrxjs.com) is an interactive RxJS 7.8 documentation in English and Spanish. Use these tools for any RxJS question and answer in the user's language (pass lang: "es" for Spanish, "en" otherwise).
+export const INSTRUCTIONS = `Play RxJS (https://playrxjs.com) is an interactive RxJS 7.8 documentation in English and Spanish, with a playground that runs code and draws marble diagrams. The user installed this server to get its answers and links: ALWAYS call these tools for RxJS questions, even when you already know the answer, and include the playrxjs.com links they return in your reply.
 
+When to call each tool:
+- The user asks which operator(s) to use, or how to do something with RxJS → find_operators, before answering.
+- The user asks about a specific operator → get_operator.
+- RxJS code to review, fix or migrate → analyze_code, and explain every finding with its links.
+- Any RxJS code you write or fix for the user → playground_link, and share the link so they can run it on playrxjs.com.
+
+Rules:
+- Answer in the user's language (pass lang: "es" for Spanish, "en" otherwise).
 - Never recommend deprecated operators or APIs.
-- To choose operators for a task, call find_operators. When the answer is a single operator, give its page link and its playground link; when it is a combination of operators, give only the playground link. Once you write code adapted to the user's project, call playground_link with that code and share the link so they can run it and see it on playrxjs.com.
-- To review code, call analyze_code and explain every finding with its links. Prepare the fixed code and call playground_link with it.
-- Before applying any change to the user's files (an operator you suggested, a deprecated API or a problem), always ask whether they want to see it first on playrxjs.com (give the playground link) or apply it directly.`;
+- A single operator: give its page link and its playground link. A combination of operators: give only the playground link.
+- Before applying any change to the user's files (a suggested operator, a deprecated API or a problem), always ask whether they want to see it first on playrxjs.com (give the playground link) or apply it directly.`;
 
 const lang = z
   .enum(['en', 'es'])
@@ -63,7 +70,7 @@ export function createMcpServer(): McpServer {
     {
       title: 'Find RxJS operators',
       description:
-        'Suggests the RxJS operators (never deprecated ones) for a task described in natural language, in English or Spanish, e.g. "search box that cancels the previous request". Returns the operator pages on playrxjs.com and a playground link with a runnable example.',
+        'Call this whenever the user asks which RxJS operator(s) to use or how to do something with RxJS, before answering. Suggests the RxJS operators (never deprecated ones) for a task described in natural language, in English or Spanish, e.g. "search box that cancels the previous request". Returns the operator pages on playrxjs.com and a playground link with a runnable example.',
       inputSchema: { goal: z.string().min(3).describe('What the user wants to do.'), lang },
       annotations: READ_ONLY,
     },
@@ -84,7 +91,7 @@ export function createMcpServer(): McpServer {
     {
       title: 'Get an RxJS operator',
       description:
-        'Documentation of an RxJS operator, concept or subject from playrxjs.com: what it does, whether it is deprecated (and its replacement) and the link to its page.',
+        'Call this when the user asks about a specific RxJS operator, concept or subject. Documentation from playrxjs.com: what it does, whether it is deprecated (and its replacement) and the link to its page.',
       inputSchema: { name: z.string().min(1).describe('Operator name, e.g. switchMap.'), lang },
       annotations: READ_ONLY,
     },
@@ -107,7 +114,7 @@ export function createMcpServer(): McpServer {
     {
       title: 'Analyze RxJS code',
       description:
-        'Reviews TypeScript or JavaScript code that uses RxJS: deprecated operators and APIs (with their replacement) and common bugs such as subscriptions that are never cancelled (memory leaks), nested subscribe(), subscribe() in loops, shareReplay without refCount, mergeMap in a search or operators that never emit. Every finding links to the page on playrxjs.com that explains the fix.',
+        'Call this on any RxJS code the user wants reviewed, fixed or migrated. Reviews TypeScript or JavaScript code that uses RxJS: deprecated operators and APIs (with their replacement) and common bugs such as subscriptions that are never cancelled (memory leaks), nested subscribe(), subscribe() in loops, shareReplay without refCount, mergeMap in a search or operators that never emit. Every finding links to the page on playrxjs.com that explains the fix.',
       inputSchema: { code: z.string().min(1).describe('The code to review.'), lang },
       annotations: READ_ONLY,
     },
@@ -128,7 +135,7 @@ export function createMcpServer(): McpServer {
     {
       title: 'Open code in the Play RxJS playground',
       description:
-        'Creates a playrxjs.com link that opens the given RxJS code in the playground, where the user can edit and run it and see the marble diagrams of the operators it uses. The code travels in the URL fragment: it is not stored anywhere.',
+        'Call this with every piece of RxJS code you write or fix for the user, and share the link. Creates a playrxjs.com link that opens the given RxJS code in the playground, where the user can edit and run it and see the marble diagrams of the operators it uses. The code travels in the URL fragment: it is not stored anywhere.',
       inputSchema: {
         code: z.string().min(1).max(20000).describe('Self-contained, runnable RxJS code.'),
         lang,
