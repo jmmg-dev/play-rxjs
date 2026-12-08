@@ -1,4 +1,4 @@
-<div class="page">
+<div class="page pgp">
   <header class="pgp__header">
     <p class="eyebrow">RxJS 7.8 · Playground</p>
     <h1 class="pgp__title">{{ 'playgroundPage.title' | t }}</h1>
@@ -17,63 +17,70 @@
     </aside>
   }
 
-  <!-- Marbles of the user's own code, drawn live while it runs (the longest pipe first) -->
-  <section class="pgp__marbles" aria-labelledby="marbles-title">
-    <div class="pgp__marbles-head">
-      <h2 id="marbles-title">{{ 'playgroundPage.marbles.title' | t }}</h2>
-      <p>{{ 'playgroundPage.marbles.hint' | t }}</p>
-    </div>
-    @if (main(); as chain) {
-      <app-live-marbles [chain]="chain" />
-    } @else {
-      <div class="pgp__empty">
-        <p>
-          {{ (ran() ? 'playgroundPage.marbles.noPipe' : 'playgroundPage.marbles.empty') | t }}
-        </p>
-        @if (!ran()) {
-          <button type="button" class="btn btn--primary btn--sm" (click)="runCode()">
-            <app-icon name="play" [size]="15" /> {{ 'ui.run' | t }}
+  <!-- Code on the left and its marbles on the right, to see both at once; stacked (marbles
+       first) when there is no room for two columns -->
+  <div class="pgp__split">
+    <div class="pgp__grid">
+      <section class="pgp__playground" aria-labelledby="playground-title">
+        <div class="pgp__playground-head">
+          <h2 id="playground-title">
+            <app-icon name="bolt" [size]="20" />
+            {{ 'ui.playgroundTitle' | t }}
+          </h2>
+          <button type="button" class="btn btn--secondary btn--sm" (click)="copyLink()">
+            <app-icon [name]="copied() ? 'check' : 'link'" [size]="15" />
+            {{ (copied() ? 'playgroundPage.copied' : 'playgroundPage.copyLink') | t }}
           </button>
+          <span class="visually-hidden" aria-live="polite">{{
+            copied() ? ('playgroundPage.copied' | t) : ''
+          }}</span>
+        </div>
+        <!-- Recreated when a link loads new code: the editor keeps its own copy of the text -->
+        @for (current of [code()]; track current) {
+          <app-playground
+            [code]="current"
+            name="playground"
+            [trace]="true"
+            (codeChange)="onEdit($event)"
+            (traceReset)="onTraceReset()"
+            (traceData)="onTrace($event)"
+          />
         }
-      </div>
-    }
-  </section>
-
-  <section class="pgp__playground" aria-labelledby="playground-title">
-    <div class="pgp__playground-head">
-      <h2 id="playground-title">
-        <app-icon name="bolt" [size]="20" />
-        {{ 'ui.playgroundTitle' | t }}
-      </h2>
-      <button type="button" class="btn btn--secondary btn--sm" (click)="copyLink()">
-        <app-icon [name]="copied() ? 'check' : 'link'" [size]="15" />
-        {{ (copied() ? 'playgroundPage.copied' : 'playgroundPage.copyLink') | t }}
-      </button>
-      <span class="visually-hidden" aria-live="polite">{{
-        copied() ? ('playgroundPage.copied' | t) : ''
-      }}</span>
+      </section>
+      <!-- Marbles of the user's own code, drawn live while it runs: the longest pipe first,
+           the others below it -->
+      <section class="pgp__marbles" aria-labelledby="marbles-title">
+        <div class="pgp__marbles-head">
+          <h2 id="marbles-title">{{ 'playgroundPage.marbles.title' | t }}</h2>
+          <p>{{ 'playgroundPage.marbles.hint' | t }}</p>
+        </div>
+        <div class="pgp__marbles-body">
+          @if (main(); as chain) {
+            <app-live-marbles [chain]="chain" />
+          } @else {
+            <div class="pgp__empty">
+              <p>
+                {{ (ran() ? 'playgroundPage.marbles.noPipe' : 'playgroundPage.marbles.empty') | t }}
+              </p>
+              @if (!ran()) {
+                <button type="button" class="btn btn--primary btn--sm" (click)="runCode()">
+                  <app-icon name="play" [size]="15" /> {{ 'ui.run' | t }}
+                </button>
+              }
+            </div>
+          }
+          @if (others().length) {
+            <section class="pgp__others" aria-labelledby="others-title">
+              <h2 id="others-title">{{ 'playgroundPage.marbles.others' | t }}</h2>
+              @for (chain of others(); track chain.id) {
+                <app-live-marbles [chain]="chain" />
+              }
+            </section>
+          }
+        </div>
+      </section>
     </div>
-    <!-- Recreated when a link loads new code: the editor keeps its own copy of the text -->
-    @for (current of [code()]; track current) {
-      <app-playground
-        [code]="current"
-        name="playground"
-        [trace]="true"
-        (codeChange)="onEdit($event)"
-        (traceReset)="onTraceReset()"
-        (traceData)="onTrace($event)"
-      />
-    }
-  </section>
-
-  @if (others().length) {
-    <section class="pgp__marbles pgp__marbles--others" aria-labelledby="others-title">
-      <h2 id="others-title">{{ 'playgroundPage.marbles.others' | t }}</h2>
-      @for (chain of others(); track chain.id) {
-        <app-live-marbles [chain]="chain" />
-      }
-    </section>
-  }
+  </div>
 
   @if (used().length) {
     <section class="pgp__used" aria-labelledby="used-title">

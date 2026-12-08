@@ -48,4 +48,33 @@ describe('Nav', () => {
     expect(nav.drawerOpen()).toBe(false);
     expect(nav.searchOpen()).toBe(false);
   });
+
+  it('remembers in this browser whether the sidebar is collapsed', () => {
+    expect(nav.sidebarCollapsed()).toBe(false);
+    nav.sidebarCollapsed.set(true);
+    TestBed.tick();
+    expect(localStorage.getItem('playrxjs.sidebarCollapsed')).toBe('1');
+    // A new visit starts as it was left
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    expect(TestBed.inject(Nav).sidebarCollapsed()).toBe(true);
+    localStorage.removeItem('playrxjs.sidebarCollapsed');
+  });
+
+  it('still works when the browser blocks the storage', () => {
+    const get = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fresh = TestBed.inject(Nav);
+    expect(fresh.sidebarCollapsed()).toBe(false);
+    fresh.sidebarCollapsed.set(true);
+    expect(() => TestBed.tick()).not.toThrow();
+    get.mockRestore();
+    set.mockRestore();
+  });
 });

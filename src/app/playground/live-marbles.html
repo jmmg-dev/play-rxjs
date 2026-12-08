@@ -3,7 +3,7 @@
     <svg
       class="live__svg"
       xmlns="http://www.w3.org/2000/svg"
-      [attr.viewBox]="'0 0 ' + width + ' ' + height()"
+      [attr.viewBox]="'0 0 ' + width() + ' ' + height()"
       role="img"
       [attr.aria-label]="summary()"
     >
@@ -23,7 +23,7 @@
           <line
             class="live__separator"
             x1="10"
-            [attr.x2]="lineEnd"
+            [attr.x2]="lineEnd()"
             [attr.y1]="row.y - 25"
             [attr.y2]="row.y - 25"
           />
@@ -32,14 +32,14 @@
         <text class="live__label" x="10" [attr.y]="row.y + 4"><title>{{ row.label }}</title>{{ row.short }}</text>
         <line
           class="live__lane"
-          [attr.x1]="gutter"
-          [attr.x2]="lineEnd"
+          [attr.x1]="gutter()"
+          [attr.x2]="lineEnd()"
           [attr.y1]="row.y"
           [attr.y2]="row.y"
         />
         <path
           class="live__arrow"
-          [attr.d]="'M' + (lineEnd - 7) + ' ' + (row.y - 5) + 'l7 5l-7 5'"
+          [attr.d]="'M' + (lineEnd() - 7) + ' ' + (row.y - 5) + 'l7 5l-7 5'"
         />
         @for (m of row.marks; track $index) {
           @switch (m.type) {

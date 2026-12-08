@@ -17,7 +17,13 @@ import { Icon } from '../shared/icon';
   selector: 'app-sidebar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, RouterLinkActive, Icon, TranslatePipe],
-  host: { '(document:keydown.escape)': 'nav.drawerOpen.set(false)' },
+  host: {
+    '(document:keydown.escape)': 'nav.drawerOpen.set(false); tip.set(null)',
+    '(mouseover)': 'showTip($event)',
+    '(focusin)': 'showTip($event)',
+    '(mouseout)': 'hideTip($event)',
+    '(focusout)': 'hideTip($event)',
+  },
   template: `
     <!-- Clicking the backdrop closes the drawer; from the keyboard it closes with Esc or the close button -->
     <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
@@ -26,7 +32,13 @@ import { Icon } from '../shared/icon';
       [class.backdrop--visible]="nav.drawerOpen()"
       (click)="nav.drawerOpen.set(false)"
     ></div>
-    <aside id="sidebar" class="sidebar" [class.sidebar--open]="nav.drawerOpen()">
+    <aside
+      id="sidebar"
+      class="sidebar"
+      [class.sidebar--open]="nav.drawerOpen()"
+      [class.sidebar--collapsed]="nav.sidebarCollapsed()"
+      (scroll)="tip.set(null)"
+    >
       <div class="sidebar__top">
         <a
           class="sidebar__brand"
@@ -46,13 +58,27 @@ import { Icon } from '../shared/icon';
           <app-icon name="close" />
         </button>
       </div>
-      <nav [attr.aria-label]="'ui.mainNav' | t">
+      <!-- Desktop only: reduces the menu to its icons (each one names itself in a tooltip) -->
+      <button
+        type="button"
+        class="sidebar__collapse"
+        aria-controls="sidebar-nav"
+        [attr.aria-expanded]="!nav.sidebarCollapsed()"
+        [attr.data-tip]="(nav.sidebarCollapsed() ? 'ui.expandMenu' : 'ui.collapseMenu') | t"
+        (click)="nav.sidebarCollapsed.set(!nav.sidebarCollapsed()); tip.set(null)"
+      >
+        <app-icon name="chevron" [size]="16" />
+        <span class="label">{{
+          (nav.sidebarCollapsed() ? 'ui.expandMenu' : 'ui.collapseMenu') | t
+        }}</span>
+      </button>
+      <nav id="sidebar-nav" [attr.aria-label]="'ui.mainNav' | t">
         @for (group of groups; track group) {
           <div class="group">
             <p class="group__title">{{ 'ui.groups.' + group | t }}</p>
             @for (category of byGroup(group); track category.key) {
               <!-- A link and a separate toggle button: a link inside <summary> nests two controls -->
-              <div class="cat">
+              <div class="cat" [class.cat--current]="isActive(category)">
                 <div class="cat__head">
                   <a
                     class="cat__link"
@@ -60,9 +86,10 @@ import { Icon } from '../shared/icon';
                     routerLinkActive="is-active"
                     [routerLinkActiveOptions]="{ exact: true }"
                     ariaCurrentWhenActive="page"
+                    [attr.data-tip]="category.key + '.title' | t"
                   >
                     <app-icon [name]="category.icon" [size]="16" />
-                    <span>{{ category.key + '.title' | t }}</span>
+                    <span class="label">{{ category.key + '.title' | t }}</span>
                   </a>
                   <button
                     type="button"
@@ -116,10 +143,11 @@ import { Icon } from '../shared/icon';
               [routerLink]="nav.link(tool.path)"
               routerLinkActive="is-active"
               ariaCurrentWhenActive="page"
+              [attr.data-tip]="'ui.tools.' + tool.path | t"
               (click)="nav.drawerOpen.set(false)"
             >
               <app-icon [name]="tool.icon" [size]="16" />
-              <span>{{ 'ui.tools.' + tool.path | t }}</span>
+              <span class="label">{{ 'ui.tools.' + tool.path | t }}</span>
             </a>
           }
         </div>
@@ -127,13 +155,25 @@ import { Icon } from '../shared/icon';
           class="support-link"
           [routerLink]="nav.link()"
           fragment="support"
+          [attr.data-tip]="'support.menu' | t"
           (click)="nav.drawerOpen.set(false)"
         >
           <app-icon name="heart" [size]="16" />
-          <span>{{ 'support.menu' | t }}</span>
+          <span class="label">{{ 'support.menu' | t }}</span>
         </a>
       </nav>
     </aside>
+    @if (tip(); as current) {
+      <!-- Visual only: every control keeps its name for assistive technology -->
+      <div
+        class="tip"
+        aria-hidden="true"
+        [style.top.px]="current.top"
+        [style.left.px]="current.left"
+      >
+        {{ current.text }}
+      </div>
+    }
   `,
   styles: `
     .sidebar {
@@ -309,7 +349,97 @@ import { Icon } from '../shared/icon';
     .backdrop {
       display: none;
     }
+    .sidebar__collapse {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      width: 100%;
+      margin: 0 0 0.9rem;
+      padding: 0.45rem 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--subtle);
+      font: 500 0.8rem var(--mono);
+      cursor: pointer;
+      app-icon {
+        transform: rotate(180deg);
+        transition: transform 0.2s ease;
+      }
+      &:hover {
+        color: var(--text);
+        border-color: var(--border-strong);
+      }
+    }
+    .tip {
+      position: fixed;
+      z-index: 80;
+      transform: translateY(-50%);
+      padding: 0.35rem 0.65rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface-solid);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 500;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    @media (min-width: 1100px) {
+      .sidebar {
+        transition: width 0.2s ease;
+      }
+      .sidebar--collapsed {
+        width: var(--sidebar-w-collapsed);
+        padding: 1rem 0.5rem 2rem;
+        overflow-x: hidden;
+        .label {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip: rect(0 0 0 0);
+          white-space: nowrap;
+        }
+        /* Group titles become thin separators */
+        .group__title {
+          height: 1px;
+          margin: 0.3rem 0.4rem 0.6rem;
+          overflow: hidden;
+          font-size: 0;
+          background: var(--border);
+        }
+        .cat__toggle,
+        .cat__items {
+          display: none;
+        }
+        .sidebar__collapse,
+        .cat__link,
+        .support-link {
+          justify-content: center;
+          padding-left: 0;
+          padding-right: 0;
+        }
+        .sidebar__collapse app-icon {
+          transform: none;
+        }
+        .cat__link {
+          padding-top: 0.55rem;
+          padding-bottom: 0.55rem;
+          border-radius: var(--radius-sm);
+        }
+        /* The section of the current page, even on one of its operators */
+        .cat--current .cat__link {
+          color: var(--pink);
+          background: rgba(242, 153, 251, 0.1);
+        }
+      }
+    }
     @media (max-width: 1099px) {
+      .sidebar__collapse {
+        display: none;
+      }
       .sidebar {
         top: 0;
         z-index: 70;
@@ -359,6 +489,9 @@ export class Sidebar {
     { path: 'mcp', icon: 'plug' },
   ];
 
+  /** Name of the icon under the pointer or the focus, while the menu is collapsed. */
+  protected readonly tip = signal<{ text: string; top: number; left: number } | null>(null);
+
   /** Sections the user opened or closed by hand; the rest follow the current page. */
   private readonly toggled = signal<Partial<Record<string, boolean>>>({});
 
@@ -369,6 +502,28 @@ export class Sidebar {
       this.nav.drawerOpen.set(false);
       untracked(() => this.toggled.set({}));
     });
+  }
+
+  protected showTip(event: Event): void {
+    const target = (event.target as Element | null)?.closest?.('[data-tip]');
+    // Only the collapsed desktop menu hides the names (the mobile drawer always shows them)
+    if (!target || !this.nav.sidebarCollapsed() || !matchMedia('(min-width: 1100px)').matches) {
+      this.tip.set(null);
+      return;
+    }
+    const rect = target.getBoundingClientRect();
+    this.tip.set({
+      text: target.getAttribute('data-tip') ?? '',
+      top: rect.top + rect.height / 2,
+      left: rect.right + 10,
+    });
+  }
+
+  protected hideTip(event: Event): void {
+    const next = ((event as MouseEvent | FocusEvent).relatedTarget as Element | null)?.closest?.(
+      '[data-tip]',
+    );
+    if (!next) this.tip.set(null);
   }
 
   protected isOpen(category: Category): boolean {

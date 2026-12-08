@@ -17,7 +17,7 @@ import { Sidebar } from './sidebar';
       {{ 'ui.skipToContent' | t }}
     </a>
     <app-header />
-    <div class="layout">
+    <div class="layout" [class.layout--collapsed]="nav.sidebarCollapsed()">
       <app-sidebar />
       <div class="layout__main">
         <main id="main" tabindex="-1" [attr.lang]="i18n.lang()">
@@ -42,6 +42,10 @@ import { Sidebar } from './sidebar';
     @media (min-width: 1100px) {
       .layout__main {
         margin-left: var(--sidebar-w);
+        transition: margin-left 0.2s ease;
+      }
+      .layout--collapsed .layout__main {
+        margin-left: var(--sidebar-w-collapsed);
       }
     }
   `,

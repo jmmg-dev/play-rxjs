@@ -129,4 +129,40 @@ describe('LiveMarbles', () => {
     });
     expect(el.querySelectorAll('.live__separator')).toHaveLength(1);
   });
+
+  it('draws at the width it is shown, so its text keeps its size', async () => {
+    let notify = () => undefined as void;
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(cb: () => void) {
+          notify = cb;
+        }
+        observe() {
+          // Measured below
+        }
+        disconnect = disconnect;
+      },
+    );
+    await TestBed.inject(I18n).use('en');
+    const fixture = TestBed.createComponent(LiveMarbles);
+    fixture.componentRef.setInput('chain', {
+      id: 1,
+      lanes: [{ label: 'a rather long label for this lane', events: [n('1', 0)] }],
+    });
+    const host = fixture.nativeElement as HTMLElement;
+    Object.defineProperty(host, 'clientWidth', { configurable: true, value: 616 });
+    await fixture.whenStable();
+    expect(host.querySelector('svg')?.getAttribute('viewBox')).toMatch(/^0 0 600 /);
+    // Narrow columns keep a shorter label
+    expect(host.querySelector('.live__label')?.lastChild?.textContent?.trim()).toMatch(/…$/);
+    Object.defineProperty(host, 'clientWidth', { configurable: true, value: 200 });
+    notify();
+    await fixture.whenStable();
+    expect(host.querySelector('svg')?.getAttribute('viewBox')).toMatch(/^0 0 420 /);
+    fixture.destroy();
+    expect(disconnect).toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
 });

@@ -1,10 +1,22 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { I18n } from '../core/i18n/i18n.service';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
 import { TraceChain, TraceEvent, TraceEventType } from './trace';
 
-const WIDTH = 820;
-const GUTTER = 215;
+/** Width drawn before the real one is measured (and on the server). */
+const DEFAULT_WIDTH = 820;
+/** Narrower than this, the drawing is scaled down instead of squeezed. */
+const MIN_WIDTH = 420;
 const RIGHT = 26;
 const LANE_H = 50;
 const TOP = 12;
@@ -15,7 +27,6 @@ const H = 28;
 const SPACE = 8;
 /** Shortest time span drawn (synchronous code ends at 0 ms). */
 const MIN_SPAN = 100;
-const MAX_LABEL = 26;
 /**
  * Events this close (ms) and moving down the pipe belong to the same column. A value going
  * through the pipe synchronously can take a few ms on a cold start, so leave some margin.
@@ -23,9 +34,9 @@ const MAX_LABEL = 26;
 const SAME_MS = 15;
 /** Possible distances between two ticks of the time axis (ms). */
 const STEPS = [100, 200, 250, 500, 1000, 2000, 5000, 10000, 15000, 30000, 60000];
-/** Where the drawing area of the lanes starts and ends (marble edges stay inside). */
-const LEFT_EDGE = GUTTER + 4;
-const RIGHT_EDGE = WIDTH - RIGHT - 4;
+/** Width of a label character (12px monospace) and the room kept for the label column. */
+const CHAR_W = 7.3;
+const gutterFor = (width: number) => Math.round(Math.min(215, Math.max(130, width * 0.26)));
 
 type Tone = 'pink' | 'cyan' | 'grad';
 
@@ -68,10 +79,30 @@ export class LiveMarbles {
 
   private readonly i18n = inject(I18n);
 
-  protected readonly width = WIDTH;
-  protected readonly gutter = GUTTER;
-  protected readonly lineEnd = WIDTH - RIGHT + 10;
+  /**
+   * Drawn at the size it is shown (1 unit = 1 px), so text keeps its size in a narrow column
+   * instead of shrinking with the whole drawing.
+   */
+  protected readonly width = signal(DEFAULT_WIDTH);
+  protected readonly gutter = computed(() => gutterFor(this.width()));
+  protected readonly lineEnd = computed(() => this.width() - RIGHT + 10);
   protected readonly h = H;
+  /** Longest label that fits in the label column. */
+  private readonly maxLabel = computed(() => Math.floor((this.gutter() - 18) / CHAR_W));
+
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      if (typeof ResizeObserver === 'undefined') return;
+      // The SVG sits inside an 8px padding on each side
+      const measure = () => this.width.set(Math.max(MIN_WIDTH, Math.floor(host.clientWidth - 16)));
+      const observer = new ResizeObserver(measure);
+      observer.observe(host);
+      measure();
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
 
   /** Time of the last event (ms): when the run ended. */
   private readonly last = computed(() =>
@@ -107,9 +138,9 @@ export class LiveMarbles {
     }
 
     // 2. Time scale: leave room for the first and the last column (a pill can be wide)
-    const start = LEFT_EDGE + Math.max(H, columns[0]?.width ?? H) / 2;
+    const start = this.gutter() + 4 + Math.max(H, columns[0]?.width ?? H) / 2;
     const lastWidth = Math.max(H, columns[columns.length - 1]?.width ?? H);
-    const end = RIGHT_EDGE - lastWidth / 2;
+    const end = this.width() - RIGHT - 4 - lastWidth / 2;
     const x = (t: number) => start + (t / span) * (end - start);
 
     // 3. Their position: at their time, but never over the previous one
@@ -134,14 +165,15 @@ export class LiveMarbles {
   protected readonly rows = computed<Row[]>(() => {
     const { positions } = this.layout();
     const lanes = this.chain().lanes;
+    const max = this.maxLabel();
     return lanes.map((lane, i) => ({
       y: TOP + LANE_H * i + LANE_H / 2,
       label: lane.label,
-      short: lane.label.length > MAX_LABEL ? `${lane.label.slice(0, MAX_LABEL - 1)}…` : lane.label,
+      short: lane.label.length > max ? `${lane.label.slice(0, max - 1)}…` : lane.label,
       separated: i > 0 && lane.group !== lanes[i - 1].group,
       marks: lane.events.map((e) => ({
         type: e.type,
-        x: positions.get(e) ?? GUTTER,
+        x: positions.get(e) ?? this.gutter(),
         width: widthOf(e),
         v: e.v,
         tone: toneOf(e.v),

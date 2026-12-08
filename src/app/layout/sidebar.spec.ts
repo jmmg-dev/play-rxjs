@@ -112,4 +112,74 @@ describe('Sidebar', () => {
     tools[0].dispatchEvent(new MouseEvent('click', { cancelable: true }));
     expect(nav.drawerOpen()).toBe(false);
   });
+
+  describe('collapsed to its icons', () => {
+    const desktop = (matches: boolean) =>
+      vi.stubGlobal('matchMedia', (query: string) => ({ matches, media: query }));
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      localStorage.removeItem('playrxjs.sidebarCollapsed');
+    });
+
+    it('collapses and expands with its button, which says what it will do', async () => {
+      const { el, fixture, nav } = await setup('/es');
+      const button = el.querySelector<HTMLButtonElement>('.sidebar__collapse')!;
+      expect(button.getAttribute('aria-expanded')).toBe('true');
+      expect(button.textContent?.trim()).toBe('Contraer menú');
+      button.click();
+      fixture.detectChanges();
+      expect(nav.sidebarCollapsed()).toBe(true);
+      expect(el.querySelector('.sidebar')?.classList).toContain('sidebar--collapsed');
+      expect(button.getAttribute('aria-expanded')).toBe('false');
+      expect(button.textContent?.trim()).toBe('Expandir menú');
+      // Every link keeps its name for assistive technology
+      expect(el.querySelector('.cat__link .label')?.textContent).toBeTruthy();
+    });
+
+    it('names the icon under the pointer or the focus in a tooltip', async () => {
+      desktop(true);
+      const { el, fixture, nav } = await setup('/es/operators/transformation/map');
+      nav.sidebarCollapsed.set(true);
+      fixture.detectChanges();
+      const link = el.querySelector<HTMLElement>('.cat__link')!;
+      link.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      fixture.detectChanges();
+      expect(el.querySelector('.tip')?.textContent?.trim()).toBe(link.getAttribute('data-tip'));
+      expect(el.querySelector('.tip')?.getAttribute('aria-hidden')).toBe('true');
+
+      // Moving to another icon keeps a tooltip; leaving the icons hides it
+      const next = el.querySelectorAll<HTMLElement>('.cat__link')[1];
+      link.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: next }));
+      fixture.detectChanges();
+      expect(el.querySelector('.tip')).not.toBeNull();
+      link.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: null }));
+      fixture.detectChanges();
+      expect(el.querySelector('.tip')).toBeNull();
+
+      next.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+      fixture.detectChanges();
+      expect(el.querySelector('.tip')?.textContent?.trim()).toBe(next.getAttribute('data-tip'));
+      el.querySelector('.sidebar')!.dispatchEvent(new Event('scroll'));
+      fixture.detectChanges();
+      expect(el.querySelector('.tip')).toBeNull();
+      // The section of the current page stands out even on one of its operators
+      expect(el.querySelector('.cat--current .cat__link')?.getAttribute('href')).toBe(
+        '/es/operators/transformation',
+      );
+    });
+
+    it('shows no tooltip with the names in view (expanded, or the mobile drawer)', async () => {
+      desktop(false);
+      const { el, fixture, nav } = await setup('/es');
+      const link = el.querySelector<HTMLElement>('.cat__link')!;
+      link.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      fixture.detectChanges();
+      expect(el.querySelector('.tip')).toBeNull();
+      nav.sidebarCollapsed.set(true);
+      fixture.detectChanges();
+      link.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      fixture.detectChanges();
+      expect(el.querySelector('.tip')).toBeNull();
+    });
+  });
 });
