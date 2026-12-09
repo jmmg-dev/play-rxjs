@@ -5,7 +5,8 @@
  * Combinations (merge, combineLatest, forkJoin…) are chains whose lanes are their inputs
  * (or a reference to the chain of an input that is itself a traced pipe) and their output.
  */
-export type TraceEventType = 'n' | 'e' | 'c';
+/** `n` value, `e` error, `c` complete, `u` unsubscribed before the end. */
+export type TraceEventType = 'n' | 'e' | 'c' | 'u';
 
 export type TraceItem =
   | {
@@ -21,7 +22,6 @@ export type TraceItem =
       k: 'ev';
       chain: number;
       lane: number;
-      /** `n` value, `e` error, `c` complete. */
       type: TraceEventType;
       /** Milliseconds since the code started. */
       t: number;
@@ -31,6 +31,8 @@ export type TraceItem =
       v: string;
       /** The whole value, for the tooltip. */
       full: string;
+      /** Drawn as an icon instead of its text (a click). */
+      icon?: 'click';
     };
 
 export interface TraceEvent {
@@ -39,6 +41,7 @@ export interface TraceEvent {
   seq: number;
   v: string;
   full: string;
+  icon?: 'click';
 }
 
 export interface TraceLane {
@@ -84,7 +87,14 @@ export function applyTrace(chains: TraceChain[], items: TraceItem[]): TraceChain
             ...lane,
             events: [
               ...lane.events,
-              { type: item.type, t: item.t, seq: item.seq, v: item.v, full: item.full },
+              {
+                type: item.type,
+                t: item.t,
+                seq: item.seq,
+                v: item.v,
+                full: item.full,
+                ...(item.icon ? { icon: item.icon } : {}),
+              },
             ],
           };
   }

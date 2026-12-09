@@ -4,7 +4,8 @@ import type { TraceItem } from './trace';
 export type LogLevel = 'log' | 'info' | 'warn' | 'error' | 'system';
 
 export interface SandboxHandlers {
-  onLog: (level: LogLevel, text: string) => void;
+  /** A console line, and when it was printed (ms since the code started, on its own clock). */
+  onLog: (level: LogLevel, text: string, t?: number) => void;
   onHeight: (height: number) => void;
   /** The code is handed to the sandbox and starts now: the moment its times count from. */
   onStart?: () => void;
@@ -86,7 +87,10 @@ const RUNTIME = `
   ['log', 'info', 'warn', 'error', 'debug'].forEach(function (level) {
     console[level] = function () {
       var text = Array.prototype.slice.call(arguments).map(function (a) { return fmt(a); }).join(' ');
-      send('log', { level: level === 'debug' ? 'log' : level, text: text });
+      // The marbles of what led to this line go first: a run stopped right after it keeps them
+      if (outbox && outbox.length) flush();
+      // Timed on the clock of the marbles, so both always agree (the page receives it later)
+      send('log', { level: level === 'debug' ? 'log' : level, text: text, t: t0 ? Math.round(performance.now() - t0) : undefined });
     };
   });
 
@@ -142,6 +146,7 @@ const RUNTIME = `
   var chainKeys = {}, chainLanes = {}, laneCounts = {};
   var outbox = [], flushTimer = 0, MAX_EVENTS = 200, MAX_CHAINS = 12;
   var origPipe = rxjs.Observable.prototype.pipe, origTap = rxjs.tap;
+  var origSubscribe = rxjs.Observable.prototype.subscribe;
   var _setTimeout = window.setTimeout.bind(window), _clearTimeout = window.clearTimeout.bind(window);
   var _setInterval = window.setInterval.bind(window), _clearInterval = window.clearInterval.bind(window);
   // Functions that combine several observables: drawn as one diagram with their inputs
@@ -157,17 +162,30 @@ const RUNTIME = `
     var t = typeof v;
     if (t === 'number' || t === 'bigint') return String(v);
     if (t === 'boolean') return String(v);
-    if (t === 'string') return v.length > 8 ? v.slice(0, 7) + '…' : v;
+    // Whole (the diagram scrolls sideways); only a huge text is cut, so one pill stays readable
+    if (t === 'string') return v.length > 60 ? v.slice(0, 59) + '…' : v;
     if (Array.isArray(v)) return '[' + v.length + ']';
     if (v instanceof Error) return 'Error';
-    if (typeof Event !== 'undefined' && v instanceof Event) return v.type;
+    if (typeof Event !== 'undefined' && v instanceof Event) {
+      // The key pressed, or what was typed, is more telling than the name of the event
+      if (typeof v.key === 'string' && v.type.indexOf('key') === 0) return shortValue(v.key);
+      var target = v.target;
+      if (target && typeof target.value === 'string' && !isClick(v)) return shortValue(target.value);
+      return v.type;
+    }
     return '{…}';
   }
+  var CLICKS = { click: 1, dblclick: 1, mousedown: 1, mouseup: 1, pointerdown: 1, pointerup: 1, touchstart: 1, touchend: 1, contextmenu: 1 };
+  function isClick(v) { return typeof Event !== 'undefined' && v instanceof Event && CLICKS[v.type] === 1; }
   function argLabel(a) {
     if (typeof a === 'function') return '…';
     if (typeof a === 'string') return "'" + (a.length > 24 ? a.slice(0, 23) + '…' : a) + "'";
     if (a === null || a === undefined || typeof a === 'number' || typeof a === 'boolean') return String(a);
     if (rxjs.isObservable(a)) return a.__pgLabel || 'obs$';
+    // fromEvent(button, 'click') → fromEvent(#btn-go, 'click')
+    if (a && a.nodeType === 1) return a.id ? '#' + a.id : a.tagName.toLowerCase();
+    if (a === document) return 'document';
+    if (a === window) return 'window';
     return Array.isArray(a) ? '[…]' : '{…}';
   }
   function callLabel(name, args) { return name + '(' + Array.prototype.map.call(args, argLabel).join(', ') + ')'; }
@@ -175,12 +193,17 @@ const RUNTIME = `
   function asInner(f) {
     return function () { innerDepth++; try { return f.apply(this, arguments); } finally { innerDepth--; } };
   }
+  /** Operators whose output must keep connect(): nothing can be piped after them. */
+  var CONNECTABLE = { multicast: 1, publish: 1, publishBehavior: 1, publishLast: 1, publishReplay: 1 };
   function tagged(name, fn) {
     var wrapper = function () {
       var args = Array.prototype.map.call(arguments, function (a) { return tracing && typeof a === 'function' ? asInner(a) : a; });
       var result = fn.apply(this, args);
       if (tracing && result && (typeof result === 'function' || rxjs.isObservable(result))) {
-        try { result.__pgLabel = callLabel(name, arguments); } catch (e) { /* frozen value */ }
+        try {
+          result.__pgLabel = callLabel(name, arguments);
+          if (CONNECTABLE[name]) result.__pgConnectable = true;
+        } catch (e) { /* frozen value */ }
       }
       return result;
     };
@@ -197,23 +220,31 @@ const RUNTIME = `
     if (obs instanceof rxjs.Subject) return 'Subject';
     return 'source$';
   }
-  function probe(chain, lane) {
+  /**
+   * Records what goes through one lane. With cancel, the lane also shows when its
+   * subscriber leaves before the end (unsubscribe, or switchMap dropping an inner one).
+   */
+  function probe(chain, lane, cancel) {
     var key = chain + ':' + lane;
     function record(type, v) {
       laneCounts[key] = (laneCounts[key] || 0) + 1;
       if (laneCounts[key] > MAX_EVENTS) return;
-      emit({
+      var item = {
         k: 'ev', chain: chain, lane: lane, type: type, seq: ++seq,
         t: Math.round(performance.now() - t0),
         v: type === 'n' ? shortValue(v) : '',
-        full: type === 'c' ? '' : fmt(v).slice(0, 160)
-      });
+        full: type === 'n' || type === 'e' ? fmt(v).slice(0, 160) : ''
+      };
+      if (type === 'n' && isClick(v)) item.icon = 'click';
+      emit(item);
     }
-    return origTap({
+    var observer = {
       next: function (v) { record('n', v); },
       error: function (e) { record('e', e); },
       complete: function () { record('c'); }
-    });
+    };
+    if (cancel) observer.unsubscribe = function () { record('u'); };
+    return origTap(observer);
   }
   /**
    * Finds or creates the chain for a set of lanes. Inner observables with the same shape
@@ -240,6 +271,18 @@ const RUNTIME = `
 
   rxjs.Observable.prototype.pipe = function () {
     var ops = Array.prototype.slice.call(arguments);
+    // A connectable (publish…): trace the steps before it and leave it, and what follows it
+    // (refCount…), as they are, so it keeps connect(); its subscribers are traced as direct
+    // subscriptions
+    if (tracing) {
+      for (var ci = 0; ci < ops.length && !(ops[ci] && ops[ci].__pgConnectable); ci++);
+      if (ci < ops.length) {
+        var before = ci ? rxjs.Observable.prototype.pipe.apply(this, ops.slice(0, ci)) : this;
+        var shared = origPipe.apply(before, ops.slice(ci));
+        shared.__pgLabel = ops.slice(ci).map(function (op) { return op.__pgLabel || '?'; }).join('.');
+        return shared;
+      }
+    }
     var fromUser = tracing && ops.length && ops.every(function (op) { return typeof op === 'function' && op.__pgLabel; });
     if (!fromUser) return origPipe.apply(this, ops);
     var labels = ops.map(function (op) { return op.__pgLabel; });
@@ -264,8 +307,8 @@ const RUNTIME = `
     });
     if (!info) return origPipe.apply(this, ops);
     var firstOp = info.first + info.opsFrom;
-    var piped = parent ? [] : [probe(info.chain, info.first)];
-    ops.forEach(function (op, i) { piped.push(op, probe(info.chain, firstOp + i)); });
+    var piped = parent ? [] : [probe(info.chain, info.first, true)];
+    ops.forEach(function (op, i) { piped.push(op, probe(info.chain, firstOp + i, true)); });
     var out = origPipe.apply(this, piped);
     out.__pgChain = { chain: info.chain, lane: firstOp + ops.length - 1 };
     return out;
@@ -319,6 +362,33 @@ const RUNTIME = `
       return out;
     };
   }
+  /**
+   * Subscribing straight to a source, without pipe() (interval(1000).subscribe(…), a Subject…):
+   * one lane per subscription. RxJS subscribes internally with Subscriber objects, so only the
+   * subscriptions written by the user are drawn.
+   */
+  rxjs.Observable.prototype.subscribe = function (observer) {
+    var own = tracing && !this.__pgChain && !this.__pgNoTrace && !(observer instanceof rxjs.Subscriber);
+    var known = own && (this.__pgLabel || this instanceof rxjs.Subject || this.constructor === rxjs.Observable);
+    if (!known) return origSubscribe.apply(this, arguments);
+    var direct = this.__pgDirect;
+    var label = sourceLabel(this) === 'source$' ? 'Observable' : sourceLabel(this);
+    if (!direct) {
+      if (chainSeq >= MAX_CHAINS) return origSubscribe.apply(this, arguments);
+      direct = this.__pgDirect = { chain: ++chainSeq, lanes: 1 };
+      chainLanes[direct.chain] = 1;
+      emit({ k: 'chain', chain: direct.chain, lanes: [{ label: label }] });
+    } else {
+      // Every subscription is a lane of its own: cold sources start again, Subjects share
+      direct.lanes++;
+      chainLanes[direct.chain]++;
+      emit({ k: 'lanes', chain: direct.chain, labels: [label + ' #' + direct.lanes] });
+    }
+    var watched = origPipe.call(this, probe(direct.chain, direct.lanes - 1, true));
+    watched.__pgNoTrace = true;
+    return watched.subscribe.apply(watched, arguments);
+  };
+
   function traceModule(mod) {
     var out = {};
     Object.keys(mod).forEach(function (k) {
@@ -476,8 +546,8 @@ export class Sandbox {
       );
       this.pendingCode = undefined;
     } else if (data.type === 'log') {
-      const { level, text } = data.payload as { level: LogLevel; text: string };
-      this.handlers.onLog(level, text);
+      const { level, text, t } = data.payload as { level: LogLevel; text: string; t?: number };
+      this.handlers.onLog(level, text, t);
     } else if (data.type === 'height') {
       // A frame without controls stays hidden (see run): no room to make for it
       this.handlers.onHeight(this.frameHidden ? 0 : Number(data.payload) || 0);

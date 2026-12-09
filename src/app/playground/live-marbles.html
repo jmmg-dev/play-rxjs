@@ -1,85 +1,134 @@
 <div class="live">
-  <div class="live__scroll">
+  <div class="live__body">
+    <!-- The names of the lanes stay in view: only the time line scrolls -->
     <svg
-      class="live__svg"
+      class="live__names"
       xmlns="http://www.w3.org/2000/svg"
-      [attr.viewBox]="'0 0 ' + width() + ' ' + height()"
-      role="img"
-      [attr.aria-label]="summary()"
+      [attr.viewBox]="'0 0 ' + gutter() + ' ' + height()"
+      [style.width]="measured() ? gutter() + 'px' : (gutter() / drawWidth()) * 100 + '%'"
+      aria-hidden="true"
     >
-      @for (tick of ticks(); track $index) {
-        <line
-          class="live__grid"
-          [attr.x1]="tick.x"
-          [attr.x2]="tick.x"
-          [attr.y1]="gridTop"
-          [attr.y2]="axisY()"
-        />
-        <!-- prettier-ignore -->
-        <text class="live__axis" [attr.x]="tick.x" [attr.y]="axisY() + 12" text-anchor="middle">{{ tick.label }}</text>
-      }
       @for (row of rows(); track $index) {
         @if (row.separated) {
           <line
             class="live__separator"
             x1="10"
-            [attr.x2]="lineEnd()"
+            [attr.x2]="gutter()"
             [attr.y1]="row.y - 25"
             [attr.y2]="row.y - 25"
           />
         }
         <!-- prettier-ignore -->
         <text class="live__label" x="10" [attr.y]="row.y + 4"><title>{{ row.label }}</title>{{ row.short }}</text>
-        <line
-          class="live__lane"
-          [attr.x1]="gutter()"
-          [attr.x2]="lineEnd()"
-          [attr.y1]="row.y"
-          [attr.y2]="row.y"
-        />
-        <path
-          class="live__arrow"
-          [attr.d]="'M' + (lineEnd() - 7) + ' ' + (row.y - 5) + 'l7 5l-7 5'"
-        />
-        @for (m of row.marks; track $index) {
-          @switch (m.type) {
-            @case ('c') {
-              <line
-                class="live__end"
-                [attr.x1]="m.x"
-                [attr.x2]="m.x"
-                [attr.y1]="row.y - 13"
-                [attr.y2]="row.y + 13"
-              >
-                <title>{{ m.tip }}</title>
-              </line>
-            }
-            @case ('e') {
-              <path
-                class="live__end live__end--error"
-                [attr.d]="'M' + (m.x - 8) + ' ' + (row.y - 8) + 'l16 16m0 -16l-16 16'"
-              >
-                <title>{{ m.tip }}</title>
-              </path>
-            }
-            @default {
-              <g class="live__marble live__marble--{{ m.tone }}">
-                <title>{{ m.tip }}</title>
-                <rect
-                  [attr.x]="m.x - m.width / 2"
-                  [attr.y]="row.y - h / 2"
-                  [attr.width]="m.width"
-                  [attr.height]="h"
-                  [attr.rx]="h / 2"
-                />
-                <!-- prettier-ignore -->
-                <text [attr.x]="m.x" [attr.y]="row.y + 4" text-anchor="middle">{{ m.v }}</text>
-              </g>
+      }
+    </svg>
+    <div class="live__scroll" #scroller (scroll)="onScroll(scroller)">
+      <svg
+        class="live__svg"
+        xmlns="http://www.w3.org/2000/svg"
+        [attr.viewBox]="gutter() + ' 0 ' + (drawWidth() - gutter()) + ' ' + height()"
+        [style.width.px]="measured() || drawWidth() > width() ? drawWidth() - gutter() : null"
+        role="img"
+        [attr.aria-label]="summary()"
+      >
+        @for (tick of ticks(); track $index) {
+          <line
+            class="live__grid"
+            [style.transform]="'translateX(' + tick.x + 'px)'"
+            x1="0"
+            x2="0"
+            [attr.y1]="gridTop"
+            [attr.y2]="axisY()"
+          />
+          <!-- prettier-ignore -->
+          <text class="live__axis" [style.transform]="'translateX(' + tick.x + 'px)'" x="0" [attr.y]="axisY() + 12" text-anchor="middle">{{ tick.label }}</text>
+        }
+        @for (row of rows(); track $index) {
+          @if (row.separated) {
+            <line
+              class="live__separator"
+              [attr.x1]="gutter()"
+              [attr.x2]="lineEnd()"
+              [attr.y1]="row.y - 25"
+              [attr.y2]="row.y - 25"
+            />
+          }
+          <line
+            class="live__lane"
+            [attr.x1]="gutter()"
+            [attr.x2]="lineEnd()"
+            [attr.y1]="row.y"
+            [attr.y2]="row.y"
+          />
+          <path
+            class="live__arrow"
+            [attr.d]="'M' + (lineEnd() - 7) + ' ' + (row.y - 5) + 'l7 5l-7 5'"
+          />
+          @for (m of row.marks; track $index) {
+            @switch (m.type) {
+              @case ('c') {
+                <line
+                  class="live__end"
+                  [style.transform]="'translateX(' + m.x + 'px)'"
+                  x1="0"
+                  x2="0"
+                  [attr.y1]="row.y - 13"
+                  [attr.y2]="row.y + 13"
+                >
+                  <title>{{ m.tip }}</title>
+                </line>
+              }
+              @case ('u') {
+                <line
+                  class="live__end live__end--cancel"
+                  [style.transform]="'translateX(' + m.x + 'px)'"
+                  x1="0"
+                  x2="0"
+                  [attr.y1]="row.y - 13"
+                  [attr.y2]="row.y + 13"
+                >
+                  <title>{{ m.tip }}</title>
+                </line>
+              }
+              @case ('e') {
+                <path
+                  class="live__end live__end--error"
+                  [style.transform]="'translateX(' + m.x + 'px)'"
+                  [attr.d]="'M-8 ' + (row.y - 8) + 'l16 16m0 -16l-16 16'"
+                >
+                  <title>{{ m.tip }}</title>
+                </path>
+              }
+              @default {
+                <g
+                  class="live__marble live__marble--{{ m.tone }}"
+                  [style.transform]="'translateX(' + m.x + 'px)'"
+                >
+                  <title>{{ m.tip }}</title>
+                  <rect
+                    [attr.x]="-m.width / 2"
+                    [attr.y]="row.y - h / 2"
+                    [attr.width]="m.width"
+                    [attr.height]="h"
+                    [attr.rx]="h / 2"
+                  />
+                  @if (m.icon === 'click') {
+                    <path
+                      class="live__click"
+                      [attr.transform]="'translate(-4 ' + (row.y - 7) + ')'"
+                      d="M0 0v11.5l3.1-3 2.4 5.2 2-.9-2.4-5.1h4.3z"
+                    />
+                  } @else {
+                    <!-- prettier-ignore -->
+                    <text x="0" [attr.y]="row.y + 4" text-anchor="middle">{{ m.v }}</text>
+                  }
+                </g>
+              }
             }
           }
         }
-      }
-    </svg>
+      </svg>
+    </div>
   </div>
 
   <ul class="live__legend">
@@ -92,8 +141,16 @@
     <li>
       <span class="live__legend-pill live__legend-pill--grad"></span>{{ 'ui.marble.object' | t }}
     </li>
+    @if (has().click) {
+      <li>
+        <span class="live__legend-pill live__legend-pill--click"></span>{{ 'ui.marble.click' | t }}
+      </li>
+    }
     <li><span class="live__legend-bar"></span>{{ 'ui.marble.complete' | t }}</li>
     <li><span class="live__legend-x">✕</span>{{ 'ui.marble.error' | t }}</li>
+    @if (has().cancel) {
+      <li><span class="live__legend-cancel"></span>{{ 'ui.marble.cancel' | t }}</li>
+    }
     <li><span class="live__legend-time">→</span>{{ 'ui.marble.time' | t }}</li>
   </ul>
 </div>

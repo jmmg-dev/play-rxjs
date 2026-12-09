@@ -17,9 +17,8 @@
   gap: 2rem;
 }
 
-/* Stacked, the marbles go above the code */
+/* Stacked, the code first and its marbles below, as in the two columns */
 .pgp__marbles {
-  order: -1;
   min-width: 0;
 }
 
@@ -43,7 +42,6 @@
     grid-template-columns: minmax(0, 1fr);
     row-gap: 1rem;
     min-width: 0;
-    order: 0;
   }
   .pgp__grid .pgp__playground-head,
   .pgp__grid .pgp__marbles-head {

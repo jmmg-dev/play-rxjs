@@ -116,7 +116,9 @@ describe('Sandbox', () => {
     fromFrame({ tag: 'playrxjs', type: 'log', payload: { level: 'warn', text: 'careful' } });
     fromFrame({ tag: 'playrxjs', type: 'height', payload: 120 });
     fromFrame({ tag: 'playrxjs', type: 'height', payload: 'not a number' });
-    expect(onLog).toHaveBeenCalledWith('warn', 'careful');
+    fromFrame({ tag: 'playrxjs', type: 'log', payload: { level: 'log', text: 'at', t: 40 } });
+    expect(onLog).toHaveBeenCalledWith('warn', 'careful', undefined);
+    expect(onLog).toHaveBeenCalledWith('log', 'at', 40);
     expect(onHeight.mock.calls).toEqual([[120], [0]]);
   });
 

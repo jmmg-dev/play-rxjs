@@ -49,8 +49,9 @@ describe('MCP server', () => {
       lang: 'es',
     });
     expect(text).toContain('debounceTime + distinctUntilChanged + switchMap (combination)');
+    // A short markdown link, never the bare (long) URL
     expect(text).toContain(
-      'Ejemplo en el playground: https://playrxjs.com/es/playground?ref=mcp#code=',
+      'Ejemplo: [Abrir en el playground](https://playrxjs.com/es/playground?ref=mcp#code=',
     );
     expect(text.split('\n\n')[0]).not.toContain('Documentación');
     expect(text).toContain('playground_link');
@@ -58,18 +59,18 @@ describe('MCP server', () => {
 
   it('find_operators: a single operator gets its page', async () => {
     const text = await call(client, 'find_operators', { goal: 'retry failed requests' });
-    expect(text).toContain('Docs: https://playrxjs.com/en/operators/error/retry?ref=mcp');
+    expect(text).toContain('Docs: [retry](https://playrxjs.com/en/operators/error/retry?ref=mcp)');
     expect(await call(client, 'find_operators', { goal: 'zzz qqq' })).toContain('No operator');
   });
 
   it('get_operator: documentation and the replacement of deprecated ones', async () => {
-    expect(await call(client, 'get_operator', { name: 'switchMap' })).toContain(
-      'https://playrxjs.com/en/operators/transformation/switchMap?ref=mcp',
+    expect(await call(client, 'get_operator', { name: 'switchMap' })).toMatch(
+      /^\[[^\]]*switchMap[^\]]*\]\(https:\/\/playrxjs\.com\/en\/operators\/transformation\/switchMap\?ref=mcp\)/,
     );
     const pluck = await call(client, 'get_operator', { name: 'pluck', lang: 'es' });
     expect(pluck).toContain('DEPRECATED');
     expect(pluck).toContain(
-      'Use map instead: https://playrxjs.com/es/operators/transformation/map?ref=mcp',
+      'Use map instead: [map](https://playrxjs.com/es/operators/transformation/map?ref=mcp)',
     );
     expect(await call(client, 'get_operator', { name: 'nope' })).toContain('not documented');
   });
@@ -78,15 +79,18 @@ describe('MCP server', () => {
     const text = await call(client, 'analyze_code', { code: `source$.toPromise();` });
     expect(text).toContain('1 finding(s)');
     expect(text).toContain('[deprecated · warning] line 1');
-    expect(text).toContain('https://playrxjs.com/en/operators/');
+    expect(text).toMatch(/\]\(https:\/\/playrxjs\.com\/en\/operators\//);
     expect(await call(client, 'analyze_code', { code: 'of(1).subscribe();' })).toContain(
       'No deprecated APIs',
     );
   });
 
-  it('playground_link: a link with the code in the fragment', async () => {
+  it('playground_link: a short markdown link with the code in the fragment', async () => {
     expect(await call(client, 'playground_link', { code: 'of(1)', lang: 'es' })).toMatch(
-      /^https:\/\/playrxjs\.com\/es\/playground\?ref=mcp#code=[\w-]+$/,
+      /^\[Abrir en el playground\]\(https:\/\/playrxjs\.com\/es\/playground\?ref=mcp#code=[\w-]+\)$/,
+    );
+    expect(await call(client, 'playground_link', { code: 'of(1)' })).toMatch(
+      /^\[Open in the playground\]\(/,
     );
   });
 

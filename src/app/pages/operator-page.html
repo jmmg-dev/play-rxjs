@@ -1,4 +1,4 @@
-<div class="page">
+<div class="page doc-page">
   <app-breadcrumbs [crumbs]="crumbs()" />
 
   <article class="doc">
@@ -35,32 +35,63 @@
       }
     </div>
 
-    @if (marble(); as diagram) {
-      @for (current of [diagram]; track current) {
-        <app-marble-diagram [data]="current" />
-      }
-    }
-
     @if (example(); as ex) {
-      <section class="doc__playground" aria-labelledby="playground-title">
-        <div class="doc__playground-head">
-          <h2 id="playground-title">
-            <app-icon name="bolt" [size]="20" />
-            {{ 'ui.playgroundTitle' | t }}
-          </h2>
-          <p>{{ 'ui.playgroundHint' | t }}</p>
+      <!-- The example on the left and its marbles on the right, to see both at once; stacked
+           (code first) when there is no room -->
+      <div class="doc__split">
+        <div class="doc__grid">
+          <section class="doc__playground" aria-labelledby="playground-title">
+            <div class="doc__playground-head">
+              <h2 id="playground-title">
+                <app-icon name="bolt" [size]="20" />
+                {{ 'ui.playgroundTitle' | t }}
+              </h2>
+              <p>{{ 'ui.playgroundHint' | t }}</p>
+            </div>
+            <!-- Hydrated with the page on purpose: deferring it (hydrate on viewport / interaction)
+                 lost clicks made right after load, see e2e/playground.spec.ts -->
+            @for (current of [ex]; track current) {
+              <app-playground
+                [code]="current.code"
+                [ui]="current.ui ?? []"
+                [name]="id()"
+                [info]="key() + '.example' | t"
+                [trace]="true"
+                [autoRun]="autoRuns()"
+                (traceReset)="trace.reset()"
+                (traceData)="trace.add($event)"
+                (runEnd)="trace.end()"
+                (cleared)="trace.clear()"
+              />
+            }
+          </section>
+          <section class="doc__marbles" aria-labelledby="marbles-title">
+            <div class="doc__marbles-head">
+              <h2 id="marbles-title">{{ 'ui.marble.title' | t }}</h2>
+              <p>{{ 'ui.marble.hint' | t }}</p>
+            </div>
+            <div class="doc__marbles-body">
+              <!-- The example runs as the page loads (one with buttons, when they are used):
+                     its marbles arrive with its console -->
+              @if (trace.main(); as chain) {
+                <app-live-marbles [chain]="chain" [running]="trace.live()" />
+                @for (other of trace.others(); track other.id) {
+                  <app-live-marbles
+                    class="doc__more-marbles"
+                    [chain]="other"
+                    [running]="trace.live()"
+                  />
+                }
+              } @else if (trace.ran() && !trace.live()) {
+                <p class="doc__marbles-empty">{{ 'playgroundPage.marbles.noPipe' | t }}</p>
+              } @else if (!autoRuns()) {
+                <!-- An example with buttons: nothing is drawn until it runs and they are used -->
+                <p class="doc__marbles-empty">{{ 'ui.marble.waitButtons' | t }}</p>
+              }
+            </div>
+          </section>
         </div>
-        <!-- Hydrated with the page on purpose: deferring it (hydrate on viewport / interaction)
-             lost clicks made right after load, see e2e/playground.spec.ts -->
-        @for (current of [ex]; track current) {
-          <app-playground
-            [code]="current.code"
-            [ui]="current.ui ?? []"
-            [name]="id()"
-            [info]="key() + '.example' | t"
-          />
-        }
-      </section>
+      </div>
     }
 
     <nav class="pager" [attr.aria-label]="('ui.previous' | t) + ' / ' + ('ui.next' | t)">

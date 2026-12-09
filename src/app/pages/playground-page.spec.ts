@@ -59,7 +59,8 @@ describe('PlaygroundPage', () => {
     const playground = fixture.debugElement.query((d) => d.name === 'app-playground');
     playground.triggerEventHandler('traceReset');
     fixture.detectChanges();
-    expect(el.querySelector('.pgp__empty')?.textContent).toContain('pipe()');
+    // It ran, but nothing reached a subscriber yet
+    expect(el.querySelector('.pgp__empty')?.textContent).toContain('subscribe');
     expect(el.querySelector('.pgp__empty button')).toBeNull();
 
     const ev = (chain: number, lane: number, seq: number) => ({

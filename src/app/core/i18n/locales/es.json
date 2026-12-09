@@ -947,13 +947,15 @@
     "marble": {
       "title": "Diagrama de canicas",
       "hint": "Cada línea es un observable en el tiempo, se lee de izquierda a derecha.",
-      "value": "Valor emitido",
       "number": "Número",
       "text": "Texto",
       "object": "Array u objeto",
       "complete": "Se completa",
       "error": "Error",
-      "time": "Tiempo"
+      "time": "Tiempo",
+      "click": "Clic",
+      "cancel": "Cancelada",
+      "waitButtons": "Pulsa Ejecutar y usa los botones del ejemplo: sus canicas aparecerán aquí."
     },
     "isNewHint": "Nuevo en RxJS 7",
     "tools": {
@@ -997,10 +999,10 @@
     "mcpCta": "Ver el MCP",
     "marbles": {
       "title": "Canicas de tu código",
-      "hint": "Un carril por paso del pipe(): arriba la fuente y debajo la salida de cada operador.",
+      "hint": "Un carril por paso: arriba la fuente y debajo la salida de cada operador del pipe().",
       "empty": "Pulsa Ejecutar y aquí verás en vivo los valores que pasan por cada operador de tu código.",
-      "noPipe": "Tu código todavía no ha pasado valores por ningún pipe(). Las canicas aparecen cuando usas operadores dentro de pipe().",
-      "others": "Otros pipe() de tu código",
+      "noPipe": "Tu código todavía no ha emitido valores observables. Las canicas aparecen cuando te suscribes a un observable.",
+      "others": "Otros observables de tu código",
       "laneSummary": "{label}: {count} valores",
       "laneSummaryOne": "{label}: 1 valor"
     }

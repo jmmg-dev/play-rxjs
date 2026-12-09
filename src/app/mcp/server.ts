@@ -20,6 +20,7 @@ Playground code: it must be the same code you show the user, not another example
 Rules:
 - Answer in the user's language (pass lang: "es" for Spanish, "en" otherwise).
 - Never recommend deprecated operators or APIs.
+- Links: show them exactly as the tools return them, as markdown links with a short text (e.g. [Open in the playground](…)). Never paste a bare playrxjs.com URL: playground links are very long.
 - A single operator: give its page link and its playground link. A combination of operators: give only the playground link.
 - Before applying any change to the user's files (a suggested operator, a deprecated API or a problem), always ask whether they want to see it first on playrxjs.com (give the playground link) or apply it directly.`;
 
@@ -32,16 +33,19 @@ const READ_ONLY = { readOnlyHint: true, destructiveHint: false, openWorldHint: f
 
 const text = (value: string) => ({ content: [{ type: 'text' as const, text: value }] });
 
+/** A markdown link with a short text: the URLs (above all the playground ones) are long. */
+const link = (label: string, url: string) => `[${label}](${url})`;
+
+const openLabel = (l: Lang) => (l === 'es' ? 'Abrir en el playground' : 'Open in the playground');
+
 function formatSuggestion(s: Suggestion, index: number, l: Lang): string {
   const names = s.operators.map((o) => o.id).join(' + ');
   const lines = [`${index + 1}. ${names} (${s.type})`, `   ${s.explanation}`];
-  if (s.type === 'single') {
-    lines.push(`   ${l === 'es' ? 'Documentación' : 'Docs'}: ${s.pageUrl}`);
+  if (s.type === 'single' && s.pageUrl) {
+    lines.push(`   ${l === 'es' ? 'Documentación' : 'Docs'}: ${link(names, s.pageUrl)}`);
   }
   if (s.playgroundUrl) {
-    lines.push(
-      `   ${l === 'es' ? 'Ejemplo en el playground' : 'Example in the playground'}: ${s.playgroundUrl}`,
-    );
+    lines.push(`   ${l === 'es' ? 'Ejemplo' : 'Example'}: ${link(openLabel(l), s.playgroundUrl)}`);
   }
   return lines.join('\n');
 }
@@ -51,7 +55,7 @@ function formatFinding(f: Finding): string {
     `- [${f.kind} · ${f.severity}] line ${f.line}: ${f.snippet}`,
     `  ${f.message}`,
     `  → ${f.suggestion}`,
-    ...f.docs.map((d) => `  ${d.title}: ${d.url}`),
+    ...f.docs.map((d) => `  ${link(d.title, d.url)}`),
   ].join('\n');
 }
 
@@ -100,11 +104,11 @@ export function createMcpServer(): McpServer {
     async ({ name, lang: l = 'en' }) => {
       const doc = getDoc(name);
       if (!doc) return text(`"${name}" is not documented on playrxjs.com. Try find_operators.`);
-      const lines = [`${docTitle(doc, l)} — ${docUrl(l, doc.path)}`, docDescription(doc, l)];
+      const lines = [link(docTitle(doc, l), docUrl(l, doc.path)), docDescription(doc, l)];
       if (doc.deprecated) {
         const replacement = getDoc(doc.deprecated);
         lines.push(
-          `DEPRECATED (removed in RxJS 8). Use ${doc.deprecated} instead${replacement ? `: ${docUrl(l, replacement.path)}` : ''}.`,
+          `DEPRECATED (removed in RxJS 8). Use ${doc.deprecated} instead${replacement ? `: ${link(doc.deprecated, docUrl(l, replacement.path))}` : ''}.`,
         );
       }
       return text(lines.join('\n\n'));
@@ -137,7 +141,7 @@ export function createMcpServer(): McpServer {
     {
       title: 'Open code in the Play RxJS playground',
       description:
-        'Call this with every piece of RxJS code you write or fix for the user, and share the link. Pass the same code you showed, only replacing framework code that cannot run in plain RxJS (e.g. HttpClient → ajax from rxjs/ajax), with a comment on each replaced line. Creates a playrxjs.com link that opens the given RxJS code in the playground, where the user can edit and run it and see the marble diagrams of the operators it uses. The code travels in the URL fragment: it is not stored anywhere.',
+        'Call this with every piece of RxJS code you write or fix for the user, and share the link. Pass the same code you showed, only replacing framework code that cannot run in plain RxJS (e.g. HttpClient → ajax from rxjs/ajax), with a comment on each replaced line. Returns a markdown link (show it as it is, never the bare URL) that opens the given RxJS code in the playground, where the user can edit and run it and see the marble diagrams of the operators it uses. The code travels in the URL fragment: it is not stored anywhere.',
       inputSchema: {
         code: z
           .string()
@@ -150,7 +154,7 @@ export function createMcpServer(): McpServer {
       },
       annotations: READ_ONLY,
     },
-    async ({ code, lang: l = 'en' }) => text(await playgroundUrl(code, l)),
+    async ({ code, lang: l = 'en' }) => text(link(openLabel(l), await playgroundUrl(code, l))),
   );
 
   server.registerPrompt(

@@ -50,11 +50,11 @@ describe('routes', () => {
     expect(el.querySelector('app-category-page')).not.toBeNull();
   });
 
-  it('renders operator pages with their example and marble diagram', async () => {
+  it('renders operator pages with their example and the room for its marbles', async () => {
     const el = await visit('/en/operators/transformation/map');
     await vi.waitFor(() => expect(el.querySelector('app-operator-page')).not.toBeNull());
     expect(el.querySelector('app-playground')).not.toBeNull();
-    expect(el.querySelector('app-marble-diagram')).not.toBeNull();
+    expect(el.querySelector('.doc__marbles')).not.toBeNull();
   });
 
   it('renders the playground and the MCP pages', async () => {

@@ -9,13 +9,28 @@
   overflow: hidden;
 }
 
-.live__scroll {
+.live__body {
+  display: flex;
   padding: 0.5rem 0.5rem 0;
+}
+
+.live__names {
+  display: block;
+  flex: none;
+  height: auto;
+}
+
+.live__scroll {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
 }
 
 .live__svg {
   display: block;
   width: 100%;
+  /* Drawn at its size once measured: wider than the box, it scrolls (marbles never shrink) */
+  max-width: none;
   height: auto;
   margin: 0 auto;
 }
@@ -128,4 +143,59 @@
 
 .live__legend-time {
   color: var(--text);
+}
+
+.live__end--cancel {
+  stroke: var(--subtle);
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+
+.live__marble--click rect {
+  fill: #ffd479;
+}
+
+.live__click {
+  fill: var(--dark);
+  pointer-events: none;
+}
+
+.live__legend-pill--click {
+  background: #ffd479;
+}
+
+.live__legend-cancel {
+  width: 0;
+  height: 14px;
+  border-left: 2px dashed var(--subtle);
+}
+
+/* A new scale (the run goes on, or ends) moves everything to its place instead of jumping */
+.live__marble,
+.live__end,
+.live__grid,
+.live__axis {
+  transition: transform 0.4s ease-out;
+}
+
+/* Each marble fades in as it arrives */
+.live__marble,
+.live__end {
+  animation: live-fade 0.45s ease-out both;
+}
+
+@keyframes live-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live__marble,
+  .live__end,
+  .live__grid,
+  .live__axis {
+    transition: none;
+    animation: none;
+  }
 }

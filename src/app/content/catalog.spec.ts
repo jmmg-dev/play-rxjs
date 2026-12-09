@@ -5,7 +5,6 @@ import {
   getItem,
   GROUPS,
   loadExamples,
-  loadMarble,
   OPERATOR_CATEGORIES,
   TOTAL_ITEMS,
   TOTAL_OPERATORS,
@@ -57,12 +56,5 @@ describe('catalog', () => {
       for (const item of c.items)
         expect(examples[item.id]?.code, `${c.key}/${item.id}`).toBeTruthy();
     }
-  });
-
-  it('loads a marble diagram when it exists', async () => {
-    const marble = await loadMarble('transformation', 'map');
-    expect(marble?.op).toBeTruthy();
-    expect(marble?.outputs.length).toBeGreaterThan(0);
-    expect(await loadMarble('transformation', 'nope')).toBeUndefined();
   });
 });

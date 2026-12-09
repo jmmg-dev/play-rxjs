@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { CATEGORIES, FLAT_ITEMS } from '../content/catalog';
-import { CategoryKey, ExampleDef, MarbleData } from '../content/model';
+import { CategoryKey, ExampleDef } from '../content/model';
 import { I18n } from '../core/i18n/i18n.service';
 import { OperatorPage } from './operator-page';
 
@@ -22,7 +22,7 @@ describe('OperatorPage', () => {
   const render = async (
     category: CategoryKey,
     id: string,
-    extra: { example?: ExampleDef; marble?: MarbleData } = {},
+    extra: { example?: ExampleDef } = {},
   ) => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     await TestBed.inject(I18n).use('en');
@@ -30,7 +30,6 @@ describe('OperatorPage', () => {
     fixture.componentRef.setInput('category', category);
     fixture.componentRef.setInput('id', id);
     if (extra.example) fixture.componentRef.setInput('example', extra.example);
-    if (extra.marble) fixture.componentRef.setInput('marble', extra.marble);
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;
   };
@@ -86,14 +85,26 @@ describe('OperatorPage', () => {
     expect(el.querySelector('.callout')).toBeNull();
   });
 
-  it('renders the marble diagram and the playground when they exist', async () => {
+  it('renders the playground and the room for its marbles when there is an example', async () => {
     const el = await render('transformation', 'map', {
       example: { code: 'of(1).pipe(map((x) => x * 2))' },
-      marble: { op: 'map', duration: 10, inputs: [], outputs: [{ events: [{ t: 1, v: '2' }] }] },
     });
-    expect(el.querySelector('app-marble-diagram')).not.toBeNull();
     expect(el.querySelector('#playground-title')).not.toBeNull();
     expect(el.querySelector('app-playground')).not.toBeNull();
+    expect(el.querySelector('#marbles-title')).not.toBeNull();
+    // It runs as the page loads: no note asking for the buttons
+    expect(el.querySelector('.doc__marbles-empty')).toBeNull();
+  });
+
+  it('waits for the visitor when the example has buttons', async () => {
+    const el = await render('transformation', 'switchMap', {
+      example: {
+        code: 'fromEvent(button, "click")',
+        ui: [{ kind: 'button', id: 'go', label: 'start' }],
+      },
+    });
+    expect(el.querySelector('.doc__marbles-empty')?.textContent).toContain('buttons');
+    expect(el.querySelector('app-live-marbles')).toBeNull();
   });
 
   it('publishes an article with its source code in JSON-LD', async () => {
@@ -114,7 +125,7 @@ describe('OperatorPage', () => {
   it('omits the playground and the code schema when there is no example', async () => {
     const el = await render('transformation', 'map');
     expect(el.querySelector('app-playground')).toBeNull();
-    expect(el.querySelector('app-marble-diagram')).toBeNull();
+    expect(el.querySelector('.doc__marbles')).toBeNull();
     expect(ldGraph().some((n: { '@type': string }) => n['@type'] === 'SoftwareSourceCode')).toBe(
       false,
     );

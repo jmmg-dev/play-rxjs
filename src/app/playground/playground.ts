@@ -51,6 +51,12 @@ export class Playground {
   readonly traceReset = output<void>();
   /** Trace data reported by the running code (only with `trace`). */
   readonly traceData = output<TraceItem[]>();
+  /** The run is over: true when it ended by itself, false when it was stopped or failed. */
+  readonly runEnd = output<boolean>();
+  /** Reset: back to the original example, as if it had never run. */
+  readonly cleared = output<void>();
+  /** Runs the code as soon as the page loads: its console and its marbles show without a click. */
+  readonly autoRun = input(false);
 
   private readonly i18n = inject(I18n);
   private readonly injector = inject(Injector);
@@ -82,7 +88,7 @@ export class Playground {
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       this.sandbox = new Sandbox(this.frameHost().nativeElement, {
-        onLog: (level, text) => this.push(level, text),
+        onLog: (level, text, t) => this.push(level, text, t),
         onHeight: (height) => this.frameHeight.set(height),
         // Count from the moment the code runs, not from the click (compiling and loading the
         // sandbox take a while), so console times match the code and the marbles
@@ -94,8 +100,10 @@ export class Playground {
           if (!this.running() || this.ui().length) return;
           this.stop();
           this.finished.set(true);
+          this.runEnd.emit(true);
         },
       });
+      if (this.autoRun()) void this.run();
       // Upgrade the static snippet to a full editor when the browser is idle
       if ('requestIdleCallback' in window)
         requestIdleCallback(() => this.loadEditor(), { timeout: 4000 });
@@ -146,6 +154,7 @@ export class Playground {
       compiled = transpile(source);
     } catch (err) {
       this.stop();
+      this.runEnd.emit(false);
       this.push('error', `${this.i18n.t('ui.compileError')}: ${(err as Error).message}`);
       return;
     }
@@ -171,9 +180,15 @@ export class Playground {
     this.frameHeight.set(0);
   }
 
+  /** Stopped by the user. */
+  protected halt(): void {
+    this.stop();
+    this.runEnd.emit(false);
+  }
+
   reset(): void {
     this.stop();
-    this.traceReset.emit();
+    this.cleared.emit();
     this.logs.set([]);
     this.current.set(null);
     this.editor?.setValue(this.code());
@@ -184,8 +199,10 @@ export class Playground {
     this.logs.set([]);
   }
 
-  private push(level: LogLevel, text: string): void {
-    const seconds = this.startedAt ? (performance.now() - this.startedAt) / 1000 : 0;
+  /** A console line, at the time the sandbox gives it (ms), or now when it gives none. */
+  private push(level: LogLevel, text: string, t?: number): void {
+    const ms = t ?? (this.startedAt ? performance.now() - this.startedAt : 0);
+    const seconds = ms / 1000;
     const entry: LogEntry = { id: ++this.logId, level, text, time: `${seconds.toFixed(1)}s` };
     this.logs.update((logs) => [...logs.slice(-(MAX_LOGS - 1)), entry]);
     requestAnimationFrame(() => {

@@ -947,13 +947,15 @@
     "marble": {
       "title": "Marble diagram",
       "hint": "Each line is an observable over time, read from left to right.",
-      "value": "Emitted value",
       "number": "Number",
       "text": "Text",
       "object": "Array or object",
       "complete": "Completes",
       "error": "Error",
-      "time": "Time"
+      "time": "Time",
+      "click": "Click",
+      "cancel": "Unsubscribed",
+      "waitButtons": "Press Run and use the buttons of the example: its marbles will show here."
     },
     "isNewHint": "New in RxJS 7",
     "tools": {
@@ -997,10 +999,10 @@
     "mcpCta": "See the MCP",
     "marbles": {
       "title": "Your code’s marbles",
-      "hint": "One lane per pipe() step: the source on top, then the output of each operator.",
+      "hint": "One lane per step: the source on top, then the output of each pipe() operator.",
       "empty": "Press Run and you will see here, live, the values that go through each operator of your code.",
-      "noPipe": "Your code has not sent values through any pipe() yet. Marbles show up when you use operators inside pipe().",
-      "others": "Other pipe() calls in your code",
+      "noPipe": "Your code has not emitted any observable values yet. Marbles show up when you subscribe to an observable.",
+      "others": "Other observables in your code",
       "laneSummary": "{label}: {count} values",
       "laneSummaryOne": "{label}: 1 value"
     }

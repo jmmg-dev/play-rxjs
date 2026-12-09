@@ -1,5 +1,6 @@
 import { codeFragment } from '../src/app/mcp/share';
 import { expect, test } from './fixtures';
+import { pressRun } from './marbles-helpers';
 
 const HEADERS = {
   accept: 'application/json, text/event-stream',
@@ -29,7 +30,10 @@ test('the MCP endpoint answers tool calls with links to the site', async ({ requ
     },
   });
   const text = (await call.json()).result.content[0].text as string;
-  expect(text).toContain('https://playrxjs.com/es/playground?ref=mcp#code=');
+  // A short markdown link, never the bare (long) URL
+  expect(text).toMatch(
+    /\[Abrir en el playground\]\(https:\/\/playrxjs\.com\/es\/playground\?ref=mcp#code=[\w-]+\)/,
+  );
 });
 
 test('opening /mcp in a browser shows the MCP page', async ({ page }) => {
@@ -49,7 +53,7 @@ test('a playground link opens the shared code and runs it', async ({ page }) => 
     'href',
     '/en/operators/transformation/map',
   );
-  await playground.getByRole('button', { name: 'Run' }).click();
+  await pressRun(page, playground.getByRole('button', { name: 'Run' }));
   await expect(playground.getByRole('listitem').filter({ hasText: '42' })).toBeVisible();
 });
 
@@ -60,7 +64,7 @@ test('the shared code draws its live marbles, at their real time, and ends compl
   await page.goto(`/en/playground#${await codeFragment(code)}`);
   const marbles = page.getByRole('region', { name: 'Your code’s marbles' });
   // Code from a link waits for the user: the marbles have their own Run button
-  await marbles.getByRole('button', { name: 'Run' }).click();
+  await pressRun(page, marbles.getByRole('button', { name: 'Run' }));
   const diagram = marbles.getByRole('img');
   await expect(diagram).toHaveAttribute(
     'aria-label',

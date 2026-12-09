@@ -42,8 +42,10 @@
             name="playground"
             [trace]="true"
             (codeChange)="onEdit($event)"
-            (traceReset)="onTraceReset()"
-            (traceData)="onTrace($event)"
+            (traceReset)="trace.reset()"
+            (traceData)="trace.add($event)"
+            (runEnd)="trace.end()"
+            (cleared)="trace.clear()"
           />
         }
       </section>
@@ -55,25 +57,28 @@
           <p>{{ 'playgroundPage.marbles.hint' | t }}</p>
         </div>
         <div class="pgp__marbles-body">
-          @if (main(); as chain) {
-            <app-live-marbles [chain]="chain" />
+          @if (trace.main(); as chain) {
+            <app-live-marbles [chain]="chain" [running]="trace.live()" />
           } @else {
             <div class="pgp__empty">
               <p>
-                {{ (ran() ? 'playgroundPage.marbles.noPipe' : 'playgroundPage.marbles.empty') | t }}
+                {{
+                  (trace.ran() ? 'playgroundPage.marbles.noPipe' : 'playgroundPage.marbles.empty')
+                    | t
+                }}
               </p>
-              @if (!ran()) {
+              @if (!trace.ran()) {
                 <button type="button" class="btn btn--primary btn--sm" (click)="runCode()">
                   <app-icon name="play" [size]="15" /> {{ 'ui.run' | t }}
                 </button>
               }
             </div>
           }
-          @if (others().length) {
+          @if (trace.others().length) {
             <section class="pgp__others" aria-labelledby="others-title">
               <h2 id="others-title">{{ 'playgroundPage.marbles.others' | t }}</h2>
-              @for (chain of others(); track chain.id) {
-                <app-live-marbles [chain]="chain" />
+              @for (chain of trace.others(); track chain.id) {
+                <app-live-marbles [chain]="chain" [running]="trace.live()" />
               }
             </section>
           }

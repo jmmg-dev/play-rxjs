@@ -137,8 +137,10 @@ describe('Playground', () => {
     expect(post.mock.calls[0][0]).toMatchObject({ type: 'run' });
     expect((post.mock.calls[0][0] as { code: string }).code).toContain("require('rxjs')");
 
-    await fromFrame({ type: 'log', payload: { level: 'log', text: '1' } });
+    // Timed on the sandbox clock, the same one as the marbles
+    await fromFrame({ type: 'log', payload: { level: 'log', text: '1', t: 1250 } });
     await fromFrame({ type: 'log', payload: { level: 'error', text: 'boom' } });
+    expect(el.querySelector('.log__time')?.textContent).toBe('1.3s');
     await fromFrame({ type: 'height', payload: 80 });
     expect(logs()).toEqual(['1', 'boom']);
     expect(el.querySelector('.log--error')).not.toBeNull();
@@ -160,8 +162,10 @@ describe('Playground', () => {
   it('traces the run for live marbles and shows it completed when nothing is left', async () => {
     fixture.componentRef.setInput('trace', true);
     const resets = vi.fn();
+    const cleared = vi.fn();
     const data = vi.fn();
     fixture.componentInstance.traceReset.subscribe(resets);
+    fixture.componentInstance.cleared.subscribe(cleared);
     fixture.componentInstance.traceData.subscribe(data);
     button('.pg__run').click();
     await vi.waitFor(() => expect(frame()).not.toBeNull(), 5000);
@@ -179,10 +183,24 @@ describe('Playground', () => {
     expect(el.querySelector('.pg__state')?.textContent?.trim()).toBe('completed');
     expect(el.querySelector('.pg__state')?.classList).toContain('pg__state--done');
 
+    // Reset: back to the example as if it had never run
     resetButton().click();
     await fixture.whenStable();
-    expect(resets).toHaveBeenCalledTimes(2);
+    expect(cleared).toHaveBeenCalledTimes(1);
     expect(el.querySelector('.pg__state')?.textContent?.trim()).toBe('idle');
+  });
+
+  it('runs by itself as it shows up when asked to', async () => {
+    fixture.destroy();
+    el.remove();
+    fixture = TestBed.createComponent(Playground);
+    fixture.componentRef.setInput('code', "import { of } from 'rxjs';\nof(1).subscribe();");
+    fixture.componentRef.setInput('name', 'of');
+    fixture.componentRef.setInput('autoRun', true);
+    el = fixture.nativeElement;
+    document.body.appendChild(el);
+    await fixture.whenStable();
+    await vi.waitFor(() => expect(frame()).not.toBeNull(), 5000);
   });
 
   it('keeps running code with controls when it goes idle: a click can start it again', async () => {

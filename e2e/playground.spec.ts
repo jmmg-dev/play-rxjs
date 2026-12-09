@@ -24,8 +24,8 @@ test('runs the example in the sandbox and shows its output', async ({ page }) =>
     playground.getByRole('listitem').filter({ hasText: 'John ****--****' }),
   ).toBeVisible();
 
-  await playground.getByRole('button', { name: 'Stop' }).click();
-  await expect(playground.getByText('idle', { exact: true })).toBeVisible();
+  // Nothing left to wait for: the run ends by itself
+  await expect(playground.getByText('completed', { exact: true })).toBeVisible();
   await expect(playground.getByRole('button', { name: 'Stop' })).toBeHidden();
 
   await playground.getByRole('button', { name: 'Clear console' }).click();

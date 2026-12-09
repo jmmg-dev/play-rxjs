@@ -18,7 +18,7 @@ import { detectOperators, findOperator, UsedOperator } from '../mcp/detect';
 import { codeFragment, codeFromFragment } from '../mcp/share';
 import { LiveMarbles } from '../playground/live-marbles';
 import { Playground } from '../playground/playground';
-import { applyTrace, mainChain, TraceChain, TraceItem, traceViews } from '../playground/trace';
+import { LiveTrace } from '../playground/live-trace';
 import { Icon } from '../shared/icon';
 
 /** Shown when the page is opened without code in the link. */
@@ -52,13 +52,8 @@ export class PlaygroundPage {
   protected readonly used = computed(() => detectOperators(this.edited() ?? this.code()));
   protected readonly copied = signal(false);
 
-  /** Pipes traced in the last run: the longest one goes above the code. */
-  protected readonly chains = signal<TraceChain[]>([]);
-  protected readonly ran = signal(false);
-  /** Diagrams to draw: combinations joined with their inputs, inner pipes grouped. */
-  private readonly views = computed(() => traceViews(this.chains()));
-  protected readonly main = computed(() => mainChain(this.views()));
-  protected readonly others = computed(() => this.views().filter((c) => c !== this.main()));
+  /** Marbles of the last run: the longest diagram first. */
+  protected readonly trace = new LiveTrace();
   private readonly playground = viewChild(Playground);
 
   constructor() {
@@ -96,15 +91,6 @@ export class PlaygroundPage {
 
   protected runCode(): void {
     void this.playground()?.run();
-  }
-
-  protected onTraceReset(): void {
-    this.chains.set([]);
-    this.ran.set(true);
-  }
-
-  protected onTrace(items: TraceItem[]): void {
-    this.chains.update((chains) => applyTrace(chains, items));
   }
 
   /** Replacement page of a deprecated operator. */
