@@ -9,6 +9,10 @@ import { expect } from './fixtures';
 export interface Mark {
   type: 'n' | 'c' | 'e' | 'u';
   full: string;
+  /** The text drawn inside the marble ('' for an icon or an end). */
+  text: string;
+  /** Drawn as an array or an object (its own colour). */
+  obj: boolean;
   t: number;
   x: number;
   /** Drawn width (marbles only). */
@@ -31,13 +35,24 @@ export const readMarbles = (diagram: Locator): Promise<Diagram> =>
     const lanes = [...host.querySelectorAll('.live__label')].map((label) => ({
       label: label.querySelector('title')?.textContent ?? '',
       y: num(label, 'y') - 4,
-      marks: [] as { type: string; full: string; t: number; x: number; width: number }[],
+      marks: [] as {
+        type: string;
+        full: string;
+        text: string;
+        obj: boolean;
+        t: number;
+        x: number;
+        width: number;
+      }[],
     }));
     const add = (el: Element, type: string, x: number, y: number, width = 0) => {
       const tip = el.querySelector('title')?.textContent ?? '';
       const [, full, t] = /^([\s\S]*) · (\d+) ms$/.exec(tip) ?? ['', '', 'NaN'];
       const lane = lanes.reduce((a, b) => (Math.abs(b.y - y) < Math.abs(a.y - y) ? b : a));
-      lane.marks.push({ type, full, t: Number(t), x, width });
+      const text =
+        type === 'n' ? (el.querySelector(':scope > text')?.textContent?.trim() ?? '') : '';
+      const obj = el.classList.contains('live__marble--grad');
+      lane.marks.push({ type, full, text, obj, t: Number(t), x, width });
     };
     // Marks and ticks are placed with a transform (so a new scale glides): where they end up
     const left = (el: Element) =>
@@ -163,9 +178,26 @@ export function expectAtTheirTime(diagram: Diagram, where = ''): void {
    * that goes first): one of them is pushed a marble aside so they do not overlap.
    */
   const neighbours = (m: Mark) =>
-    events.filter((e) => e !== m && e.t !== m.t && Math.abs(m.t - e.t) <= 60).length;
-  /** How far from its time a mark may be: a little, plus a marble for each neighbour. */
-  const slack = (m: Mark) => 12 + 36 * neighbours(m);
+    events.filter((e) => e !== m && e.t !== m.t && Math.abs(m.t - e.t) <= 60);
+  /**
+   * A wide pill shortly before (under 100 ms, where the scale stops growing for it) can push
+   * the next marble aside, half its width at most.
+   */
+  const pushedBy = (m: Mark) =>
+    Math.max(
+      0,
+      ...events
+        .filter((e) => e.type === 'n' && m.t - e.t > 60 && m.t - e.t < 100)
+        .map((e) => e.width / 2),
+    );
+  /**
+   * How far from its time a mark may be: a little, plus the room each neighbour takes (a
+   * marble, or a wide pill: the two cannot both be at their time).
+   */
+  const slack = (m: Mark) =>
+    12 +
+    neighbours(m).reduce((sum, e) => sum + Math.max(36, (e.width + m.width) / 2 + 8), 0) +
+    pushedBy(m);
   for (const burst of bursts) {
     const label = ticks.filter(
       (tick) =>
@@ -216,7 +248,28 @@ export function expectNoOverlap(diagram: Diagram, where = ''): void {
  * - each marble where the axis says its time is (bursts: between the ticks of their instant);
  * - the axis ends when the last thing happened.
  */
+/**
+ * A marble shows the value itself: a number or a text whole (only a huge one is cut, with an
+ * ellipsis). An array is only marked as one, [ … ], and an object (an observable too) as { … }:
+ * never a summary like [2], which would read as an array with a 2 in it. What they hold is in
+ * the tooltip, whole.
+ */
+export function expectRealValues(diagram: Diagram, where = ''): void {
+  for (const lane of diagram.lanes)
+    for (const m of lane.marks.filter((mark) => mark.type === 'n' && mark.text)) {
+      // Events show what they carry (the key, what was typed), errors their name
+      if (/^\[\w*Event \w+\]$/.test(m.full) || /^\w*Error: /.test(m.full)) continue;
+      const whole = m.full.replace(/\s*\n\s*/g, ' ').trim();
+      const what = `${where} ${lane.label}: the marble of ${whole.slice(0, 80)} reads "${m.text}"`;
+      if (m.obj) expect(m.text, what).toBe(whole.startsWith('[') ? '[…]' : '{…}');
+      else if (m.text.endsWith('…') && whole.length > 60)
+        expect(whole.startsWith(m.text.slice(0, -1)), what).toBe(true);
+      else expect(m.text, what).toBe(whole);
+    }
+}
+
 export function expectSoundDiagram(diagram: Diagram, where = ''): void {
+  expectRealValues(diagram, where);
   for (const lane of diagram.lanes)
     for (let i = 1; i < lane.marks.length; i++) {
       const [a, b] = [lane.marks[i - 1], lane.marks[i]];
@@ -243,10 +296,13 @@ export function expectSoundDiagram(diagram: Diagram, where = ''): void {
 
   const events = diagram.lanes.flatMap((l) => l.marks);
   const last = Math.max(...events.map((m) => m.t));
+  // Labels are rounded to a tenth, and a last instant (a response, then its value and its end)
+  // is named by its first event: within a few ms of the last one
   if (events.length && last >= 100)
-    expect(ticks.at(-1)?.label, `${where} the axis ends at the last event`).toBe(
-      `${+(last / 1000).toFixed(1)} s`,
-    );
+    expect(
+      Math.abs(parseFloat(ticks.at(-1)?.label ?? '') * 1000 - last),
+      `${where} the axis ends at the last event (${last} ms), not at ${ticks.at(-1)?.label}`,
+    ).toBeLessThanOrEqual(65);
 }
 
 /**

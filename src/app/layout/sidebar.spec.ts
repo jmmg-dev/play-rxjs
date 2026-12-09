@@ -118,7 +118,8 @@ describe('Sidebar', () => {
       vi.stubGlobal('matchMedia', (query: string) => ({ matches, media: query }));
     afterEach(() => {
       vi.unstubAllGlobals();
-      localStorage.removeItem('playrxjs.sidebarCollapsed');
+      document.cookie = 'prx_sidebar=; Path=/; Max-Age=0';
+      document.documentElement.classList.remove('sidebar-collapsed');
     });
 
     it('collapses and expands with its button, which says what it will do', async () => {

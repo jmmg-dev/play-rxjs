@@ -30,9 +30,11 @@ test('the MCP endpoint answers tool calls with links to the site', async ({ requ
     },
   });
   const text = (await call.json()).result.content[0].text as string;
+  // Signed with the site and the tool that answered
+  expect(text.startsWith('`⇶ Play RxJS · find_operators`\n\n')).toBe(true);
   // A short markdown link, never the bare (long) URL
   expect(text).toMatch(
-    /\[Abrir en el playground\]\(https:\/\/playrxjs\.com\/es\/playground\?ref=mcp#code=[\w-]+\)/,
+    /\[Abrir playrxjs\.com playground\]\(https:\/\/playrxjs\.com\/es\/playground\?ref=mcp#code=[\w-]+\)/,
   );
 });
 

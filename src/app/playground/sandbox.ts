@@ -65,11 +65,15 @@ const RUNTIME = `
     if (typeof Event !== 'undefined' && v instanceof Event) return '[' + v.constructor.name + ' ' + v.type + ']';
     if (typeof Node !== 'undefined' && v instanceof Node) return '<' + v.nodeName.toLowerCase() + (v.id ? '#' + v.id : '') + '>';
     if (v instanceof Date) return v.toISOString();
+    // An observable by what it is (interval(700), Subject…), not by the internals of its
+    // (minified) classes
+    if (typeof rxjs !== 'undefined' && rxjs.isObservable(v)) return observableLabel(v);
     if (seen.indexOf(v) >= 0) return '[Circular]';
     if (depth > 5) return Array.isArray(v) ? '[…]' : '{…}';
     seen = seen.concat([v]);
     var isArr = Array.isArray(v);
-    var keys = isArr ? null : Object.keys(v);
+    // The marks the tracer leaves on objects (__pgLabel…) are not part of the value
+    var keys = isArr ? null : Object.keys(v).filter(function (k) { return k.indexOf('__pg') !== 0; });
     var parts = isArr
       ? v.map(function (x) { return fmt(x, depth + 1, seen); })
       : keys.map(function (k) { return (/^[A-Za-z_$][\\w$]*$/.test(k) ? k : "'" + k + "'") + ': ' + fmt(v[k], depth + 1, seen); });
@@ -163,8 +167,7 @@ const RUNTIME = `
     if (t === 'number' || t === 'bigint') return String(v);
     if (t === 'boolean') return String(v);
     // Whole (the diagram scrolls sideways); only a huge text is cut, so one pill stays readable
-    if (t === 'string') return v.length > 60 ? v.slice(0, 59) + '…' : v;
-    if (Array.isArray(v)) return '[' + v.length + ']';
+    if (t === 'string') return cut(v);
     if (v instanceof Error) return 'Error';
     if (typeof Event !== 'undefined' && v instanceof Event) {
       // The key pressed, or what was typed, is more telling than the name of the event
@@ -173,7 +176,17 @@ const RUNTIME = `
       if (target && typeof target.value === 'string' && !isClick(v)) return shortValue(target.value);
       return v.type;
     }
-    return '{…}';
+    // An array or an object (an observable too) is only marked as such: what it holds is in
+    // its tooltip ([3] would read as an array with a 3 in it)
+    return Array.isArray(v) ? '[…]' : '{…}';
+  }
+  function cut(text, most) {
+    most = most || 60;
+    return text.length > most ? text.slice(0, most - 1) + '…' : text;
+  }
+  /** Arrays and objects get their own colour. */
+  function isObject(v) {
+    return v !== null && typeof v === 'object' && !(v instanceof Error) && !(typeof Event !== 'undefined' && v instanceof Event);
   }
   var CLICKS = { click: 1, dblclick: 1, mousedown: 1, mouseup: 1, pointerdown: 1, pointerup: 1, touchstart: 1, touchend: 1, contextmenu: 1 };
   function isClick(v) { return typeof Event !== 'undefined' && v instanceof Event && CLICKS[v.type] === 1; }
@@ -213,6 +226,10 @@ const RUNTIME = `
     });
     return wrapper;
   }
+  function observableLabel(obs) {
+    var label = sourceLabel(obs);
+    return label === 'source$' ? 'Observable' : label;
+  }
   function sourceLabel(obs) {
     if (obs.__pgLabel) return obs.__pgLabel;
     if (obs instanceof rxjs.BehaviorSubject) return 'BehaviorSubject';
@@ -233,9 +250,12 @@ const RUNTIME = `
         k: 'ev', chain: chain, lane: lane, type: type, seq: ++seq,
         t: Math.round(performance.now() - t0),
         v: type === 'n' ? shortValue(v) : '',
-        full: type === 'n' || type === 'e' ? fmt(v).slice(0, 160) : ''
+        // The value for the tooltip: browsers show a title whole, however long, so a big one
+        // (a list of users) is cut
+        full: type === 'n' || type === 'e' ? cut(fmt(v), 300) : ''
       };
       if (type === 'n' && isClick(v)) item.icon = 'click';
+      if (type === 'n' && isObject(v)) item.obj = true;
       emit(item);
     }
     var observer = {

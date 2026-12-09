@@ -390,7 +390,9 @@ import { Icon } from '../shared/icon';
       .sidebar {
         transition: width 0.2s ease;
       }
-      .sidebar--collapsed {
+      /* Keyed on the class of <html>: set before the first paint (see index.html), so a
+         collapsed menu never shows open for a moment */
+      :host-context(.sidebar-collapsed) .sidebar {
         width: var(--sidebar-w-collapsed);
         padding: 1rem 0.5rem 2rem;
         overflow-x: hidden;

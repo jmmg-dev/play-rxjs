@@ -26,6 +26,12 @@
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any" />
     <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
+    <!-- The menu as it was left (a cookie), before the first paint: no jump when the app starts.
+         Keep in sync with COLLAPSED_COOKIE and COLLAPSED_CLASS in nav.service.ts -->
+    <script>
+      if (/(?:^|; )prx_sidebar=1/.test(document.cookie))
+        document.documentElement.classList.add('sidebar-collapsed');
+    </script>
   </head>
   <body>
     <app-root></app-root>

@@ -33,6 +33,8 @@ export type TraceItem =
       full: string;
       /** Drawn as an icon instead of its text (a click). */
       icon?: 'click';
+      /** An array or an object (its own colour). */
+      obj?: true;
     };
 
 export interface TraceEvent {
@@ -42,6 +44,7 @@ export interface TraceEvent {
   v: string;
   full: string;
   icon?: 'click';
+  obj?: true;
 }
 
 export interface TraceLane {
@@ -94,6 +97,7 @@ export function applyTrace(chains: TraceChain[], items: TraceItem[]): TraceChain
                 v: item.v,
                 full: item.full,
                 ...(item.icon ? { icon: item.icon } : {}),
+                ...(item.obj ? { obj: true as const } : {}),
               },
             ],
           };

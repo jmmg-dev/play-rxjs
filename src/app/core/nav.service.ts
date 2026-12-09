@@ -6,23 +6,33 @@ import { filter, map } from 'rxjs';
 import { LANGS, Lang } from '../content/model';
 import { I18n } from './i18n/i18n.service';
 
-const COLLAPSED_KEY = 'playrxjs.sidebarCollapsed';
+/**
+ * Whether the sidebar is collapsed is kept in a cookie (not in localStorage) so that a script in
+ * the <head> of index.html can read it before the first paint: it sets COLLAPSED_CLASS on <html>
+ * and the page shows the menu as it was left, with no jump when the app starts. Keep the name
+ * and the class in sync with that script.
+ */
+export const COLLAPSED_COOKIE = 'prx_sidebar';
+export const COLLAPSED_CLASS = 'sidebar-collapsed';
+/** Where it was kept before: moved to the cookie once. */
+const OLD_KEY = 'playrxjs.sidebarCollapsed';
 
-/** localStorage can be missing or blocked (private modes): then nothing is remembered. */
-function readStorage(key: string): string | null {
+function readCollapsed(): boolean {
+  if (new RegExp('(?:^|; )' + COLLAPSED_COOKIE + '=1').test(document.cookie)) return true;
   try {
-    return localStorage.getItem(key);
+    const old = localStorage.getItem(OLD_KEY);
+    localStorage.removeItem(OLD_KEY);
+    return old === '1';
   } catch {
-    return null;
+    // localStorage can be missing or blocked (private modes)
+    return false;
   }
 }
 
-function writeStorage(key: string, value: string): void {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    // Not remembered, but the sidebar still works
-  }
+function writeCollapsed(collapsed: boolean): void {
+  document.documentElement.classList.toggle(COLLAPSED_CLASS, collapsed);
+  // A year; only read by this site's pages (never needed by the server)
+  document.cookie = `${COLLAPSED_COOKIE}=${collapsed ? 1 : 0}; Path=/; Max-Age=31536000; SameSite=Lax`;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -49,13 +59,13 @@ export class Nav {
 
   readonly drawerOpen = signal(false);
   readonly searchOpen = signal(false);
-  /** Desktop sidebar reduced to its icons; remembered in this browser. */
+  /** Desktop sidebar reduced to its icons; remembered in this browser (a cookie). */
   readonly sidebarCollapsed = signal(false);
 
   constructor() {
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
-    this.sidebarCollapsed.set(readStorage(COLLAPSED_KEY) === '1');
-    effect(() => writeStorage(COLLAPSED_KEY, this.sidebarCollapsed() ? '1' : '0'));
+    this.sidebarCollapsed.set(readCollapsed());
+    effect(() => writeCollapsed(this.sidebarCollapsed()));
   }
 
   link(path = '', lang: Lang = this.i18n.lang()): string {

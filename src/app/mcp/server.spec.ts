@@ -1,6 +1,6 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { createMcpServer, INSTRUCTIONS, MCP_VERSION } from './server';
+import { createMcpServer, INSTRUCTIONS, MCP_VERSION, SIGNATURE } from './server';
 
 async function connect() {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
@@ -10,9 +10,13 @@ async function connect() {
   return client;
 }
 
+/** Calls a tool: every answer starts signed with the site and the tool; returns the rest. */
 const call = async (client: Client, name: string, args: Record<string, unknown>) => {
   const result = await client.callTool({ name, arguments: args });
-  return (result.content as { type: string; text: string }[])[0].text;
+  const text = (result.content as { type: string; text: string }[])[0].text;
+  const [signature, rest] = text.split(/\n\n([\s\S]*)/);
+  expect(signature).toBe('`' + SIGNATURE + ' · ' + name + '`');
+  return rest;
 };
 
 describe('MCP server', () => {
@@ -22,6 +26,7 @@ describe('MCP server', () => {
 
   it('introduces itself with its instructions', () => {
     expect(client.getServerVersion()).toMatchObject({ name: 'play-rxjs', version: MCP_VERSION });
+    expect(SIGNATURE).toBe('⇶ Play RxJS');
     expect(client.getInstructions()).toBe(INSTRUCTIONS);
     expect(INSTRUCTIONS).toContain('Never recommend deprecated');
     // The playground must get the code the user was shown, not another example
@@ -51,7 +56,7 @@ describe('MCP server', () => {
     expect(text).toContain('debounceTime + distinctUntilChanged + switchMap (combination)');
     // A short markdown link, never the bare (long) URL
     expect(text).toContain(
-      'Ejemplo: [Abrir en el playground](https://playrxjs.com/es/playground?ref=mcp#code=',
+      'Ejemplo: [Abrir playrxjs.com playground](https://playrxjs.com/es/playground?ref=mcp#code=',
     );
     expect(text.split('\n\n')[0]).not.toContain('Documentación');
     expect(text).toContain('playground_link');
@@ -87,10 +92,10 @@ describe('MCP server', () => {
 
   it('playground_link: a short markdown link with the code in the fragment', async () => {
     expect(await call(client, 'playground_link', { code: 'of(1)', lang: 'es' })).toMatch(
-      /^\[Abrir en el playground\]\(https:\/\/playrxjs\.com\/es\/playground\?ref=mcp#code=[\w-]+\)$/,
+      /^\[Abrir playrxjs\.com playground\]\(https:\/\/playrxjs\.com\/es\/playground\?ref=mcp#code=[\w-]+\)$/,
     );
     expect(await call(client, 'playground_link', { code: 'of(1)' })).toMatch(
-      /^\[Open in the playground\]\(/,
+      /^\[Open playrxjs\.com playground\]\(/,
     );
   });
 

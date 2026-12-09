@@ -49,32 +49,50 @@ describe('Nav', () => {
     expect(nav.searchOpen()).toBe(false);
   });
 
-  it('remembers in this browser whether the sidebar is collapsed', () => {
+  const clearCookie = () => (document.cookie = 'prx_sidebar=; Path=/; Max-Age=0');
+  const restart = () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    return TestBed.inject(Nav);
+  };
+  afterEach(() => {
+    clearCookie();
+    document.documentElement.classList.remove('sidebar-collapsed');
+  });
+
+  it('remembers in a cookie whether the sidebar is collapsed, and marks <html> with it', () => {
     expect(nav.sidebarCollapsed()).toBe(false);
     nav.sidebarCollapsed.set(true);
     TestBed.tick();
-    expect(localStorage.getItem('playrxjs.sidebarCollapsed')).toBe('1');
+    // The cookie is what the script in index.html reads before the first paint
+    expect(document.cookie).toContain('prx_sidebar=1');
+    expect(document.documentElement.classList).toContain('sidebar-collapsed');
     // A new visit starts as it was left
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
-    expect(TestBed.inject(Nav).sidebarCollapsed()).toBe(true);
-    localStorage.removeItem('playrxjs.sidebarCollapsed');
+    expect(restart().sidebarCollapsed()).toBe(true);
+    nav = TestBed.inject(Nav);
+    nav.sidebarCollapsed.set(false);
+    TestBed.tick();
+    expect(document.cookie).toContain('prx_sidebar=0');
+    expect(document.documentElement.classList).not.toContain('sidebar-collapsed');
+  });
+
+  it('moves what was kept in localStorage to the cookie', () => {
+    localStorage.setItem('playrxjs.sidebarCollapsed', '1');
+    const fresh = restart();
+    expect(fresh.sidebarCollapsed()).toBe(true);
+    expect(localStorage.getItem('playrxjs.sidebarCollapsed')).toBeNull();
+    TestBed.tick();
+    expect(document.cookie).toContain('prx_sidebar=1');
   });
 
   it('still works when the browser blocks the storage', () => {
     const get = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('blocked');
     });
-    const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('blocked');
-    });
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
-    const fresh = TestBed.inject(Nav);
+    const fresh = restart();
     expect(fresh.sidebarCollapsed()).toBe(false);
     fresh.sidebarCollapsed.set(true);
     expect(() => TestBed.tick()).not.toThrow();
     get.mockRestore();
-    set.mockRestore();
   });
 });

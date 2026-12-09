@@ -52,7 +52,7 @@ describe('LiveMarbles', () => {
       lanes: [
         {
           label: 'of(1, "hello", [1, 2])',
-          events: [n('1', 0), n('hello', 0), n('[2]', 0), end(0)],
+          events: [n('1', 0), n('hello', 0), { ...n('[…]', 0), obj: true as const }, end(0)],
         },
         { label: 'a very long label for an operator lane', events: [end(0, 'e')] },
       ],

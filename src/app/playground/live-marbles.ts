@@ -37,8 +37,12 @@ const MIN_SPAN = 100;
 const SAME_MS = 15;
 /** Marbles closer in time than this may be pushed off their time instead of growing the scale. */
 const PUSH_MS = 50;
-/** Widest the drawing grows (in box widths) to keep every marble at its time. */
+/**
+ * Widest the drawing grows (in box widths) to keep marbles a few ms apart at their time. Marbles
+ * at least SLOW_MS apart always get the room they need: the drawing grows (and scrolls).
+ */
 const MAX_WIDTHS = 6;
+const SLOW_MS = 100;
 /** Least room between two ticks of the time axis (px), so their labels do not overlap. */
 const MIN_TICK_GAP = 46;
 /** Width of a character of the time axis (11px monospace). */
@@ -71,7 +75,7 @@ interface Row {
 
 /** Clicks in yellow, numbers in cyan, arrays and objects in lilac, anything else in pink. */
 const toneOf = (e: TraceEvent): Tone =>
-  e.icon ? 'click' : /^-?\d+(\.\d+)?$/.test(e.v) ? 'cyan' : /^[[{]/.test(e.v) ? 'grad' : 'pink';
+  e.icon ? 'click' : e.obj ? 'grad' : /^-?\d+(\.\d+)?$/.test(e.v) ? 'cyan' : 'pink';
 
 /** Width of a marble: a circle, or a pill when the text does not fit. */
 const widthOf = (e: TraceEvent): number =>
@@ -260,15 +264,18 @@ export class LiveMarbles {
     // Wide marbles (or a burst) would push the ones after them off their time: the time scale
     // grows instead, so each one stays where the axis says and the ticks keep an even
     // distance (the drawing then scrolls). Marbles only a few ms apart are left to be pushed,
-    // and the scale never grows past a few box widths: there, pushing stretches the axis.
+    // and for them the scale never grows past a few box widths: there, pushing stretches the axis.
     if (!oneInstant) {
-      const most = Math.max(pxPerMs, (MAX_WIDTHS * (end - start)) / span);
       let need = pxPerMs;
+      let slow = pxPerMs;
       for (let i = 1; i < columns.length; i++) {
         const dt = columns[i].t - columns[i - 1].t;
         if (dt < PUSH_MS) continue;
-        need = Math.max(need, ((columns[i - 1].width + columns[i].width) / 2 + SPACE) / dt);
+        const room = ((columns[i - 1].width + columns[i].width) / 2 + SPACE) / dt;
+        need = Math.max(need, room);
+        if (dt >= SLOW_MS) slow = Math.max(slow, room);
       }
+      const most = Math.max(slow, (MAX_WIDTHS * (end - start)) / span);
       let scale = Math.min(most, need);
       placed = place(scale);
       for (let i = 0; i < 10 && scale < most; i++) {

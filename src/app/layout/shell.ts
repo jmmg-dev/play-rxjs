@@ -44,7 +44,7 @@ import { Sidebar } from './sidebar';
         margin-left: var(--sidebar-w);
         transition: margin-left 0.2s ease;
       }
-      .layout--collapsed .layout__main {
+      :host-context(.sidebar-collapsed) .layout__main {
         margin-left: var(--sidebar-w-collapsed);
       }
     }

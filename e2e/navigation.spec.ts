@@ -60,6 +60,47 @@ test.describe('desktop sidebar', () => {
     await nav.getByRole('link', { name: 'Subjects' }).first().click();
     await expect(page).toHaveURL('/en/subjects');
   });
+
+  test('stays collapsed as it was left, from the first paint: no jump when the app starts', async ({
+    page,
+    context,
+    pageErrors,
+  }) => {
+    await page.goto('/en/operators/filtering');
+    const sidebar = page.locator('#sidebar');
+    const width = () => sidebar.evaluate((el) => el.getBoundingClientRect().width);
+    expect(await width()).toBeGreaterThan(200);
+    // Collapsed with its button (pressed again if the page was still starting)
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Collapse menu' }).click();
+      await expect(page.getByRole('button', { name: 'Expand menu' })).toBeAttached({
+        timeout: 1000,
+      });
+    }).toPass({ timeout: 15_000 });
+    // Kept in a cookie, which the page can read before anything is drawn
+    const cookie = (await context.cookies()).find((c) => c.name === 'prx_sidebar');
+    expect(cookie?.value).toBe('1');
+
+    // Without the app (its scripts blocked), the page as first drawn is already collapsed
+    await page.route('**/*.js', (route) => route.abort('aborted'));
+    await page.reload();
+    await expect(page.locator('html')).toHaveClass(/sidebar-collapsed/);
+    expect(await width()).toBe(64);
+    // The blocked scripts are reported by the browser: expected here
+    pageErrors.length = 0;
+    await page.unroute('**/*.js');
+
+    // Expanded again: remembered too
+    await page.reload();
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Expand menu' }).click();
+      await expect(page.getByRole('button', { name: 'Collapse menu' })).toBeAttached({
+        timeout: 1000,
+      });
+    }).toPass({ timeout: 15_000 });
+    expect((await context.cookies()).find((c) => c.name === 'prx_sidebar')?.value).toBe('0');
+    await expect(page.locator('html')).not.toHaveClass(/sidebar-collapsed/);
+  });
 });
 
 test.describe('mobile menu', () => {

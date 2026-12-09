@@ -6,6 +6,7 @@ import {
   expectAtTheirTime,
   expectFinished,
   expectNoOverlap,
+  expectRealValues,
   pressRun,
   readConsole,
   readDiagram,
@@ -38,8 +39,9 @@ async function expectMatchingMarbles(page: Page, selector?: string): Promise<Dia
     expect(Math.abs(m.t - logs[i].t), `${m.full} at ${m.t} ms`).toBeLessThanOrEqual(100),
   );
 
-  // 3. Each marble sits where the axis puts its time
+  // 3. Each marble sits where the axis puts its time, with its value written in it
   expectAtTheirTime(diagram);
+  expectRealValues(diagram);
 
   // 4. The axis ends when the last thing happened
   const last = Math.max(...diagram.lanes.flatMap((l) => l.marks.map((m) => m.t)));
@@ -118,6 +120,45 @@ setTimeout(() => s$.complete(), 1200);`,
     );
     const diagram = await expectMatchingMarbles(page);
     expect(diagram.lanes.map((l) => l.label)).toEqual(['Subject']);
+  });
+
+  test('an array is drawn as the array, even when the subscriber prints something else', async ({
+    page,
+  }) => {
+    await run(
+      page,
+      `import { combineLatest, interval, map, take } from 'rxjs';
+const letters$ = interval(300).pipe(map((i: number) => 'abc'[i]), take(3));
+const numbers$ = interval(500).pipe(take(2));
+combineLatest([letters$, numbers$]).subscribe(([letter, n]) => console.log(letter + n));`,
+    );
+    const diagram = await readDiagram(page);
+    const output = diagram.lanes.at(-1)!;
+    expect(output.label).toBe('combineLatest(…)');
+    const values = output.marks.filter((m) => m.type === 'n');
+    // An array, marked as such ([2] would read as an array with a 2 in it), whole in its tooltip
+    expect(values.map((m) => m.text)).toEqual(['[…]', '[…]', '[…]', '[…]']);
+    expect(values.map((m) => m.full)).toEqual(["['a', 0]", "['b', 0]", "['c', 0]", "['c', 1]"]);
+    expectRealValues(diagram);
+    // And the subscriber prints its own text from each one, at the same time
+    const logs = await readConsole(page);
+    expect(logs.map((l) => l.text)).toEqual(['a0', 'b0', 'c0', 'c1']);
+    values.forEach((m, i) => expect(Math.abs(m.t - logs[i].t)).toBeLessThanOrEqual(100));
+    expectAtTheirTime(diagram);
+  });
+
+  test('objects and arrays are marked as such, and show what they hold in their tooltip', async ({
+    page,
+  }) => {
+    await run(
+      page,
+      `import { of } from 'rxjs';
+of({ id: 1, name: 'Ann' }, [1, 2, 3]).subscribe((v: unknown) => console.log(v));`,
+    );
+    const diagram = await expectMatchingMarbles(page);
+    const values = diagram.lanes[0].marks.filter((m) => m.type === 'n');
+    expect(values.map((m) => m.text)).toEqual(['{…}', '[…]']);
+    expect(values.map((m) => m.full)).toEqual(["{ id: 1, name: 'Ann' }", '[1, 2, 3]']);
   });
 
   test('an unsubscription is drawn when it happens', async ({ page }) => {

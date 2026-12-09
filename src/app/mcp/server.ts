@@ -20,7 +20,7 @@ Playground code: it must be the same code you show the user, not another example
 Rules:
 - Answer in the user's language (pass lang: "es" for Spanish, "en" otherwise).
 - Never recommend deprecated operators or APIs.
-- Links: show them exactly as the tools return them, as markdown links with a short text (e.g. [Open in the playground](…)). Never paste a bare playrxjs.com URL: playground links are very long.
+- Links: show them exactly as the tools return them, as markdown links with a short text (e.g. [Open playrxjs.com playground](…)). Never paste a bare playrxjs.com URL: playground links are very long.
 - A single operator: give its page link and its playground link. A combination of operators: give only the playground link.
 - Before applying any change to the user's files (a suggested operator, a deprecated API or a problem), always ask whether they want to see it first on playrxjs.com (give the playground link) or apply it directly.`;
 
@@ -31,12 +31,19 @@ const lang = z
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, openWorldHint: false } as const;
 
-const text = (value: string) => ({ content: [{ type: 'text' as const, text: value }] });
+/** The mark of the site in every answer: a few streams of values, what RxJS is about. */
+export const SIGNATURE = '⇶ Play RxJS';
+
+/** An answer, signed with the site and the tool that gave it (e.g. ⇶ Play RxJS · get_operator). */
+const text = (tool: string, value: string) => ({
+  content: [{ type: 'text' as const, text: '`' + SIGNATURE + ' · ' + tool + '`\n\n' + value }],
+});
 
 /** A markdown link with a short text: the URLs (above all the playground ones) are long. */
 const link = (label: string, url: string) => `[${label}](${url})`;
 
-const openLabel = (l: Lang) => (l === 'es' ? 'Abrir en el playground' : 'Open in the playground');
+const openLabel = (l: Lang) =>
+  l === 'es' ? 'Abrir playrxjs.com playground' : 'Open playrxjs.com playground';
 
 function formatSuggestion(s: Suggestion, index: number, l: Lang): string {
   const names = s.operators.map((o) => o.id).join(' + ');
@@ -84,9 +91,11 @@ export function createMcpServer(): McpServer {
       const suggestions = await findOperators(goal, l);
       if (!suggestions.length)
         return text(
+          'find_operators',
           'No operator matches this description. Ask the user for more details, or use get_operator with an operator name.',
         );
       return text(
+        'find_operators',
         `${suggestions.map((s, i) => formatSuggestion(s, i, l)).join('\n\n')}\n\nNext: write the code for the user's case and call playground_link with it.`,
       );
     },
@@ -103,7 +112,11 @@ export function createMcpServer(): McpServer {
     },
     async ({ name, lang: l = 'en' }) => {
       const doc = getDoc(name);
-      if (!doc) return text(`"${name}" is not documented on playrxjs.com. Try find_operators.`);
+      if (!doc)
+        return text(
+          'get_operator',
+          `"${name}" is not documented on playrxjs.com. Try find_operators.`,
+        );
       const lines = [link(docTitle(doc, l), docUrl(l, doc.path)), docDescription(doc, l)];
       if (doc.deprecated) {
         const replacement = getDoc(doc.deprecated);
@@ -111,7 +124,7 @@ export function createMcpServer(): McpServer {
           `DEPRECATED (removed in RxJS 8). Use ${doc.deprecated} instead${replacement ? `: ${link(doc.deprecated, docUrl(l, replacement.path))}` : ''}.`,
         );
       }
-      return text(lines.join('\n\n'));
+      return text('get_operator', lines.join('\n\n'));
     },
   );
 
@@ -128,9 +141,11 @@ export function createMcpServer(): McpServer {
       const findings = analyzeCode(code, l);
       if (!findings.length)
         return text(
+          'analyze_code',
           'No deprecated APIs or known problems found. You can still share the code with playground_link.',
         );
       return text(
+        'analyze_code',
         `${findings.length} finding(s):\n\n${findings.map(formatFinding).join('\n\n')}\n\nNext: prepare the fixed code and call playground_link with it. Before editing the user's files, ask whether they want to see the fix on playrxjs.com first or apply it directly.`,
       );
     },
@@ -154,7 +169,8 @@ export function createMcpServer(): McpServer {
       },
       annotations: READ_ONLY,
     },
-    async ({ code, lang: l = 'en' }) => text(link(openLabel(l), await playgroundUrl(code, l))),
+    async ({ code, lang: l = 'en' }) =>
+      text('playground_link', link(openLabel(l), await playgroundUrl(code, l))),
   );
 
   server.registerPrompt(
