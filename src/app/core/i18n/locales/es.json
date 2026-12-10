@@ -30,7 +30,7 @@
     "shortDescription": "En esta sección, hablaremos de los conceptos básicos de RxJS, como son los observables, observadores, suscripciones, operadores y la diferencia entre observables fríos y calientes. Conceptos que tendremos que comprender previamente antes de adentrarnos en el maravilloso mundo de RxJS.",
     "observableObserverSubscription": {
       "title": "Observable, Observer...",
-      "description": "<p>En RxJS, un <b>observable</b> es una <b>fuente de datos</b> que puede <b>emitir valores</b> a lo largo del tiempo. Es como un <b>'emisor'</b> de datos, y cualquier <b>'observador'</b> (un objeto o función) <b>puede suscribirse a él</b> para <b>recibir</b> esos <b>valores</b>. Los observables permiten gestionar flujos de datos asincrónicos, como eventos, peticiones HTTP, o cualquier tipo de secuencia de valores.</p><p>En RxJS, un <b>observer</b> (observador) es un objeto o una función que <b>'escucha'</b> los valores emitidos por un observable. El observer recibe esos valores y puede hacer algo con ellos, como mostrarlos en pantalla o procesarlos. Tiene <b>tres métodos</b> principales <b>next</b>, <b>error</b> y <b>complete</b></p><p>Una <b>Subscription</b> es el resultado de <b>suscribirse a un Observable</b> usando el método <b>subscribe</b>. Te permite recibir los valores emitidos por el observable, y también proporciona métodos para cancelar la suscripción <b>(unsubscribe)</b> cuando ya no necesitas recibir más valores.</p>",
+      "description": "<p>En RxJS, un <b>observable</b> es una <b>fuente de datos</b> que puede <b>emitir valores</b> a lo largo del tiempo. Es como un <b>'emisor'</b> de datos, y cualquier <b>'observador'</b> (un objeto o función) <b>puede suscribirse a él</b> para <b>recibir</b> esos <b>valores</b>. Los observables permiten gestionar flujos de datos asincrónicos, como eventos, peticiones HTTP, o cualquier tipo de secuencia de valores.</p><p>En RxJS, un <b>observer</b> (observador) es un objeto o una función que <b>'escucha'</b> los valores emitidos por un observable. El observer recibe esos valores y puede hacer algo con ellos, como mostrarlos en pantalla o procesarlos. Tiene <b>tres métodos</b> principales <b>next</b>, <b>error</b> y <b>complete</b>.</p><p>Una <b>Subscription</b> es el resultado de <b>suscribirse a un Observable</b> usando el método <b>subscribe</b>. Te permite recibir los valores emitidos por el observable, y también proporciona métodos para cancelar la suscripción <b>(unsubscribe)</b> cuando ya no necesitas recibir más valores.</p>",
       "example": "<p>Creamos un <b>Observable</b> que emite 1, 2 y 3 y después se completa, un <b>observer</b> que gestiona cada notificación y la <b>suscripción</b> que los conecta. Los valores se emiten de forma síncrona, así que ya han llegado todos cuando llamamos a unsubscribe.</p>"
     },
     "unsubscribe": {
@@ -40,7 +40,7 @@
     },
     "unsubscribeSeveral": {
       "title": "Unsubscribe (varios)",
-      "description": "<p>La <b>desuscripción</b> de <b>varios observables al mismo tiempo</b> en RxJS se hace de manera sencilla utilizando una herramienta llamada Subscription. Esta permite agrupar varias suscripciones a través del metodo <b>add</b> y desuscribirse de todas al mismo tiempo.</p><p>Esto es muy útil cuando en cierto momento del ciclo de vida de un componente <b>(ngOnDestroy Angular)</b> quieres eliminar todas las suscripciones.</p>",
+      "description": "<p>La <b>desuscripción</b> de <b>varios observables al mismo tiempo</b> en RxJS se hace de manera sencilla utilizando una herramienta llamada Subscription. Esta permite agrupar varias suscripciones a través del método <b>add</b> y desuscribirse de todas al mismo tiempo.</p><p>Esto es muy útil cuando en cierto momento del ciclo de vida de un componente <b>(ngOnDestroy en Angular)</b> quieres eliminar todas las suscripciones.</p>",
       "example": "<p>Dos intervalos se agrupan en una única Subscription con <b>add</b>. Pulsa el botón para cancelar los dos a la vez: la consola deja de recibir valores.</p>"
     },
     "lifecycle": {
@@ -50,7 +50,7 @@
     },
     "observableVsPromise": {
       "title": "Observable frente a Promise",
-      "description": "<p>Una <b>Promise</b> y un <b>Observable</b> representan un trabajo que produce resultados, pero se comportan de forma distinta:</p><p><b>- Ansiosa o perezoso:</b> una promesa empieza a ejecutarse en cuanto se crea, mientras que un observable no hace nada hasta que alguien se suscribe.</p><p><b>- Uno o muchos valores:</b> una promesa se resuelve una sola vez, mientras que un observable puede emitir cualquier número de valores a lo largo del tiempo.</p><p><b>- Cancelación:</b> una promesa no se puede cancelar, mientras que un observable se detiene al cancelar la suscripción y puede limpiar lo que estaba haciendo.</p><p><b>- Síncrono o asíncrono:</b> then siempre se ejecuta de forma asíncrona, mientras que un observable puede entregar sus valores de forma síncrona.</p><p>Para pasar de uno a otro, usa <b>from</b> para convertir una promesa en un observable, y <b>firstValueFrom</b> o <b>lastValueFrom</b> para convertir un observable en una promesa.</p>",
+      "description": "<p>Una <b>Promise</b> y un <b>Observable</b> representan un trabajo que produce resultados, pero se comportan de forma distinta:</p><p><b>- Ansiosa o perezosa:</b> una promesa empieza a ejecutarse en cuanto se crea, mientras que un observable no hace nada hasta que alguien se suscribe.</p><p><b>- Uno o muchos valores:</b> una promesa se resuelve una sola vez, mientras que un observable puede emitir cualquier número de valores a lo largo del tiempo.</p><p><b>- Cancelación:</b> una promesa no se puede cancelar, mientras que un observable se detiene al cancelar la suscripción y puede limpiar lo que estaba haciendo.</p><p><b>- Síncrono o asíncrono:</b> then siempre se ejecuta de forma asíncrona, mientras que un observable puede entregar sus valores de forma síncrona.</p><p>Para pasar de uno a otro, usa <b>from</b> para convertir una promesa en un observable, y <b>firstValueFrom</b> o <b>lastValueFrom</b> para convertir un observable en una promesa.</p>",
       "example": "<p>El mensaje de la promesa aparece antes de suscribirnos a nada, mientras que el del observable solo aparece al suscribirnos. El segundo resolve se ignora, pero el observable entrega 1 y 2, y lo hace antes que el then de la promesa. Al cabo de 1 segundo cancelamos la suscripción, así que el 3 nunca se emite y se ejecuta la función de limpieza.</p>"
     },
     "operatorsAndPipe": {
@@ -60,8 +60,8 @@
     },
     "marbleDiagrams": {
       "title": "Cómo leer un diagrama de canicas",
-      "description": "<p>Un <b>diagrama de canicas</b> muestra cómo se comporta un operador a lo largo del tiempo. Se lee de izquierda a derecha:</p><p><b>- Cada línea horizontal</b> es un observable, y el tiempo avanza hacia la derecha.</p><p><b>- Cada círculo (canica)</b> es un valor emitido en ese momento.</p><p><b>- Una barra vertical</b> indica que el observable se completa, y una <b>✕</b> que falla con un error.</p><p><b>- La caja del centro</b> es el operador: las líneas de encima son sus entradas y la de debajo es el resultado.</p><p>El diagrama de abajo muestra map multiplicando cada valor por 10. Cada canica de entrada produce una canica de salida en el mismo momento, y cuando el origen se completa, el resultado también.</p>",
-      "example": "<p>El código produce el mismo flujo que el diagrama: los valores 1, 2, 3 y 4, uno por segundo, multiplicados por 10. Compara la consola con el diagrama: cada línea es una canica, y complete es la barra vertical.</p>"
+      "description": "<p>Un <b>diagrama de canicas</b> muestra cómo se comporta un flujo a lo largo del tiempo. Se lee de izquierda a derecha:</p><p><b>- Cada línea horizontal</b> es un observable, y el tiempo avanza hacia la derecha.</p><p><b>- Cada canica</b> es un valor emitido en ese momento.</p><p><b>- Una barra vertical</b> indica que el observable se completa, una <b>✕</b> que falla con un error y una <b>línea discontinua</b> que se cancela su suscripción.</p><p><b>- Las líneas van en orden:</b> arriba el observable de origen y, debajo, una línea por cada operador del pipe con lo que sale de él. La última es lo que recibe el suscriptor.</p><p>En el diagrama de este ejemplo, interval emite cada segundo, take(4) deja pasar solo 4 valores y se completa, el primer map suma 1 y el segundo multiplica por 10. Cada canica que entra en un map produce otra en el mismo momento, y cuando take se completa, todo lo que va detrás se completa también.</p>",
+      "example": "<p>El código produce el flujo 10, 20, 30 y 40, un valor por segundo. Compara la consola con la última línea del diagrama: cada mensaje es una canica, y complete es la barra vertical.</p>"
     },
     "coldVsHot": {
       "title": "Observables fríos y calientes",
@@ -90,7 +90,7 @@
     },
     "exhaust": {
       "title": "exhaust",
-      "description": "<p>El operador <b>exhaust</b> en RxJS se utiliza para manejar flujos de observables de manera que, cuando un observable fuente emite un nuevo observable, el operador <b>solo escuchará al primer</b> observable y se ignorarán los nuevos observables emitidos hasta que el <b>primero termine</b>. En otras palabras, si el observable fuente sigue emitiendo observables, pero ya está 'trabajando' con uno, esos nuevos observables no serán escuchados hasta que el anterior termine.</p>",
+      "description": "<p>El operador <b>exhaust</b> en RxJS se utiliza para manejar flujos de observables de manera que, cuando un observable fuente emite un nuevo observable, el operador <b>solo escucha al primero</b> y <b>descarta</b> los que lleguen mientras ese <b>no haya terminado</b>. En otras palabras, si el observable fuente sigue emitiendo observables pero ya está 'trabajando' con uno, esos nuevos observables se pierden: no se guardan para después. Cuando el actual termina, vuelve a escuchar al siguiente que llegue.</p>",
       "example": "<p>En este ejemplo podemos comprobar cómo el delay del segundo observable impide que se ejecute el tercer observable.</p>"
     },
     "forkJoin": {
@@ -120,13 +120,13 @@
     },
     "switchAll": {
       "title": "switchAll",
-      "description": "<p>El operador <b>switchAll</b> en RxJS se utiliza para aplanar un flujo de observables, pero de una manera especial: cuando un observable emite un <b>nuevo observable</b>, switchAll <b>deja de escuchar</b> al observable anterior y comienza a escuchar al nuevo observable. Es decir, siempre se suscribe solo al <b>último observable(s) emitido(s)</b> y cancela la suscripción a los anteriores.</p>",
+      "description": "<p>El operador <b>switchAll</b> en RxJS se utiliza para aplanar un flujo de observables, pero de una manera especial: cuando un observable emite un <b>nuevo observable</b>, switchAll <b>deja de escuchar</b> al observable anterior y comienza a escuchar al nuevo observable. Es decir, siempre está suscrito solo al <b>último observable emitido</b> y cancela la suscripción a los anteriores.</p>",
       "example": "<p>En este ejemplo, cada 2 segundos empieza una nueva ronda que cancela la anterior, por lo que solo la última ronda llega a contar hasta 3.</p>"
     },
     "withLatestFrom": {
       "title": "withLatestFrom",
       "description": "<p>El operador <b>withLatestFrom</b> en RxJS se utiliza para combinar cada valor del observable de origen con el valor <b>más reciente</b> de otro observable. Solo el <b>origen marca el ritmo</b>: cuando emite, withLatestFrom toma el valor más reciente del segundo observable y los combina, mientras que las emisiones del segundo observable por sí solas no producen salida. Hasta que el segundo observable haya emitido al menos una vez, los valores del origen se descartan.</p>",
-      "example": "<p>En este ejemplo, el segundo 0 se descarta porque todavía no se ha emitido ningún color, y el último color se repite porque las emisiones de color por sí solas no producen salida.</p>"
+      "example": "<p>En este ejemplo, el segundo 0 se descarta porque todavía no se ha emitido ningún color. El azul sale dos veces porque entre los segundos 3 y 4 no llega ningún color nuevo, y withLatestFrom repite el más reciente.</p>"
     },
     "combineLatestAll": {
       "title": "combineLatestAll",
@@ -160,7 +160,7 @@
     },
     "raceWith": {
       "title": "raceWith",
-      "description": "<p>El operador <b>raceWith</b> es la <b>versión pipeable</b> de race. El observable origen <b>compite</b> con los observables que le pases: <b>el primero que emite gana</b>, a partir de ahí solo sus valores llegan al suscriptor, y el resto se <b>desuscriben</b>, lo que también cancela su trabajo pendiente (peticiones HTTP, temporizadores…).</p><p>La diferencia con <b>race</b> está en dónde se usa. race es una <b>función de creación</b> que recibe todos los competidores como argumentos; raceWith va <b>dentro de pipe()</b>, así que el observable con el que ya estás trabajando participa en la carrera. Por eso encaja bien en cadenas de operadores, por ejemplo para añadir un <b>valor de respaldo</b> o un <b>tiempo límite</b> a una petición sin envolverla.</p><p>Solo cuenta la <b>primera emisión</b>: un observable que se completa o falla sin emitir no gana, pero un error que llega <b>el primero</b> sí gana y se propaga. raceWith sustituye a la antigua forma de operador de race, eliminada en RxJS 7.</p>",
+      "description": "<p>El operador <b>raceWith</b> es la <b>versión pipeable</b> de race. El observable origen <b>compite</b> con los observables que le pases: <b>el primero que emite gana</b>, a partir de ahí solo sus valores llegan al suscriptor, y el resto se <b>desuscriben</b>, lo que también cancela su trabajo pendiente (peticiones HTTP, temporizadores…).</p><p>La diferencia con <b>race</b> está en dónde se usa. race es una <b>función de creación</b> que recibe todos los competidores como argumentos; raceWith va <b>dentro de pipe()</b>, así que el observable con el que ya estás trabajando participa en la carrera. Por eso encaja bien en cadenas de operadores, por ejemplo para añadir un <b>valor de respaldo</b> o un <b>tiempo límite</b> a una petición sin envolverla.</p><p>Cuidado: no solo cuenta la primera emisión. Si un competidor <b>se completa sin emitir</b> antes de que nadie emita, la carrera termina sin valores, y si <b>falla</b> antes, el error se propaga. raceWith sustituye a la forma de operador de race, obsoleta en RxJS 7 y que desaparecerá en la versión 8.</p>",
       "example": "<p>La API responde a los 1,5 segundos, pero el respaldo emite a los 0,8 segundos, así que gana y la petición a la API se cancela: solo se imprimen los datos de la caché. Cambia el retraso de la API a 500 para ver el resultado contrario.</p>"
     },
     "zip": {
@@ -196,12 +196,12 @@
     "find": {
       "title": "find",
       "description": "<p>El operador <b>find</b> en RxJS se utiliza para buscar el <b>primer valor</b> que cumpla con una condición específica en un observable. A diferencia de otros operadores como <b>filter</b>, que emite <b>todos</b> los valores que cumplen la condición, find devuelve solo el primer valor que cumple la condición o undefined si ningún valor lo cumple.</p>",
-      "example": "<p>El primer valor mayor o igual que 5 es el propio 5, así que find lo emite y se completa sin mirar el resto.</p>"
+      "example": "<p>El primer valor mayor o igual que 5 es el propio 5, así que find lo emite y se completa. Al hacerlo cancela el origen, así que 10, 20 y 4 no llegan a emitirse.</p>"
     },
     "findIndex": {
       "title": "findIndex",
       "description": "<p>El operador <b>findIndex</b> en RxJS es muy parecido al operador find, pero en lugar de devolver el primer valor que cumple con una condición, <b>devuelve el índice</b> de ese valor. Si ningún valor cumple la condición, devuelve <b>-1</b>.</p>",
-      "example": "<p>El primer valor que cumple la condición (5) está en la posición 0, así que findIndex emite 0.</p>"
+      "example": "<p>El primer valor que cumple la condición (5) está en la posición 0, así que findIndex emite 0 y se completa. Al hacerlo cancela el origen, así que el resto de valores no llegan a emitirse.</p>"
     },
     "isEmpty": {
       "title": "isEmpty",
@@ -380,7 +380,7 @@
     },
     "distinct": {
       "title": "distinct",
-      "description": "<p>El operador <b>distinct</b> en RxJS se utiliza para <b>filtrar valores duplicados</b> que un observable pueda emitir. Emite solo los <b>valores únicos</b> (es decir, los que no se repiten) y descarta los valores que ya han sido emitidos previamente.</p>",
+      "description": "<p>El operador <b>distinct</b> en RxJS se utiliza para <b>filtrar valores duplicados</b> que un observable pueda emitir. Emite cada valor <b>la primera vez que aparece</b> y descarta todas sus repeticiones posteriores, aunque no vengan seguidas.</p>",
       "example": "<p>Los números repetidos se descartan aparezcan donde aparezcan, así que cada número del 1 al 8 se emite una sola vez.</p>"
     },
     "distinctUntilChanged": {
@@ -396,17 +396,17 @@
     "elementAt": {
       "title": "elementAt",
       "description": "<p>El operador <b>elementAt</b> en RxJS se utiliza para obtener un <b>valor específico en una posición determinada</b> de un flujo de datos emitido por un observable.</p>",
-      "example": "<p>elementAt(3) emite el elemento de la posición 3, contando desde 0, que es la segunda Mari.</p>"
+      "example": "<p>elementAt(3) emite el elemento de la posición 3, contando desde 0, que es la segunda Mari, y se completa. Al hacerlo cancela el origen, así que el último usuario, Beni, no llega a emitirse.</p>"
     },
     "filter": {
       "title": "filter",
       "description": "<p>El operador <b>filter</b> en RxJS se utiliza para filtrar los valores que un observable emite, permitiendo que solo pasen los valores que <b>cumplan con una condición específica</b>.</p>",
-      "example": "<p>En este ejemplo filtramos por los usuarios que tengan más de 3 años y tengan nombres diferentes.</p>"
+      "example": "<p>En este ejemplo descartamos los usuarios que tienen el mismo nombre que el anterior y nos quedamos con los que tienen más de 3 años.</p>"
     },
     "first": {
       "title": "first",
       "description": "<p>El operador <b>first</b> en RxJS se utiliza para emitir solo el <b>primer valor</b> de un observable que <b>cumpla con una condición específica</b>, o simplemente el <b>primer</b> valor si no se define <b>ninguna</b> condición.  Si el observable no emite ningún valor, puede lanzar un error o emitir un valor predeterminado si lo especificas.</p>",
-      "example": "<p>first emite el primer usuario mayor de 3 años, Mari, y se completa.</p>"
+      "example": "<p>first emite el primer usuario mayor de 3 años, Mari, y se completa. Al completarse cancela la suscripción al origen, así que los dos últimos usuarios no llegan a emitirse: por eso of solo tiene 3 canicas en el diagrama y termina con la línea discontinua de cancelación.</p>"
     },
     "ignoreElements": {
       "title": "ignoreElements",
@@ -421,12 +421,12 @@
     "sample": {
       "title": "sample",
       "description": "<p>El operador <b>sample</b> en RxJS se utiliza para <b>tomar el último valor</b> emitido por un observable en <b>momentos específicos</b> definidos por otro observable que actúa como una 'fuente de tiempo'.</p>",
-      "example": "<p>El intervalo emite un número por segundo y, cada 5 segundos, sample toma el último emitido hasta ese momento: 4, 9, 14…</p>"
+      "example": "<p>El origen emite un número por segundo y, cada 5 segundos, sample toma el último emitido hasta ese momento: 4, 9, 14… El origen empieza a los 0,5 segundos para que ningún valor coincida justo con el muestreo.</p>"
     },
     "sampleTime": {
       "title": "sampleTime",
       "description": "<p>El operador <b>sampleTime</b> en RxJS se utiliza para <b>tomar el último valor</b> emitido por un observable en <b>intervalos de tiempo fijos</b>. Cada vez que pasa el tiempo especificado, el operador emite el último valor que se ha producido hasta ese momento.</p>",
-      "example": "<p>Cada 3 segundos, sampleTime toma el último valor emitido por el intervalo: 2, 5, 8…</p>"
+      "example": "<p>Cada 3 segundos, sampleTime toma el último valor emitido por el origen: 2, 5, 8… El origen empieza a los 0,5 segundos para que ningún valor coincida justo con el muestreo.</p>"
     },
     "single": {
       "title": "single",
@@ -441,7 +441,7 @@
     "skipLast": {
       "title": "skipLast",
       "description": "<p>El operador <b>skipLast</b> en RxJS es muy parecido a skip, pero en lugar de ignorar valores al principio, <b>ignora los últimos valores emitidos</b> por un observable. Esto significa que deja pasar todos los valores, excepto los últimos <b>n</b>.</p>",
-      "example": "<p>skipLast(2) espera a saber cuáles son los últimos valores: descarta 3 y 4 y emite 1 y 2.</p>"
+      "example": "<p>skipLast(2) retrasa cada valor hasta que llegan 2 más detrás: el 1 se emite al llegar el 3 y el 2 al llegar el 4. Cuando el origen se completa, 3 y 4 resultan ser los últimos y se descartan.</p>"
     },
     "skipUntil": {
       "title": "skipUntil",
@@ -486,7 +486,7 @@
   },
   "mathematical": {
     "title": "Operadores matemáticos",
-    "description": "<b>Los operadores matemáticos en RxJS</b> se utilizan para realizar cálculos y <b>transformaciones matemáticas</b> en los valores emitidos por un observable. Estos operadores permiten sumar, promediar, o encontrar valores mínimos o máximos dentro de un flujo de datos.",
+    "description": "<b>Los operadores matemáticos en RxJS</b> se utilizan para realizar cálculos y <b>transformaciones matemáticas</b> en los valores emitidos por un observable. Estos operadores permiten contar, sumar o acumular valores, o encontrar el mínimo o el máximo de un flujo de datos.",
     "shortDescription": "Los operadores matemáticos en RxJS se utilizan para realizar cálculos y transformaciones matemáticas en los valores emitidos por un observable.",
     "count": {
       "title": "count",
@@ -500,7 +500,7 @@
     },
     "min": {
       "title": "min",
-      "description": "<p>El operador <b>min</b> espera a que el origen <b>se complete</b> y entonces emite un <b>único valor</b>: el más pequeño que ha visto. Hasta que el origen termina no emite nada, así que no sirve con flujos infinitos como interval o fromEvent salvo que antes los limites con take, takeUntil o similares.</p><p>Sin argumentos compara números con <b>&lt;</b>. Puedes pasarle una <b>función comparadora</b> <b>(a, b) =&gt; number</b>, como la de Array.prototype.sort, para buscar el mínimo de <b>objetos</b> por cualquier propiedad: el producto más barato, la fecha más antigua, el nombre más corto. Si varios valores empatan, min se queda con el <b>primero</b>.</p><p>Si el origen se completa <b>sin emitir</b>, min también se completa sin emitir. Por dentro es un <b>reduce</b> que conserva el valor más bajo, así que si además necesitas el mínimo acumulado tras cada valor, usa <b>scan</b> con la misma comparación.</p>",
+      "description": "<p>El operador <b>min</b> espera a que el origen <b>se complete</b> y entonces emite un <b>único valor</b>: el más pequeño que ha visto. Hasta que el origen termina no emite nada, así que no sirve con flujos infinitos como interval o fromEvent salvo que antes los limites con take, takeUntil o similares.</p><p>Sin argumentos compara números con <b>&lt;</b>. Puedes pasarle una <b>función comparadora</b> <b>(a, b) =&gt; number</b>, como la de Array.prototype.sort, para buscar el mínimo de <b>objetos</b> por cualquier propiedad: el producto más barato, la fecha más antigua, el nombre más corto. Si varios valores empatan, min se queda con el <b>último</b> de ellos (max hace lo mismo).</p><p>Si el origen se completa <b>sin emitir</b>, min también se completa sin emitir. Por dentro es un <b>reduce</b> que conserva el valor más bajo, así que si además necesitas el mínimo acumulado tras cada valor, usa <b>scan</b> con la misma comparación.</p>",
       "example": "<p>El origen emite cuatro productos. min los compara por precio con la función comparadora y, cuando el origen se completa, emite solo el más barato: el cable USB a 7 €.</p>"
     },
     "reduce": {
@@ -511,7 +511,7 @@
   },
   "multicasting": {
     "title": "Operadores de multidifusión",
-    "description": "Los <b>operadores de multidifusión en RxJS</b> se utilizan para compartir <b>un solo flujo de valores</b> entre múltiples suscriptores, de modo que los valores emitidos por el observable no se repitan para cada suscriptor. Esto <b>optimiza el rendimiento</b> al evitar que los valores se emitan varias veces para cada suscriptor.",
+    "description": "Los <b>operadores de multidifusión en RxJS</b> se utilizan para compartir <b>un solo flujo de valores</b> entre múltiples suscriptores, de modo que el observable de origen no se ejecute una vez por cada suscriptor. Esto <b>optimiza el rendimiento</b>: por ejemplo, una petición HTTP se hace una sola vez aunque haya varios suscriptores.",
     "shortDescription": "Los operadores de multidifusión en RxJS se utilizan para compartir un solo flujo de valores entre múltiples suscriptores, de modo que los valores emitidos por el observable no se repitan para cada suscriptor.",
     "connect": {
       "title": "connect",
@@ -521,12 +521,12 @@
     "share": {
       "title": "share",
       "description": "<p>El operador <b>share</b> en RxJS es una forma de multidifusión que permite que un <b>único flujo de datos</b> emitido por un observable sea compartido entre múltiples suscriptores, sin que cada suscriptor <b>reciba sus propias emisiones</b>. Esto evita que el observable sea ejecutado <b>más de una vez</b>, optimizando el rendimiento.</p>",
-      "example": "<p>El segundo suscriptor llega a los 5 segundos y comparte la misma ejecución: no recibe los valores anteriores y empieza por el actual.</p>"
+      "example": "<p>El segundo suscriptor llega a los 5,5 segundos y comparte la misma ejecución: no recibe los valores anteriores y empieza por el siguiente, el 5.</p>"
     },
     "shareReplay": {
       "title": "shareReplay",
       "description": "<p>El operador <b>shareReplay</b> en RxJS es similar al operador share, pero con una diferencia clave: <b>mantiene en caché los últimos valores emitidos por el observable y los reproduce (replay) a nuevos suscriptores</b>. Es útil cuando quieres que los nuevos suscriptores reciban los últimos valores emitidos sin volver a ejecutar todo el flujo de datos.</p>",
-      "example": "<p>El segundo suscriptor llega a los 5 segundos y primero recibe los 3 últimos valores guardados (2, 3 y 4). Después continúa con la ejecución compartida.</p>"
+      "example": "<p>El segundo suscriptor llega a los 5,5 segundos y primero recibe los 3 últimos valores guardados (2, 3 y 4). Después continúa con la ejecución compartida.</p>"
     },
     "connectable": {
       "title": "connectable",
@@ -545,7 +545,7 @@
     },
     "publishLast": {
       "title": "publishLast",
-      "description": "<p>El operador <b>publishLast</b> es como multicast con un <b>AsyncSubject</b>: comparte una única suscripción al origen entre todos los suscriptores, pero solo emite el <b>último valor</b>, y únicamente cuando el origen <b>se completa</b>. Si el origen falla, todos los suscriptores reciben el error; si se completa sin emitir, solo reciben la finalización.</p><p>Devuelve un <b>ConnectableObservable</b>: no ocurre nada hasta que llamas a <b>connect()</b>. A diferencia de publish, publishReplay o publishBehavior, el AsyncSubject <b>recuerda el resultado final</b>, así que los suscriptores que llegan <b>cuando el origen ya se ha completado</b> también reciben ese último valor al momento. Por eso era útil para compartir el resultado de una operación puntual, como un cálculo o una petición, entre varios consumidores.</p><p>Está <b>obsoleto</b> desde RxJS 7 y desaparecerá en la versión 8. Se sustituye por <b>connectable(source$, { connector: () =&gt; new AsyncSubject() })</b> o, si no necesitas controlar cuándo se conecta, por <b>share({ connector: () =&gt; new AsyncSubject() })</b>.</p>",
+      "description": "<p>El operador <b>publishLast</b> es como multicast con un <b>AsyncSubject</b>: comparte una única suscripción al origen entre todos los suscriptores, pero solo emite el <b>último valor</b>, y únicamente cuando el origen <b>se completa</b>. Si el origen falla, todos los suscriptores reciben el error; si se completa sin emitir, solo reciben la finalización.</p><p>Devuelve un <b>ConnectableObservable</b>: no ocurre nada hasta que llamas a <b>connect()</b>. A diferencia de publish o publishBehavior, el AsyncSubject <b>recuerda el resultado final</b> (publishReplay también lo hace con sus últimos N valores), así que los suscriptores que llegan <b>cuando el origen ya se ha completado</b> también reciben ese último valor al momento. Por eso era útil para compartir el resultado de una operación puntual, como un cálculo o una petición, entre varios consumidores.</p><p>Está <b>obsoleto</b> desde RxJS 7 y desaparecerá en la versión 8. Se sustituye por <b>connectable(source$, { connector: () =&gt; new AsyncSubject() })</b> o, si no necesitas controlar cuándo se conecta, por <b>share({ connector: () =&gt; new AsyncSubject(), resetOnError: false, resetOnComplete: false, resetOnRefCountZero: false })</b>. Sin esas tres opciones, share vuelve a ejecutar el origen para quien llegue después de completarse.</p>",
       "example": "<p>El origen emite del 0 al 3 cada medio segundo, pero el suscriptor A solo recibe el 3, cuando el origen se completa. El suscriptor B llega a los 3 segundos, con el origen ya completado, y aun así recibe el 3 al momento. El comentario del final muestra el código equivalente sin el operador obsoleto.</p>"
     },
     "publishReplay": {
@@ -571,7 +571,7 @@
     "buffer": {
       "title": "buffer",
       "description": "<p>El operador <b>buffer</b> de RxJS recopila las emisiones de un observable fuente en un array y las entrega juntas cuando otro observable, conocido como <b>disparador</b> (trigger), emite un valor. Es útil para agrupar valores durante intervalos de tiempo o en respuesta a eventos.</p>",
-      "example": "<p>En este ejemplo contabilizamos los clicks que se hace en un botón cada 3 segundos.</p>"
+      "example": "<p>En este ejemplo contamos los clics que se hacen en un botón cada 3 segundos.</p>"
     },
     "bufferCount": {
       "title": "bufferCount",
@@ -581,7 +581,7 @@
     "bufferTime": {
       "title": "bufferTime",
       "description": "<p>El operador <b>bufferTime</b> de RxJS agrupa las emisiones de un observable durante un período de <b>tiempo fijo</b> y las emite juntas como un array.</p>",
-      "example": "<p>En este ejemplo, mostramos el array que se genera con la emisión del intervalo cada 3 segundos.</p>"
+      "example": "<p>En este ejemplo mostramos cada 3 segundos el array con los valores que ha emitido el origen en ese tiempo: [0, 1, 2], [3, 4, 5]…</p>"
     },
     "bufferWhen": {
       "title": "bufferWhen",
@@ -591,7 +591,7 @@
     "concatMap": {
       "title": "concatMap",
       "description": "<p>El operador <b>concatMap</b> en RxJS se utiliza para encadenar observables uno tras otro, asegurándose de que se ejecuten en secuencia. Cuando concatMap recibe un valor, lo mapea a un nuevo observable (como una solicitud de red o un temporizador) y espera a que este se complete antes de pasar al siguiente.</p>",
-      "example": "<p>En este ejemplo, combinamos el observable de un evento clic con el observable de un intervalo. Cada vez que hacemos clic, podemos ver en la consola cómo los observables se concatenan de manera ordenada, respetando su secuencia.</p>"
+      "example": "<p>Cada clic se convierte en un intervalo que cuenta de 0 a 2. Si haces varios clics seguidos, concatMap los pone en cola: la consola muestra la cuenta de cada clic completa y en orden, sin mezclarse con la siguiente.</p>"
     },
     "exhaustMap": {
       "title": "exhaustMap",
@@ -601,7 +601,7 @@
     "expand": {
       "title": "expand",
       "description": "<p>El operador <b>expand</b> en RxJS se utiliza para generar un flujo de valores de manera <b>recursiva</b>, es decir, permite que cada valor emitido pueda <b>generar nuevos valores</b> basados en una lógica definida.</p>",
-      "example": "<p>En este ejemplo, a cada valor emitido le sumamos 10 hasta repetir 5 veces la operación.</p>"
+      "example": "<p>En este ejemplo, cada valor emitido genera otro sumándole 10. Como expand se llama a sí mismo sin fin, take(5) lo corta tras 5 valores: 1, 11, 21, 31 y 41.</p>"
     },
     "groupBy": {
       "title": "groupBy",
@@ -630,8 +630,8 @@
     },
     "mergeScan": {
       "title": "mergeScan",
-      "description": "<p>El operador <b>mergeScan</b> de RxJS es como una combinación de un <b>reduce</b> y un <b>mergeMap</b>, pero se aplica a un flujo de datos (un observable) en lugar de a una colección estática como un array. Se utiliza cuando quieres mantener un estado acumulativo a medida que se emiten valores de un observable, y al mismo tiempo generar nuevos observables a partir de cada valor emitido.</p>",
-      "example": "<p>En este ejemplo sumamos de forma acomulativa los números del obersevable.</p>"
+      "description": "<p>El operador <b>mergeScan</b> de RxJS es como una combinación de <b>scan</b> y <b>mergeMap</b>: mantiene un acumulador, como scan, pero la función acumuladora devuelve un observable, y cada valor que emite ese observable se convierte en el nuevo acumulado y se emite. Se utiliza cuando el estado acumulado se calcula de forma asíncrona, por ejemplo con una petición HTTP por cada valor.</p>",
+      "example": "<p>En este ejemplo sumamos de forma acumulativa los números del observable, así que se emite cada total: 1, 11 y 31.</p>"
     },
     "pairwise": {
       "title": "pairwise",
@@ -656,12 +656,12 @@
     "switchMap": {
       "title": "switchMap",
       "description": "<p>El operador <b>switchMap</b> en RxJS se utiliza para cambiar de un observable a uno nuevo cada vez que el observable original emite un nuevo valor. Cuando esto ocurre, switchMap <b>cancela (o 'se desuscribe de')</b> el observable anterior y solo escucha al más reciente.</p>",
-      "example": "<p>En este ejemplo, combinamos el observable de un evento clic con el observable de un intervalo. Cada vez que hacemos clic en el botón, podemos ver en la consola cómo se cancela el observable anterior.</p>"
+      "example": "<p>Cada clic se convierte en un intervalo que cuenta desde 0. Al hacer otro clic, switchMap cancela el intervalo anterior y empieza uno nuevo: en la consola verás que la cuenta del clic anterior se detiene.</p>"
     },
     "window": {
       "title": "window",
       "description": "<p>El operador <b>window</b> de RxJS divide un flujo de datos (observable) en <b>sub-observables</b>, llamados <b>'ventanas'</b>. Cada ventana agrupa los elementos emitidos por el flujo original según un criterio definido, y se cierra cuando ocurre un evento determinado.</p>",
-      "example": "<p>En este ejemplo agrupamos números en 'ventanas' de tres.</p>"
+      "example": "<p>En este ejemplo agrupamos los números en ventanas de 3 segundos: [0, 1, 2], [3, 4, 5]… El origen empieza a los 0,5 segundos para que ningún valor coincida justo con el cierre de una ventana.</p>"
     },
     "windowCount": {
       "title": "windowCount",
@@ -671,12 +671,12 @@
     "windowTime": {
       "title": "windowTime",
       "description": "<p>El operador <b>windowTime</b> de RxJS divide un flujo de datos (observable) en <b>'ventanas' de tiempo fijo</b>. Cada ventana es un sub-observable que agrupa los valores emitidos durante un intervalo de tiempo determinado.</p>",
-      "example": "<p>En este ejemplo agrupamos los valores emitidos por el intervalo en ventanas de 3 segundos.</p>"
+      "example": "<p>En este ejemplo agrupamos los valores emitidos por el intervalo en ventanas de 3 segundos: [0, 1, 2], [3, 4, 5]…</p>"
     },
     "windowWhen": {
       "title": "windowWhen",
       "description": "<p>El operador <b>windowWhen</b> de RxJS divide un flujo de datos (observable) en ventanas que se <b>cierran y abren</b> según un criterio personalizado. Tú decides cuándo una ventana debe cerrarse y una nueva debe abrirse usando una función que genera observables.</p>",
-      "example": "<p>En este ejemplo emitimos valores de un intervalo que se abre y cierra cada 3 segundos.</p>"
+      "example": "<p>En este ejemplo cada ventana se cierra a los 3 segundos de abrirse y enseguida se abre la siguiente, así que se agrupan los valores de 3 en 3: [0, 1, 2], [3, 4, 5]…</p>"
     },
     "bufferToggle": {
       "title": "bufferToggle",
@@ -725,7 +725,7 @@
     },
     "finalize": {
       "title": "finalize",
-      "description": "<p>El operador <b>finalize</b> en RxJS se usa para ejecutar una <b>acción cuando un Observable termina (ya sea completando o teniendo un error)</b>. Es como un 'limpiador' que asegura que algo ocurra al final del flujo de datos, sin importar si todo fue exitoso o hubo un error.</p>",
+      "description": "<p>El operador <b>finalize</b> en RxJS se usa para ejecutar una <b>acción cuando un Observable termina</b>: cuando se completa, cuando falla con un error o cuando se cancela la suscripción (unsubscribe). Es como un 'limpiador' que asegura que algo ocurra al final del flujo de datos, pase lo que pase.</p>",
       "example": "<p>Después de emitir 1, 2 y 3 el observable se completa, y entonces se ejecuta el callback de finalize.</p>"
     },
     "materialize": {
@@ -765,7 +765,7 @@
     },
     "firstValueFrom": {
       "title": "firstValueFrom",
-      "description": "<p>La función <b>firstValueFrom</b> convierte un observable en una <b>Promise</b> que se resuelve con el <b>primer valor emitido</b> y después <b>se desuscribe</b>. Es el sustituto moderno de <b>toPromise()</b> y funciona genial con <b>async/await</b>.</p>",
+      "description": "<p>La función <b>firstValueFrom</b> convierte un observable en una <b>Promise</b> que se resuelve con el <b>primer valor emitido</b> y después <b>se desuscribe</b>. Si el observable se completa sin emitir, la promesa se rechaza con un <b>EmptyError</b>. Junto con <b>lastValueFrom</b>, sustituye al obsoleto <b>toPromise()</b>: toPromise se resolvía con el último valor, así que su equivalente directo es lastValueFrom. Funciona genial con <b>async/await</b>.</p>",
       "example": "<p>La promesa se resuelve con el primer valor del intervalo, al cabo de 1 segundo, y la suscripción al intervalo se cancela automáticamente.</p>"
     },
     "lastValueFrom": {
@@ -785,7 +785,7 @@
     }
   },
   "subjects": {
-    "welcome": "Descubre cómo <b>manejar</b> fácilmente los <b>cambios de estado</b> en los modelos de datos de cualquier aplicación reactiva utilizando los <b>Subjects</b>. Estas herramientas te permiten mantener todos los <b>componentes y servicios</b> suscritos siempre <b>actualizados al mismo tiempo</b>, ¡de forma sencilla y eficiente!.",
+    "welcome": "Descubre cómo <b>manejar</b> fácilmente los <b>cambios de estado</b> en los modelos de datos de cualquier aplicación reactiva utilizando los <b>Subjects</b>. Estas herramientas te permiten mantener todos los <b>componentes y servicios</b> suscritos siempre <b>actualizados al mismo tiempo</b>, ¡de forma sencilla y eficiente!",
     "title": "Subjects",
     "description": "<p>En RxJS, los <b>Subjects</b> son un concepto clave que <b>combina dos roles</b>: el de un <b>observable</b> (algo que emite valores) y el de un <b>observer</b> (algo que recibe valores). Esto significa que puedes usarlos tanto para recibir datos como para emitirlos a otros observadores. Permiten la multidifusión de valores a muchos Observadores. Mientras los <b>Observables simples son de monodifusión</b> (cada Observador suscrito es propietario de una ejecución independiente del Observable), los subjects son de <b>multidifusión</b>.</p>",
     "shortDescription": "En RxJS, los Subjects son un concepto clave que combina dos roles: el de un observable (algo que emite valores) y el de un observer (algo que recibe valores).",
@@ -797,7 +797,7 @@
     "replaySubject": {
       "title": "ReplaySubject",
       "description": "<p>El <b>ReplaySubject</b> en RxJS es un tipo de Subject que <b>guarda un historial de valores emitidos</b> y, cuando un nuevo suscriptor se une, le reproduce todos los valores que se han emitido hasta ese momento. Puedes configurar cuántos valores anteriores deseas que el ReplaySubject recuerde.</p>",
-      "example": "<p>El intervalo envía sus valores, del 0 al 4, al ReplaySubject, que guarda los <b>2 últimos</b>. A los 5 segundos nos suscribimos y recibimos al momento los valores guardados: 3 y 4.</p>"
+      "example": "<p>El intervalo envía sus valores, del 0 al 4, al ReplaySubject, que guarda los 2 últimos. A los 5,5 segundos nos suscribimos y recibimos al momento los valores guardados: 3 y 4.</p>"
     },
     "subject": {
       "title": "Subject",
@@ -821,7 +821,7 @@
     },
     "filterUsersMergeMapFilter": {
       "title": "Filtrar (mergeMap, filter)",
-      "description": "<p>En este ejemplo, presentamos una <b>alternativa</b> para filtrar usuarios utilizando los operadores <b>mergeMap y filter</b>. Con el primer operador, transformamos el <b>array de usuarios</b> en <b>emisiones individuales</b>, lo que <b>permite aplicar</b> el operador <b>filter</b>. Posteriormente, utilizamos el operador <b>toArray</b> para recomponer un <b>array</b> con los <b>usuarios filtrados</b>. Desde una perspectiva de eficiencia, considero que el <b>ejemplo anterior es más óptimo</b>; sin embargo, a nivel didáctico, este enfoque resulta muy útil para poner en práctica los conceptos aprendidos en esta documentación.</p>",
+      "description": "<p>En este ejemplo, presentamos una <b>alternativa</b> para filtrar usuarios utilizando los operadores <b>mergeMap y filter</b>. Con el primer operador, transformamos el <b>array de usuarios</b> en <b>emisiones individuales</b>, lo que <b>permite aplicar</b> el operador <b>filter</b>. Posteriormente, utilizamos el operador <b>toArray</b> para recomponer un <b>array</b> con los <b>usuarios filtrados</b>. Desde el punto de vista de la eficiencia, el <b>ejemplo anterior es mejor opción</b>; sin embargo, a nivel didáctico, este enfoque resulta muy útil para poner en práctica los conceptos aprendidos en esta documentación.</p>",
       "example": "<p>mergeMap emite los usuarios uno a uno, filter se queda con los que ganan al menos 30000 y tienen más de 39 años, y toArray los vuelve a agrupar en un array.</p>"
     },
     "mergeUsersHobbiesforkJoinConcatMap": {
@@ -1005,6 +1005,15 @@
       "others": "Otros observables de tu código",
       "laneSummary": "{label}: {count} valores",
       "laneSummaryOne": "{label}: 1 valor"
+    },
+    "risks": {
+      "title": "Cuidado: este código hace cosas que un ejemplo de RxJS no suele necesitar. No lo ejecutes si no confías en quien te pasó el enlace.",
+      "domains": "Hace peticiones a sitios desconocidos: {detail}.",
+      "eval": "Ejecuta texto como código ({detail}): puede hacer cosas que no se ven al leerlo.",
+      "socket": "Abre conexiones o envía datos por su cuenta ({detail}).",
+      "storage": "Intenta leer datos guardados en el navegador ({detail}).",
+      "hidden": "Contiene texto codificado u oculto ({detail}).",
+      "loop": "Tiene un bucle que no termina ({detail}): puede bloquear la pestaña."
     }
   },
   "mcpPage": {

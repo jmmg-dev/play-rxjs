@@ -123,18 +123,18 @@ const users$ = ${users}.pipe(last((user) => user.age > 5, 'No user was found'));
 users$.subscribe((user) => console.log(user));`,
   },
   sample: {
-    code: `import { interval, sample } from 'rxjs';
+    code: `import { interval, sample, timer } from 'rxjs';
 
-const interval$ = interval(1000);
-const obs$ = interval$.pipe(sample(interval(5000)));
+const source$ = timer(500, 1000); // 0, 1, 2... every second, from 0.5 s: no value ties with the sampler
+const obs$ = source$.pipe(sample(interval(5000)));
 
 obs$.subscribe((n: number) => console.log(n));`,
   },
   sampleTime: {
-    code: `import { interval, sampleTime } from 'rxjs';
+    code: `import { sampleTime, timer } from 'rxjs';
 
-const interval$ = interval(1000);
-const obs$ = interval$.pipe(sampleTime(3000));
+const source$ = timer(500, 1000); // 0, 1, 2... every second, from 0.5 s: no value ties with the sampler
+const obs$ = source$.pipe(sampleTime(3000));
 
 obs$.subscribe((n: number) => console.log(n));`,
   },

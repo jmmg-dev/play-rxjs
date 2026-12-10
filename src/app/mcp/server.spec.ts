@@ -14,8 +14,10 @@ async function connect() {
 const call = async (client: Client, name: string, args: Record<string, unknown>) => {
   const result = await client.callTool({ name, arguments: args });
   const text = (result.content as { type: string; text: string }[])[0].text;
-  const [signature, rest] = text.split(/\n\n([\s\S]*)/);
+  const [signature, rest] = text.split(/\n([\s\S]*)/);
   expect(signature).toBe('`' + SIGNATURE + ' · ' + name + '`');
+  // Right below, with no blank line: the clients that show the first lines show the link too
+  expect(rest.startsWith('\n')).toBe(false);
   return rest;
 };
 

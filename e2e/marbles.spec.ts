@@ -257,7 +257,7 @@ interval(400).pipe(take(4)).subscribe((v: number) => console.log(v));`)}`,
     // Two values printed, two drawn in the output lane (and the source's), before the end
     await expect(page.locator('.log').nth(1)).toBeVisible();
     await expect(diagram.locator('.live__marble').nth(1)).toBeVisible();
-    await expect(page.getByText('running', { exact: true })).toBeVisible();
+    await expect(page.locator('.pg__state')).toHaveText('running');
     await expectFinished(page);
     await expect(diagram.locator('.live__marble')).toHaveCount(8);
     await expect(diagram.locator('.live__axis').first()).toBeVisible();
@@ -299,7 +299,7 @@ test.describe('operator pages', () => {
     await page.goto('/en/operators/creation/interval');
     const marbles = page.locator('.doc__marbles app-live-marbles').first().locator('.live__marble');
     await expect(marbles.nth(2)).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByText('running', { exact: true })).toBeVisible();
+    await expect(page.locator('.pg__state')).toHaveText('running');
   });
 
   test('wait for the buttons of an example that has them', async ({ page }) => {
@@ -309,7 +309,7 @@ test.describe('operator pages', () => {
     await expect(page.locator('.log')).toHaveCount(0);
     // Run, then click twice: switchMap drops the first inner interval for the second one
     await pressRun(page, playground.getByRole('button', { name: 'Run' }));
-    const button = page.frameLocator('iframe').locator('#btn-start-sw-map');
+    const button = playground.getByRole('button', { name: 'Make several clicks' });
     await button.click();
     await page.waitForTimeout(1200);
     await button.click();

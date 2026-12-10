@@ -147,6 +147,32 @@ export function expectAtTheirTime(diagram: Diagram, where = ''): void {
     if (!after || after.t === before.t) return before.x;
     return before.x + ((t - before.t) * (after.x - before.x)) / (after.t - before.t);
   };
+  /**
+   * The axis grows only by steps (where a value was pushed apart), never shrinks: between
+   * two ticks a time is at least the base scale after the first one and at least that before
+   * the next one. A step between them (a value after it pushed apart) moves the next tick on,
+   * not what came before the step, so a straight line between the ticks would expect it later.
+   * With no step between them, both ends meet on that straight line.
+   */
+  // The base scale: two values one after the other are that far apart, or more if the second
+  // was pushed (a stretch). Ticks would not tell: their labels are rounded
+  const columns = [...new Map(events.filter((m) => m.type === 'n').map((m) => [m.t, m.x]))]
+    .map(([t, x]) => ({ t, x }))
+    .sort((a, b) => a.t - b.t);
+  const slopes = columns
+    .slice(1)
+    .map((b, i) => ({ a: columns[i], b }))
+    .filter(({ a, b }) => b.t - a.t >= 20)
+    .map(({ a, b }) => (b.x - a.x) / (b.t - a.t));
+  const base = slopes.length ? Math.min(...slopes) : undefined;
+  const between = (t: number): [number, number] => {
+    const before = ticks.filter((tick) => tick.t <= t).at(-1) ?? ticks[0];
+    const after = ticks.find((tick) => tick.t > t);
+    if (base === undefined || !after || after.t === before.t) return [x(t), x(t)];
+    const from = before.x + (t - before.t) * base;
+    const to = after.x - (after.t - t) * base;
+    return [Math.min(from, to), Math.max(from, to)];
+  };
   const values = events.filter((m) => m.type === 'n');
   // A run shorter than 100 ms is one instant: all its values are one burst at 0 s
   const instant = lastT < 100;
@@ -218,7 +244,9 @@ export function expectAtTheirTime(diagram: Diagram, where = ''): void {
         expect(m.x, what).toBeGreaterThan(burst.from - 3);
         expect(m.x, what).toBeLessThan(burst.to + (m.type === 'n' ? 3 : after));
       } else if (m.type === 'n') {
-        expect(Math.abs(m.x - x(m.t)), what).toBeLessThan(slack(m));
+        const [from, to] = between(m.t);
+        const off = m.x < from ? from - m.x : m.x > to ? m.x - to : 0;
+        expect(off, what).toBeLessThan(slack(m));
       } else {
         // An end in the same instant as a value is drawn just after that marble, never before
         const offset = m.x - x(m.t);

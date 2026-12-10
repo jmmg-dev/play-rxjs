@@ -141,11 +141,11 @@ describe('Playground', () => {
     await fromFrame({ type: 'log', payload: { level: 'log', text: '1', t: 1250 } });
     await fromFrame({ type: 'log', payload: { level: 'error', text: 'boom' } });
     expect(el.querySelector('.log__time')?.textContent).toBe('1.3s');
-    await fromFrame({ type: 'height', payload: 80 });
     expect(logs()).toEqual(['1', 'boom']);
     expect(el.querySelector('.log--error')).not.toBeNull();
-    // No controls: the frame stays out of sight and takes no room
-    expect(el.querySelector<HTMLElement>('.pg__sandbox')!.style.height).toBe('0px');
+    // No controls: nothing is drawn under the editor
+    expect(el.querySelector('.pg__sandbox--visible')).toBeNull();
+    expect(el.querySelector('.pg__ui')).toBeNull();
 
     expect(button('.btn--secondary').getAttribute('aria-label')).toBe('Stop');
     button('.btn--secondary').click();
@@ -211,6 +211,62 @@ describe('Playground', () => {
     await fromFrame({ type: 'idle' });
     expect(frame()).not.toBeNull();
     expect(el.querySelector('.pg__state')?.textContent?.trim()).toBe('running');
+  });
+
+  it('draws the controls in the page and replays what the visitor does in the sandbox', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+    fixture.componentRef.setInput('code', "import { of } from 'rxjs';\nuserService.getUsers();");
+    fixture.componentRef.setInput('ui', [
+      { kind: 'button', id: 'go', label: 'start' },
+      { kind: 'button', id: 'end', label: 'stop', variant: 'secondary' },
+      { kind: 'input', id: 'q', placeholder: 'typeHere' },
+      { kind: 'box', id: 'box' },
+    ]);
+    button('.pg__run').click();
+    await vi.waitFor(() => expect(frame()).not.toBeNull(), 5000);
+    await fixture.whenStable();
+    expect(el.querySelector('.pg__sandbox--visible')).not.toBeNull();
+    const buttons = [...el.querySelectorAll<HTMLButtonElement>('.pg__ui .pg__btn')];
+    expect(buttons.map((b) => b.className)).toEqual([
+      'pg__btn pg__btn--primary',
+      'pg__btn pg__btn--secondary',
+    ]);
+    // The code uses the helpers of the sandbox: said under the controls
+    expect(el.querySelector('.pg__helpers')).not.toBeNull();
+
+    const post = vi.spyOn(frame()!.contentWindow!, 'postMessage');
+    buttons[0].click();
+    const input = el.querySelector<HTMLInputElement>('.pg__input')!;
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', code: 'KeyA' }));
+    input.value = 'a';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new KeyboardEvent('keyup', { key: 'a', code: 'KeyA' }));
+    expect(post.mock.calls.map(([m]) => m)).toEqual([
+      { tag: 'playrxjs', type: 'control', id: 'go', event: 'click' },
+      { tag: 'playrxjs', type: 'control', id: 'q', event: 'keydown', key: 'a', code: 'KeyA' },
+      { tag: 'playrxjs', type: 'control', id: 'q', event: 'input', value: 'a' },
+      { tag: 'playrxjs', type: 'control', id: 'q', event: 'keyup', key: 'a', code: 'KeyA' },
+    ]);
+
+    // The box follows where the code moves it
+    await fromFrame({
+      type: 'box',
+      payload: { id: 'box', transform: 'translateX(30px)', opacity: '0.5' },
+    });
+    const box = el.querySelector<HTMLElement>('.pg__box')!;
+    expect(box.style.transform).toBe('translateX(30px)');
+    expect(box.style.opacity).toBe('0.5');
+
+    // The clock counts since the code started
+    expect(el.querySelector('.pg__status')?.textContent).toContain('00:00');
+    vi.advanceTimersByTime(65_000);
+    await fixture.whenStable();
+    expect(el.querySelector('.pg__status')?.textContent).toContain('01:05');
+
+    button('.btn--secondary').click();
+    await fixture.whenStable();
+    expect(el.querySelector('.pg__ui')).toBeNull();
+    vi.useRealTimers();
   });
 
   it('runs with Ctrl+Enter from the editor using the edited code', async () => {

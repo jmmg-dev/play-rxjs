@@ -10,6 +10,19 @@
       <app-icon name="warning" [size]="18" />
       <p>{{ 'playgroundPage.fromLink' | t }}</p>
     </aside>
+    @if (risks().length) {
+      <aside class="callout callout--danger" role="alert">
+        <app-icon name="warning" [size]="18" />
+        <div>
+          <p class="callout__title">{{ 'playgroundPage.risks.title' | t }}</p>
+          <ul>
+            @for (risk of risks(); track risk.kind) {
+              <li>{{ 'playgroundPage.risks.' + risk.kind | t: { detail: risk.detail } }}</li>
+            }
+          </ul>
+        </div>
+      </aside>
+    }
   } @else if (source() === 'invalid') {
     <aside class="callout" role="note">
       <app-icon name="warning" [size]="18" />

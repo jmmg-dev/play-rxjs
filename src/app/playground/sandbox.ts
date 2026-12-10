@@ -6,7 +6,8 @@ export type LogLevel = 'log' | 'info' | 'warn' | 'error' | 'system';
 export interface SandboxHandlers {
   /** A console line, and when it was printed (ms since the code started, on its own clock). */
   onLog: (level: LogLevel, text: string, t?: number) => void;
-  onHeight: (height: number) => void;
+  /** Where the code moved a box (animationFrames…): the page draws its own copy there. */
+  onBox?: (id: string, style: BoxStyle) => void;
   /** The code is handed to the sandbox and starts now: the moment its times count from. */
   onStart?: () => void;
   /** Live marble data, only when the code runs with tracing on. */
@@ -14,6 +15,18 @@ export interface SandboxHandlers {
   /** With tracing on: nothing is left that could emit (no timers or requests pending). */
   onIdle?: () => void;
 }
+
+/** What the code may change of a box: only where it is and how visible. */
+export interface BoxStyle {
+  transform: string;
+  opacity: string;
+}
+
+/** What the visitor did on a control of the page, replayed on its copy inside the sandbox. */
+export type ControlEvent =
+  | { event: 'click' }
+  | { event: 'keydown' | 'keyup'; key: string; code: string }
+  | { event: 'input'; value: string };
 
 export interface SandboxLabels {
   running: string;
@@ -479,14 +492,30 @@ const RUNTIME = `
     clock.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
   }, 1000);
 
-  // The first measurement can run before the frame has a size (it reports 0), so keep
-  // reporting whenever the content box changes instead of trusting a single reading
-  function reportHeight() { send('height', document.body.scrollHeight); }
-  window.addEventListener('resize', reportHeight);
-  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(reportHeight).observe(document.body);
+  // The controls the visitor uses are drawn by the page (a frame out of sight would have its
+  // timers slowed down): what they do there is replayed here, on these invisible copies, so
+  // the code reads them as usual (fromEvent(document.getElementById('btn'), 'click')…)
+  function replay(m) {
+    var el = document.getElementById(m.id);
+    if (!el) return;
+    if (m.event === 'click') el.click();
+    else if (m.event === 'input') {
+      el.value = m.value;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    } else el.dispatchEvent(new KeyboardEvent(m.event, { key: m.key, code: m.code, bubbles: true, cancelable: true }));
+  }
+
+  // A box the code moves: the page draws it, so it gets where the box is and how visible
+  Array.prototype.forEach.call(document.querySelectorAll('.box'), function (box) {
+    new MutationObserver(function () {
+      send('box', { id: box.id, transform: box.style.transform, opacity: box.style.opacity });
+    }).observe(box, { attributes: true, attributeFilter: ['style'] });
+  });
 
   window.addEventListener('message', function (e) {
-    if (e.source !== host || !e.data || e.data.tag !== TAG || e.data.type !== 'run') return;
+    if (e.source !== host || !e.data || e.data.tag !== TAG) return;
+    if (e.data.type === 'control') return replay(e.data);
+    if (e.data.type !== 'run') return;
     tracing = !!e.data.trace;
     t0 = performance.now();
     if (tracing) {
@@ -509,7 +538,6 @@ const RUNTIME = `
     if (tracing) busy(0);
   });
 
-  reportHeight();
   send('ready');
 })();
 `;
@@ -550,8 +578,6 @@ export class Sandbox {
   private frame?: HTMLIFrameElement;
   private pendingCode?: string;
   private pendingTrace = false;
-  /** The frame has no controls to show, so it is kept out of sight. */
-  private frameHidden = false;
 
   private readonly listener = (event: MessageEvent) => {
     const frame = this.frame;
@@ -568,9 +594,9 @@ export class Sandbox {
     } else if (data.type === 'log') {
       const { level, text, t } = data.payload as { level: LogLevel; text: string; t?: number };
       this.handlers.onLog(level, text, t);
-    } else if (data.type === 'height') {
-      // A frame without controls stays hidden (see run): no room to make for it
-      this.handlers.onHeight(this.frameHidden ? 0 : Number(data.payload) || 0);
+    } else if (data.type === 'box') {
+      const { id, transform, opacity } = data.payload as BoxStyle & { id: string };
+      this.handlers.onBox?.(String(id), { transform: String(transform), opacity: String(opacity) });
     } else if (data.type === 'trace' && Array.isArray(data.payload)) {
       this.handlers.onTrace?.(data.payload as TraceItem[]);
     } else if (data.type === 'idle') {
@@ -597,21 +623,28 @@ export class Sandbox {
     frame.setAttribute('title', 'RxJS sandbox');
     frame.setAttribute('referrerpolicy', 'no-referrer');
     frame.className = 'sandbox-frame';
-    this.frameHidden = !ui.length;
-    if (this.frameHidden) {
-      // Nothing to show: keep the frame out of sight but inside the viewport. Chrome slows the
-      // timers of a cross-origin frame it considers hidden (clipped or scrolled away) to one
-      // per second, so interval(300) would tick every second.
-      frame.style.cssText =
-        'position:fixed;left:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
-      frame.setAttribute('aria-hidden', 'true');
-      frame.tabIndex = -1;
-    }
+    // Out of sight but always inside the viewport: Chrome slows the timers of a cross-origin
+    // frame it considers hidden (clipped or scrolled away) to one per second, and pauses its
+    // animation frames, so interval(300) would tick every second. Its controls are drawn by
+    // the page (see control), which the visitor can scroll freely. Not fully transparent:
+    // at opacity 0 Chrome also slows its animation frames (animationFrames ran at ~1/9).
+    frame.style.cssText =
+      'position:fixed;left:0;bottom:0;width:1px;height:1px;border:0;opacity:0.01;pointer-events:none';
+    frame.setAttribute('aria-hidden', 'true');
+    frame.tabIndex = -1;
     frame.srcdoc = buildSrcdoc(`${location.origin}/vendor/rxjs.umd.min.js`, ui, labels);
     this.pendingCode = code;
     this.pendingTrace = trace;
     this.frame = frame;
     this.host.appendChild(frame);
+  }
+
+  /** Replays on the sandbox what the visitor did on a control of the page. */
+  control(id: string, event: ControlEvent): void {
+    this.frame?.contentWindow?.postMessage(
+      { tag: MESSAGE_TAG, type: 'control', id, ...event },
+      '*',
+    );
   }
 
   stop(): void {

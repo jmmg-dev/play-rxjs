@@ -72,7 +72,7 @@ withTax$.subscribe((price: string) => console.log('with tax -> ' + price));`,
   marbleDiagrams: {
     code: `import { interval, map, take } from 'rxjs';
 
-// The same stream as the diagram: 1, 2, 3 and 4, one per second
+// 1, 2, 3 and 4, one per second
 const source$ = interval(1000).pipe(
   take(4),
   map((n: number) => n + 1),

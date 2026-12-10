@@ -120,10 +120,9 @@
   font-size: 0.93rem;
 }
 
+/* Not a scroll box itself: the editor scrolls both ways inside one box (see editor.ts) */
 .pg__editor {
   position: relative;
-  max-height: 560px;
-  overflow: auto;
   font-size: 14px;
 }
 
@@ -134,6 +133,8 @@
 /* Server rendered snippet: mirrors the CodeMirror layout to avoid layout shifts */
 .pg__static {
   display: flex;
+  max-height: 560px;
+  overflow: auto;
   cursor: text;
   outline: none;
   pre {
@@ -168,12 +169,14 @@
   }
 }
 
+/* Opens to the height of its controls: rows from 0fr to 1fr animate like a height would */
 .pg__sandbox {
-  height: 0;
-  overflow: hidden;
+  display: grid;
+  grid-template-rows: 0fr;
   border-top: 1px solid transparent;
-  transition: height 0.25s ease;
+  transition: grid-template-rows 0.25s ease;
   &--visible {
+    grid-template-rows: 1fr;
     border-top-color: var(--border);
     background:
       radial-gradient(400px 120px at 20% 0%, rgba(242, 153, 251, 0.08), transparent),
@@ -181,12 +184,136 @@
   }
 }
 
-.pg__frame-host,
-.pg__frame-host ::ng-deep iframe {
-  display: block;
-  width: 100%;
-  height: 100%;
+.pg__sandbox-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The sandbox frame itself is fixed, 1px and invisible (see sandbox.ts): nothing to lay out */
+.pg__frame-host {
+  height: 0;
+}
+
+/* The controls of the example, as the sandbox used to draw them (same look, system font) */
+.pg__ui {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 6px;
+  font:
+    14px/1.5 system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+}
+
+.pg__btn {
+  min-height: 38px;
+  padding: 8px 18px;
   border: 0;
+  border-radius: 999px;
+  font:
+    600 14px system-ui,
+    sans-serif;
+  color: #2f2630;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.2s ease;
+  &:active {
+    transform: scale(0.96);
+  }
+  &--primary {
+    background: #f299fb;
+    &:hover {
+      box-shadow:
+        0 0 0 1px rgba(242, 153, 251, 0.3),
+        0 8px 26px -8px rgba(242, 153, 251, 0.7);
+    }
+  }
+  &--secondary {
+    background: #a3feff;
+    &:hover {
+      box-shadow:
+        0 0 0 1px rgba(163, 254, 255, 0.3),
+        0 8px 26px -8px rgba(163, 254, 255, 0.7);
+    }
+  }
+}
+
+.pg__btn:focus-visible,
+.pg__input:focus-visible {
+  outline: 2px solid #a3feff;
+  outline-offset: 2px;
+}
+
+.pg__input {
+  flex: 1;
+  min-width: 220px;
+  padding: 10px 14px;
+  border: 1px solid rgba(242, 153, 251, 0.35);
+  border-radius: 10px;
+  background: rgba(245, 242, 240, 0.05);
+  color: #f5f2f0;
+  font:
+    14px system-ui,
+    sans-serif;
+}
+
+.pg__track {
+  position: relative;
+  width: 100%;
+  max-width: 300px;
+  height: 60px;
+  border: 1px dashed rgba(163, 254, 255, 0.35);
+  border-radius: 12px;
+}
+
+.pg__box {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #f299fb, #a3feff);
+  box-shadow: 0 0 24px rgba(242, 153, 251, 0.6);
+}
+
+.pg__status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px 10px;
+  font:
+    12px ui-monospace,
+    Menlo,
+    monospace;
+  color: rgba(245, 242, 240, 0.6);
+}
+
+.pg__pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #8dffb5;
+  box-shadow: 0 0 0 0 rgba(141, 255, 181, 0.6);
+  animation: pg-pulse 1.6s infinite;
+}
+
+.pg__helpers {
+  margin-left: auto;
+  opacity: 0.7;
+}
+
+@keyframes pg-pulse {
+  70% {
+    box-shadow: 0 0 0 8px rgba(141, 255, 181, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(141, 255, 181, 0);
+  }
 }
 
 .pg__console {

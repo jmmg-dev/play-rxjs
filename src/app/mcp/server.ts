@@ -36,7 +36,7 @@ export const SIGNATURE = '⇶ Play RxJS';
 
 /** An answer, signed with the site and the tool that gave it (e.g. ⇶ Play RxJS · get_operator). */
 const text = (tool: string, value: string) => ({
-  content: [{ type: 'text' as const, text: '`' + SIGNATURE + ' · ' + tool + '`\n\n' + value }],
+  content: [{ type: 'text' as const, text: '`' + SIGNATURE + ' · ' + tool + '`\n' + value }],
 });
 
 /** A markdown link with a short text: the URLs (above all the playground ones) are long. */

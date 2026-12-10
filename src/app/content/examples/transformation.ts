@@ -29,11 +29,11 @@ click$
     ui: [{ kind: 'button', id: 'btn-click-buffer-count', label: 'make5Clicks' }],
   },
   bufferTime: {
-    code: `import { bufferTime, interval } from 'rxjs';
+    code: `import { bufferTime, timer } from 'rxjs';
 
-const interval$ = interval(1000);
+const source$ = timer(500, 1000); // 0, 1, 2... every second, from 0.5 s: no value ties with the buffers
 
-interval$
+source$
   .pipe(bufferTime(3000))
   .subscribe((n: number[]) => console.log(n));`,
   },
@@ -280,9 +280,9 @@ interval(400)
   .subscribe((total: number) => console.log('total -> ' + total));`,
   },
   window: {
-    code: `import { interval, mergeMap, toArray, window } from 'rxjs';
+    code: `import { interval, mergeMap, timer, toArray, window } from 'rxjs';
 
-const source$ = interval(1000);
+const source$ = timer(500, 1000); // 0, 1, 2... every second, from 0.5 s: no value ties with the windows
 const closingNotifier$ = interval(3000);
 
 source$
@@ -305,9 +305,9 @@ source$
   .subscribe((data: number[]) => console.log(data));`,
   },
   windowTime: {
-    code: `import { interval, mergeMap, toArray, windowTime } from 'rxjs';
+    code: `import { mergeMap, timer, toArray, windowTime } from 'rxjs';
 
-const source$ = interval(1000);
+const source$ = timer(500, 1000); // 0, 1, 2... every second, from 0.5 s: no value ties with the windows
 
 source$
   .pipe(
@@ -331,9 +331,9 @@ source$
   .subscribe((data: number[]) => console.log(data));`,
   },
   windowWhen: {
-    code: `import { interval, mergeMap, toArray, windowWhen } from 'rxjs';
+    code: `import { interval, mergeMap, timer, toArray, windowWhen } from 'rxjs';
 
-const source$ = interval(1000);
+const source$ = timer(500, 1000); // 0, 1, 2... every second, from 0.5 s: no value ties with the windows
 
 source$
   .pipe(

@@ -19,6 +19,7 @@ import { codeFragment, codeFromFragment } from '../mcp/share';
 import { LiveMarbles } from '../playground/live-marbles';
 import { Playground } from '../playground/playground';
 import { LiveTrace } from '../playground/live-trace';
+import { findRisks } from '../playground/risks';
 import { Icon } from '../shared/icon';
 
 /** Shown when the page is opened without code in the link. */
@@ -49,6 +50,10 @@ export class PlaygroundPage {
   /** Where the code comes from: the default example, a valid link or a broken link. */
   protected readonly source = signal<'starter' | 'link' | 'invalid'>('starter');
   private readonly edited = signal<string | null>(null);
+  /** What the code of a link does that an example does not usually need (eval, unknown sites…). */
+  protected readonly risks = computed(() =>
+    this.source() === 'link' ? findRisks(this.code()) : [],
+  );
   protected readonly used = computed(() => detectOperators(this.edited() ?? this.code()));
   protected readonly copied = signal(false);
 

@@ -60,7 +60,14 @@ const rxjsNames = [
 
 const theme = EditorView.theme(
   {
-    '&': { backgroundColor: 'transparent', color: 'var(--clear)', fontSize: '14px' },
+    // One box scrolls both ways: with the vertical scroll in an outer box, a mouse wheel kept
+    // going to the box that last scrolled sideways, and its bar hid below the fold
+    '&': {
+      maxHeight: '560px',
+      backgroundColor: 'transparent',
+      color: 'var(--clear)',
+      fontSize: '14px',
+    },
     '.cm-scroller': { fontFamily: 'var(--mono)', lineHeight: '1.65' },
     '.cm-content': { padding: '16px 0', caretColor: 'var(--pink)' },
     '.cm-line': { padding: '0 16px 0 8px' },

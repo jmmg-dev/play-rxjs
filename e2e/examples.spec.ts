@@ -60,10 +60,12 @@ async function readAll(page: Page): Promise<Diagram[]> {
 
 /** Uses the controls of an example as a person would: each button, then typing. */
 async function useControls(page: Page, example: ExampleDef): Promise<void> {
-  const sandbox = page.frameLocator('iframe');
+  // Drawn by the page, in the order of the example (the sandbox gets what is done on them)
+  const controls = playgroundOf(page).locator('.pg__ui > *');
+  await expect(controls).toHaveCount(example.ui?.length ?? 0);
   for (let round = 0; round < 2; round++)
-    for (const control of example.ui ?? []) {
-      const element = sandbox.locator(`#${control.id}`);
+    for (const [i, control] of (example.ui ?? []).entries()) {
+      const element = controls.nth(i);
       if (control.kind === 'button') {
         await element.click();
         await page.waitForTimeout(700);
@@ -118,11 +120,13 @@ async function checkExample(page: Page, example: ExampleDef, path: string): Prom
     await expect(marbles(page)).toHaveCount(0);
     await expect(page.locator('.doc__marbles-empty')).toBeVisible();
     await pressRun(page, playground.getByRole('button', { name: 'Run' }));
-    await expect(playground.getByText('running', { exact: true })).toBeVisible();
+    // The state of the run (the controls bar says "running" too)
+    await expect(playground.locator('.pg__state')).toHaveText('running');
     await useControls(page, example);
     await page.waitForTimeout(1500);
     // Stopped: the diagram is drawn as a finished run
-    const stop = playground.getByRole('button', { name: 'Stop' });
+    // The one of the playground (an example can have its own Stop control)
+    const stop = playground.getByLabel('Stop', { exact: true });
     if (await stop.isVisible()) await stop.click();
     await expectSound(page, path);
     return;
@@ -137,7 +141,8 @@ async function checkExample(page: Page, example: ExampleDef, path: string): Prom
     const drawn = (await marbles(page).count()) > 0;
     if (!drawn) await expect(page.locator('.doc__marbles-empty')).toBeVisible();
   } else {
-    await expect(playground.getByText('running', { exact: true })).toBeVisible();
+    // The state of the run (the controls bar says "running" too)
+    await expect(playground.locator('.pg__state')).toHaveText('running');
     await expect(marbles(page).first()).toBeVisible();
     await expectSound(page, `${path} (still running)`);
   }

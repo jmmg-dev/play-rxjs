@@ -39,7 +39,7 @@ describe('buildSrcdoc', () => {
 describe('Sandbox', () => {
   let host: HTMLElement;
   let onLog: Mock<SandboxHandlers['onLog']>;
-  let onHeight: Mock<SandboxHandlers['onHeight']>;
+  let onBox: Mock<NonNullable<SandboxHandlers['onBox']>>;
   let sandbox: Sandbox;
 
   const frame = () => host.querySelector('iframe')!;
@@ -50,8 +50,8 @@ describe('Sandbox', () => {
     host = document.createElement('div');
     document.body.appendChild(host);
     onLog = vi.fn<SandboxHandlers['onLog']>();
-    onHeight = vi.fn<SandboxHandlers['onHeight']>();
-    sandbox = new Sandbox(host, { onLog, onHeight });
+    onBox = vi.fn<NonNullable<SandboxHandlers['onBox']>>();
+    sandbox = new Sandbox(host, { onLog, onBox });
   });
 
   afterEach(() => {
@@ -85,7 +85,7 @@ describe('Sandbox', () => {
     const onTrace = vi.fn();
     const onIdle = vi.fn();
     sandbox.destroy();
-    sandbox = new Sandbox(host, { onLog, onHeight, onStart, onTrace, onIdle });
+    sandbox = new Sandbox(host, { onLog, onStart, onTrace, onIdle });
     sandbox.run('code', [], labels, true);
     const post = vi.spyOn(frame().contentWindow!, 'postMessage');
     fromFrame({ tag: 'playrxjs', type: 'ready' });
@@ -99,27 +99,48 @@ describe('Sandbox', () => {
     expect(onIdle).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps a frame without controls out of sight but in the viewport, taking no room', () => {
-    // Chrome slows the timers of a cross-origin frame that is clipped or scrolled away
-    sandbox.run('x', [], labels);
-    expect(frame().style.position).toBe('fixed');
-    expect(frame().style.opacity).toBe('0');
-    expect(frame().getAttribute('aria-hidden')).toBe('true');
-    expect(frame().tabIndex).toBe(-1);
-    fromFrame({ tag: 'playrxjs', type: 'height', payload: 120 });
-    expect(onHeight).toHaveBeenCalledWith(0);
+  it('keeps every frame out of sight but in the viewport, taking no room', () => {
+    // Chrome slows the timers of a cross-origin frame that is clipped or scrolled away, and its
+    // animation frames when it is fully transparent; the controls are drawn by the page
+    for (const ui of [[], [{ kind: 'button' as const, id: 'go', label: 'go' }]]) {
+      sandbox.run('x', ui, labels);
+      expect(frame().style.position).toBe('fixed');
+      expect(frame().style.width).toBe('1px');
+      expect(frame().style.opacity).toBe('0.01');
+      expect(frame().style.pointerEvents).toBe('none');
+      expect(frame().getAttribute('aria-hidden')).toBe('true');
+      expect(frame().tabIndex).toBe(-1);
+    }
   });
 
-  it('forwards logs and heights reported by a frame with controls', () => {
-    sandbox.run('x', [{ kind: 'button', id: 'go', label: 'go' }], labels);
-    expect(frame().style.position).toBe('');
+  it('forwards logs and the boxes the code moves', () => {
+    sandbox.run('x', [{ kind: 'box', id: 'box' }], labels);
     fromFrame({ tag: 'playrxjs', type: 'log', payload: { level: 'warn', text: 'careful' } });
-    fromFrame({ tag: 'playrxjs', type: 'height', payload: 120 });
-    fromFrame({ tag: 'playrxjs', type: 'height', payload: 'not a number' });
     fromFrame({ tag: 'playrxjs', type: 'log', payload: { level: 'log', text: 'at', t: 40 } });
+    fromFrame({
+      tag: 'playrxjs',
+      type: 'box',
+      payload: { id: 'box', transform: 'translateX(12px)', opacity: '', color: 'red' },
+    });
     expect(onLog).toHaveBeenCalledWith('warn', 'careful', undefined);
     expect(onLog).toHaveBeenCalledWith('log', 'at', 40);
-    expect(onHeight.mock.calls).toEqual([[120], [0]]);
+    // Only where the box is and how visible: nothing else of the frame reaches the page
+    expect(onBox).toHaveBeenCalledWith('box', { transform: 'translateX(12px)', opacity: '' });
+  });
+
+  it('replays on the frame what the visitor does on the controls of the page', () => {
+    sandbox.control('go', { event: 'click' });
+    sandbox.run('x', [{ kind: 'input', id: 'q', placeholder: 'type' }], labels);
+    const post = vi.spyOn(frame().contentWindow!, 'postMessage');
+    sandbox.control('q', { event: 'keydown', key: 'a', code: 'KeyA' });
+    sandbox.control('q', { event: 'input', value: 'a' });
+    expect(post.mock.calls).toEqual([
+      [
+        { tag: 'playrxjs', type: 'control', id: 'q', event: 'keydown', key: 'a', code: 'KeyA' },
+        '*',
+      ],
+      [{ tag: 'playrxjs', type: 'control', id: 'q', event: 'input', value: 'a' }, '*'],
+    ]);
   });
 
   it('ignores messages from other windows, without the tag or of unknown type', () => {

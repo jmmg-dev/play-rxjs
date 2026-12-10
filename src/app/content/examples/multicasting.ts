@@ -152,7 +152,7 @@ interval$.subscribe((n: number) => console.log('First subscriber ' + n));
 
 setTimeout(() => {
   interval$.subscribe((n: number) => console.log('Second subscriber ' + n));
-}, 5000);`,
+}, 5500);`,
   },
   shareReplay: {
     code: `import { interval, shareReplay, take } from 'rxjs';
@@ -163,6 +163,6 @@ interval$.subscribe((n: number) => console.log('First subscriber ' + n));
 
 setTimeout(() => {
   interval$.subscribe((n: number) => console.log('Second subscriber ' + n));
-}, 5000);`,
+}, 5500);`,
   },
 } satisfies ExampleMap;

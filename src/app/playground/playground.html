@@ -100,11 +100,56 @@
     <p class="pg__keys" [id]="'pg-keys-' + name()">{{ 'ui.editorKeys' | t }}</p>
   </div>
 
-  <div
-    class="pg__sandbox"
-    [class.pg__sandbox--visible]="running()"
-    [style.height.px]="running() ? frameHeight() : 0"
-  >
+  <!-- The controls of the example are drawn here, not in the sandbox: a frame scrolled out of
+       sight would have its timers slowed down. What the visitor does is replayed there. -->
+  <div class="pg__sandbox" [class.pg__sandbox--visible]="running() && ui().length">
+    <div class="pg__sandbox-inner">
+      @if (running() && ui().length) {
+        <div class="pg__ui">
+          @for (c of ui(); track c.id) {
+            @switch (c.kind) {
+              @case ('button') {
+                <button
+                  type="button"
+                  class="pg__btn pg__btn--{{ c.variant ?? 'primary' }}"
+                  (click)="control(c.id, { event: 'click' })"
+                >
+                  {{ 'ui.buttons.' + c.label | t }}
+                </button>
+              }
+              @case ('input') {
+                <input
+                  type="text"
+                  class="pg__input"
+                  autocomplete="off"
+                  [placeholder]="'ui.buttons.' + c.placeholder | t"
+                  (keydown)="key(c.id, $event)"
+                  (keyup)="key(c.id, $event)"
+                  (input)="typed(c.id, $event)"
+                />
+              }
+              @case ('box') {
+                <div class="pg__track">
+                  <div
+                    class="pg__box"
+                    [style.transform]="boxes()[c.id]?.transform"
+                    [style.opacity]="boxes()[c.id]?.opacity"
+                  ></div>
+                </div>
+              }
+            }
+          }
+        </div>
+        <div class="pg__status">
+          <span class="pg__pulse"></span>
+          <span>{{ 'ui.running' | t }}</span>
+          <span>{{ clock() }}</span>
+          @if (helpers()) {
+            <span class="pg__helpers">{{ 'ui.sandboxHelpers' | t }}</span>
+          }
+        </div>
+      }
+    </div>
     <div #frameHost class="pg__frame-host"></div>
   </div>
 

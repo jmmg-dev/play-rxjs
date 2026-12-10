@@ -45,7 +45,7 @@ interval$.subscribe((n: number) => replay$.next(n));
 
 setTimeout(() => {
   replay$.subscribe((n: number) => console.log(n));
-}, 5000);`,
+}, 5500);`,
   },
   subject: {
     code: `import { fromEvent, Subject } from 'rxjs';

@@ -1,0 +1,861 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the output of every example > stays the one its text describes: basicConcepts 1`] = `
+{
+  "coldVsHot": [
+    "1000ms cold A -> 0",
+    "1000ms hot A -> 0",
+    "2000ms cold A -> 1",
+    "2000ms hot A -> 1",
+    "2000ms hot B -> 1",
+    "2500ms cold B -> 0",
+    "3000ms cold A -> 2",
+    "3000ms hot A -> 2",
+    "3000ms hot B -> 2",
+    "3500ms cold B -> 1",
+    "4500ms cold B -> 2",
+  ],
+  "lifecycle": [
+    "0ms Order A next -> order received",
+    "0ms Order A next -> order shipped",
+    "0ms Order A complete",
+    "0ms Order B next -> order received",
+    "0ms Order B error -> out of stock",
+  ],
+  "marbleDiagrams": [
+    "1000ms marble -> 10",
+    "2000ms marble -> 20",
+    "3000ms marble -> 30",
+    "4000ms marble -> 40",
+    "4000ms | complete",
+  ],
+  "observableObserverSubscription": [
+    "0ms Observable starts emitting values",
+    "0ms Value -> 1",
+    "0ms Value -> 2",
+    "0ms Value -> 3",
+    "0ms Complete!",
+  ],
+  "observableVsPromise": [
+    "0ms Promise: runs as soon as it is created",
+    "0ms --- subscribing ---",
+    "0ms Observable: runs when someone subscribes",
+    "0ms Observable value -> 1",
+    "0ms Observable value -> 2",
+    "0ms Promise value -> 1",
+    "1000ms Observable: cancelled before emitting 3",
+  ],
+  "operatorsAndPipe": [
+    "0ms original -> 12",
+    "0ms original -> 45",
+    "0ms original -> 8",
+    "0ms original -> 30",
+    "0ms with tax -> 14.52 €",
+    "0ms with tax -> 54.45 €",
+    "0ms with tax -> 36.30 €",
+  ],
+}
+`;
+
+exports[`the output of every example > stays the one its text describes: combination 1`] = `
+{
+  "combineLatest": [
+    "1700ms a0",
+    "2000ms b0",
+    "3000ms c0",
+    "3400ms c1",
+    "5100ms c2",
+  ],
+  "combineLatestAll": [
+    "1500ms ["1000ms -> 0","1500ms -> 0"]",
+    "2000ms ["1000ms -> 1","1500ms -> 0"]",
+    "3000ms ["1000ms -> 2","1500ms -> 0"]",
+    "3000ms ["1000ms -> 2","1500ms -> 1"]",
+    "4500ms ["1000ms -> 2","1500ms -> 2"]",
+  ],
+  "combineLatestWith": [
+    "1500ms Temp: 20ºC | Humidity: 50%",
+    "2000ms Temp: 21ºC | Humidity: 50%",
+    "3000ms Temp: 22ºC | Humidity: 50%",
+    "3000ms Temp: 22ºC | Humidity: 55%",
+    "4000ms Temp: 23ºC | Humidity: 55%",
+    "4500ms Temp: 23ºC | Humidity: 60%",
+  ],
+  "concat": [
+    "2000ms 1",
+    "2000ms 2",
+    "2000ms a",
+    "2000ms b",
+    "2000ms 3",
+    "2000ms 4",
+    "2000ms 5",
+  ],
+  "concatAll": [
+    "2000ms 1",
+    "2000ms 2",
+    "2000ms a",
+    "2000ms b",
+    "2000ms 3",
+    "2000ms 4",
+    "2000ms 5",
+  ],
+  "concatWith": [
+    "1000ms 1",
+    "1000ms 2",
+    "1000ms a",
+    "1000ms b",
+    "1000ms 3",
+    "1000ms 4",
+    "1000ms 5",
+  ],
+  "endWith": [
+    "700ms Loading",
+    "1400ms Processing",
+    "2100ms Saving",
+    "2100ms Done!",
+  ],
+  "exhaust": [
+    "0ms 1",
+    "0ms 2",
+    "3000ms a",
+    "3000ms b",
+  ],
+  "exhaustAll": [
+    "0ms 1",
+    "0ms 2",
+    "3000ms a",
+    "3000ms b",
+  ],
+  "forkJoin": [
+    "2000ms [2,"b",5]",
+  ],
+  "merge": [
+    "0ms a",
+    "0ms b",
+    "0ms 3",
+    "0ms 4",
+    "0ms 5",
+    "2000ms 1",
+    "2000ms 2",
+  ],
+  "mergeAll": [
+    "0ms a",
+    "0ms b",
+    "0ms 3",
+    "0ms 4",
+    "0ms 5",
+    "2000ms 1",
+    "2000ms 2",
+  ],
+  "mergeWith": [
+    "0ms a",
+    "0ms b",
+    "0ms 3",
+    "0ms 4",
+    "0ms 5",
+    "2000ms 1",
+    "2000ms 2",
+  ],
+  "race": [
+    "0ms a",
+    "0ms b",
+  ],
+  "raceWith": [
+    "800ms Cached data: the API took too long",
+  ],
+  "startWith": [
+    "0ms 0",
+    "2000ms 1",
+    "2000ms 2",
+  ],
+  "switchAll": [
+    "2700ms round 0 -> 0",
+    "3400ms round 0 -> 1",
+    "4700ms round 1 -> 0",
+    "5400ms round 1 -> 1",
+    "6700ms round 2 -> 0",
+    "7400ms round 2 -> 1",
+    "8100ms round 2 -> 2",
+    "8800ms round 2 -> 3",
+  ],
+  "withLatestFrom": [
+    "2000ms second 1 -> red",
+    "3000ms second 2 -> green",
+    "4000ms second 3 -> blue",
+    "5000ms second 4 -> blue",
+  ],
+  "zip": [
+    "0ms John (40) -> Front end developer",
+    "0ms Patricia (36) -> Quality Manager",
+    "0ms Benito (28) -> Content creator",
+  ],
+  "zipAll": [
+    "1000ms [0,"a","🔥"]",
+    "2000ms [1,"b","⚡"]",
+    "3000ms [2,"c","🚀"]",
+  ],
+  "zipWith": [
+    "0ms 1 -> orange",
+    "0ms 2 -> lemon",
+    "0ms 3 -> melon",
+  ],
+}
+`;
+
+exports[`the output of every example > stays the one its text describes: conditional 1`] = `
+{
+  "defaultIfEmpty": [
+    "0ms No Data",
+  ],
+  "every": [
+    "0ms false",
+  ],
+  "find": [
+    "0ms 5",
+  ],
+  "findIndex": [
+    "0ms 0",
+  ],
+  "isEmpty": [
+    "0ms true",
+  ],
+  "sequenceEqual": [
+    "0ms false",
+  ],
+  "throwIfEmpty": [
+    "0ms next ->  Some data",
+    "0ms error -> No data received!",
+  ],
+}
+`;
+
+exports[`the output of every example > stays the one its text describes: creation 1`] = `
+{
+  "EMPTY": [
+    "0ms EMPTY completes immediately",
+    "0ms even -> 2",
+    "0ms even -> 4",
+    "0ms even -> 6",
+  ],
+  "NEVER": [
+    "0ms I emit once and then... silence",
+    "2000ms NEVER timed out after 2 seconds",
+  ],
+  "bindCallback": [
+    "0ms Requesting user...",
+    "1000ms {"id":1,"name":"John"}",
+  ],
+  "bindNodeCallback": [
+    "1000ms next -> Content of notes.txt",
+    "1000ms error -> Invalid file: image.png",
+  ],
+  "defer": [
+    "0ms Current time: hh:mm:ss",
+    "2000ms Current time: hh:mm:ss",
+  ],
+  "from": [
+    "0ms h",
+    "0ms e",
+    "0ms l",
+    "0ms l",
+    "0ms o",
+    "0ms 1",
+    "0ms 2",
+    "0ms 3",
+    "0ms Promise resolved!",
+  ],
+  "generate": [
+    "0ms 1",
+    "0ms 2",
+    "0ms 4",
+    "0ms 8",
+    "0ms 16",
+    "0ms 32",
+    "0ms 64",
+  ],
+  "iif": [
+    "0ms Condition is false",
+  ],
+  "interval": [
+    "2000ms 0",
+    "4000ms 1",
+    "6000ms 2",
+    "8000ms 3",
+    "10000ms 4",
+    "12000ms 5",
+    "14000ms 6",
+  ],
+  "of": [
+    "0ms hello",
+    "0ms 1",
+    "0ms 2",
+    "0ms 3",
+    "0ms {"name":"John","age":40}",
+    "0ms [1,2]",
+  ],
+  "range": [
+    "0ms 1",
+    "0ms 2",
+    "0ms 3",
+    "0ms 4",
+    "0ms 5",
+  ],
+  "scheduled": [
+    "0ms start",
+    "0ms end (the synchronous code finishes first)",
+    "0ms asap -> a",
+    "0ms asap -> b",
+    "0ms async -> 1",
+    "0ms async -> 2",
+    "0ms async -> 3",
+  ],
+  "throwError": [
+    "0ms {"status":500,"message":"Server error"}",
+  ],
+  "timer": [
+    "2000ms Hello world!!!",
+  ],
+}
+`;
+
+exports[`the output of every example > stays the one its text describes: error 1`] = `
+{
+  "catchError": [
+    "0ms Captured -> server error",
+    "0ms []",
+  ],
+  "onErrorResumeNext": [
+    "0ms 1",
+    "0ms 2",
+    "0ms a",
+    "0ms b",
+    "0ms complete",
+  ],
+  "onErrorResumeNextWith": [
+    "0ms 1",
+    "0ms 2",
+    "0ms a",
+    "0ms b",
+    "0ms complete",
+  ],
+  "retryWhen": [
+    "0ms Attempt #1",
+    "0ms Server error -> retrying in 1s",
+    "1000ms Attempt #2",
+    "1000ms Server error -> retrying in 1s",
+    "2000ms Attempt #3",
+    "2000ms Success!",
+  ],
+}
+`;
+
+exports[`the output of every example > stays the one its text describes: filtering 1`] = `
+{
+  "distinct": [
+    "0ms 1",
+    "0ms 2",
+    "0ms 3",
+    "0ms 4",
+    "0ms 5",
+    "0ms 6",
+    "0ms 7",
+    "0ms 8",
+  ],
+  "distinctUntilChanged": [
+    "0ms 1",
+    "0ms 2",
+    "0ms 3",
+    "0ms 2",
+    "0ms 3",
+    "0ms 4",
+    "0ms 5",
+    "0ms 4",
+    "0ms 6",
+    "0ms 7",
+    "0ms 6",
+    "0ms 7",
+    "0ms 8",
+  ],
+  "distinctUntilKeyChanged": [
+    "0ms {"name":"John","age":2}",
+    "0ms {"name":"Mari","age":4}",
+    "0ms {"name":"Beni","age":5}",
+  ],
+  "elementAt": [
+    "0ms {"name":"Mari","age":4}",
+  ],
+  "filter": [
+    "0ms {"name":"Mari","age":4}",
+    "0ms {"name":"Beni","age":5}",
+  ],
+  "first": [
+    "0ms {"name":"Mari","age":4}",
+  ],
+  "ignoreElements": [
+    "0ms complete",
+  ],
+  "last": [
+    "0ms No user was found",
+  ],
+  "sample": [
+    "5000ms 4",
+    "10000ms 9",
+    "15000ms 14",
+  ],
+  "sampleTime": [
+    "3000ms 2",
+    "6000ms 5",
+    "9000ms 8",
+    "12000ms 11",
+    "15000ms 14",
+  ],
+  "single": [
+    "0ms 5",
+    "0ms Too many matching values",
+  ],
+  "skip": [
+    "0ms 3",
+    "0ms 4",
+  ],
+  "skipLast": [
+    "0ms 1",
+    "0ms 2",
+  ],
+  "skipUntil": [
+    "3000ms 2",
+    "4000ms 3",
+    "5000ms 4",
+    "6000ms 5",
+    "7000ms 6",
+    "8000ms 7",
+    "9000ms 8",
+    "10000ms 9",
+    "11000ms 10",
+    "12000ms 11",
+    "13000ms 12",
+    "14000ms 13",
+    "15000ms 14",
+  ],
+  "skipWhile": [
+    "6000ms 5",
+    "7000ms 6",
+    "8000ms 7",
+    "9000ms 8",
+    "10000ms 9",
+    "11000ms 10",
+    "12000ms 11",
+    "13000ms 12",
+    "14000ms 13",
+    "15000ms 14",
+  ],
+  "take": [
+    "1000ms 0",
+    "2000ms 1",
+    "3000ms 2",
+    "4000ms 3",
+    "5000ms 4",
+  ],
+  "takeLast": [
+    "0ms 3",
+    "0ms 4",
+  ],
+  "takeUntil": [
+    "1000ms 0",
+    "2000ms 1",
+    "3000ms complete",
+  ],
+  "takeWhile": [
+    "1000ms 0",
+    "2000ms 1",
+    "3000ms 2",
+    "4000ms 3",
+    "5000ms 4",
+    "6000ms complete",
+  ],
+}
+`;
+
+exports[`the output of every example > stays the one its text describes: mathematical 1`] = `
+{
+  "count": [
+    "0ms 2",
+  ],
+  "max": [
+    "0ms 5",
+  ],
+  "min": [
+    "0ms Cheapest: USB cable (7 €)",
+  ],
+  "reduce": [
+    "0ms 15",
+  ],
+}
+`;
+
+exports[`the output of every example > stays the one its text describes: multicasting 1`] = `
+{
+  "connect": [
+    "0ms source emits 1",
+    "0ms x10 -> 10",
+    "0ms source emits 2",
+    "0ms even -> 2",
+    "0ms x10 -> 20",
+    "0ms source emits 3",
+    "0ms x10 -> 30",
+    "0ms source emits 4",
+    "0ms even -> 4",
+    "0ms x10 -> 40",
+  ],
+  "connectable": [
+    "0ms Nothing is emitted yet... connecting in 2s",
+    "2000ms connect()",
+    "3000ms Subscriber A -> 0",
+    "3000ms Subscriber B -> 0",
+    "4000ms Subscriber A -> 1",
+    "4000ms Subscriber B -> 1",
+    "5000ms Subscriber A -> 2",
+    "5000ms Subscriber B -> 2",
+    "6000ms Subscriber A -> 3",
+    "6000ms Subscriber B -> 3",
+  ],
+  "multicast": [
+    "1000ms source emits 0",
+    "1000ms Subscriber A -> 0",
+    "1000ms Subscriber B -> 0",
+    "2000ms source emits 1",
+    "2000ms Subscriber A -> 1",
+    "2000ms Subscriber B -> 1",
+    "3000ms source emits 2",
+    "3000ms Subscriber A -> 2",
+    "3000ms Subscriber B -> 2",
+  ],
+  "publishBehavior": [
+    "0ms Subscriber A -> -1",
+    "1000ms Subscriber A -> 0",
+    "1500ms Late subscriber B -> 0",
+    "2000ms Subscriber A -> 1",
+    "2000ms Late subscriber B -> 1",
+    "3000ms Subscriber A -> 2",
+    "3000ms Late subscriber B -> 2",
+  ],
+  "publishLast": [
+    "500ms source emits 0",
+    "1000ms source emits 1",
+    "1500ms source emits 2",
+    "2000ms source emits 3",
+    "2000ms Subscriber A -> 3",
+    "3000ms Late subscriber B -> 3",
+  ],
+  "publishReplay": [
+    "1000ms Subscriber A -> 0",
+    "2000ms Subscriber A -> 1",
+    "3000ms Subscriber A -> 2",
+    "3500ms Late subscriber B -> 1",
+    "3500ms Late subscriber B -> 2",
+    "4000ms Subscriber A -> 3",
+    "4000ms Late subscriber B -> 3",
+    "5000ms Subscriber A -> 4",
+    "5000ms Late subscriber B -> 4",
+  ],
+  "refCount": [
+    "1000ms source 0",
+    "1000ms A -> 0",
+    "2000ms source 1",
+    "2000ms A -> 1",
+    "2000ms B -> 1",
+    "3000ms source 2",
+    "3000ms A -> 2",
+    "3000ms B -> 2",
+    "4000ms source 3",
+    "4000ms A -> 3",
+    "4000ms B -> 3",
+    "4000ms All unsubscribed -> the source stops",
+  ],
+  "share": [
+    "1000ms First subscriber 0",
+    "2000ms First subscriber 1",
+    "3000ms First subscriber 2",
+    "4000ms First subscriber 3",
+    "5000ms First subscriber 4",
+    "6000ms First subscriber 5",
+    "6000ms Second subscriber 5",
+    "7000ms First subscriber 6",
+    "7000ms Second subscriber 6",
+    "8000ms First subscriber 7",
+    "8000ms Second subscriber 7",
+    "9000ms First subscriber 8",
+    "9000ms Second subscriber 8",
+    "10000ms First subscriber 9",
+    "10000ms Second subscriber 9",
+  ],
+  "shareReplay": [
+    "1000ms First subscriber 0",
+    "2000ms First subscriber 1",
+    "3000ms First subscriber 2",
+    "4000ms First subscriber 3",
+    "5000ms First subscriber 4",
+    "5500ms Second subscriber 2",
+    "5500ms Second subscriber 3",
+    "5500ms Second subscriber 4",
+    "6000ms First subscriber 5",
+    "6000ms Second subscriber 5",
+    "7000ms First subscriber 6",
+    "7000ms Second subscriber 6",
+    "8000ms First subscriber 7",
+    "8000ms Second subscriber 7",
+    "9000ms First subscriber 8",
+    "9000ms Second subscriber 8",
+    "10000ms First subscriber 9",
+    "10000ms Second subscriber 9",
+  ],
+}
+`;
+
+exports[`the output of every example > stays the one its text describes: realLife 1`] = `
+{
+  "filterAndmergeUsersHobbies": [
+    "2400ms {"name":"John","lastName":"Smith","age":40,"job":"Front end developer","salary":30000,"hobbies":["fishing","music","sport"]}",
+  ],
+  "filterUsersMap": [
+    "400ms [{"name":"John","lastName":"Smith","age":40,"job":"Front end developer","salary":30000}]",
+  ],
+  "filterUsersMergeMapFilter": [
+    "400ms [{"name":"John","lastName":"Smith","age":40,"job":"Front end developer","salary":30000}]",
+  ],
+  "mergeUsersHobbiesforkJoinConcatMap": [
+    "2400ms [{"name":"John","lastName":"Smith","age":40,"job":"Front end developer","salary":30000,"hobbies":["fishing","music","sport"]},{"name":"Patricia","lastName":"García","age":36,"job":"Quality Manager","salary":40000,"hobbies":["reading","music","gym"]},{"name":"Benito","lastName":"Rossi","age":28,"job":"Content creator","salary":50000,"hobbies":["running","football","restaurants"]}]",
+  ],
+}
+`;
+
+exports[`the output of every example > stays the one its text describes: subjects 1`] = `
+{
+  "asyncSubject": [
+    "0ms Nothing emitted yet: waiting for complete()",
+    "1500ms Subscriber A -> 3",
+    "1500ms Late subscriber B -> 3",
+  ],
+  "replaySubject": [
+    "5500ms 3",
+    "5500ms 4",
+  ],
+}
+`;
+
+exports[`the output of every example > stays the one its text describes: transformation 1`] = `
+{
+  "bufferTime": [
+    "3000ms [0,1,2]",
+    "6000ms [3,4,5]",
+    "9000ms [6,7,8]",
+    "12000ms [9,10,11]",
+    "15000ms [12,13,14]",
+  ],
+  "expand": [
+    "0ms 1",
+    "0ms 11",
+    "0ms 21",
+    "0ms 31",
+    "0ms 41",
+  ],
+  "groupBy": [
+    "0ms [{"name":"Rufy","species":"cat"},{"name":"Mini","species":"cat"}]",
+    "0ms [{"name":"Benito","species":"dog"},{"name":"Pedro","species":"dog"}]",
+  ],
+  "map": [
+    "400ms [{"name":"John ****--****","lastName":"Smith","age":40,"job":"Front end developer","salary":30000},{"name":"Patricia ****--****","lastName":"García","age":36,"job":"Quality Manager","salary":40000},{"name":"Benito ****--****","lastName":"Rossi","age":28,"job":"Content creator","salary":50000}]",
+  ],
+  "mapTo": [
+    "1000ms mapTo -> 10:00:00",
+    "1000ms map   -> 10:00:01",
+    "2000ms mapTo -> 10:00:00",
+    "2000ms map   -> 10:00:02",
+    "3000ms mapTo -> 10:00:00",
+    "3000ms map   -> 10:00:03",
+  ],
+  "mergeMap": [
+    "500ms response 2 (500ms)",
+    "1000ms response 3 (1000ms)",
+    "1500ms response 1 (1500ms)",
+  ],
+  "mergeMapTo": [
+    "400ms ping 0",
+    "800ms ping 1",
+    "1200ms ping 2",
+    "1400ms pong",
+    "1800ms pong",
+    "2200ms pong",
+  ],
+  "mergeScan": [
+    "0ms 1",
+    "0ms 11",
+    "0ms 31",
+  ],
+  "pairwise": [
+    "0ms [1,10]",
+    "0ms [10,20]",
+  ],
+  "partition": [
+    "0ms cat -> {"name":"Rufy","species":"cat"}",
+    "0ms cat -> {"name":"Mini","species":"cat"}",
+    "0ms other -> {"name":"Benito","species":"dog"}",
+    "0ms other -> {"name":"Pedro","species":"dog"}",
+    "0ms other -> {"name":"Marc","species":"monkey"}",
+  ],
+  "pluck": [
+    "0ms Rufy",
+    "0ms Benito",
+    "0ms Mini",
+    "0ms Pedro",
+  ],
+  "scan": [
+    "0ms 1",
+    "0ms 11",
+    "0ms 31",
+  ],
+  "switchScan": [
+    "900ms total -> 1",
+    "1700ms total -> 4",
+    "2600ms total -> 8",
+  ],
+  "window": [
+    "3000ms [0,1,2]",
+    "6000ms [3,4,5]",
+    "9000ms [6,7,8]",
+    "12000ms [9,10,11]",
+    "15000ms [12,13,14]",
+  ],
+  "windowCount": [
+    "0ms [1,2,3]",
+    "0ms [3,4,5]",
+    "0ms [5,6]",
+    "0ms []",
+  ],
+  "windowTime": [
+    "3000ms [0,1,2]",
+    "6000ms [3,4,5]",
+    "9000ms [6,7,8]",
+    "12000ms [9,10,11]",
+    "15000ms [12,13,14]",
+  ],
+  "windowToggle": [
+    "5000ms [4,5,6]",
+    "8000ms [8,9,10]",
+    "11000ms [12,13,14]",
+    "14000ms [17,18,19]",
+  ],
+  "windowWhen": [
+    "3000ms [0,1,2]",
+    "6000ms [3,4,5]",
+    "9000ms [6,7,8]",
+    "12000ms [9,10,11]",
+    "15000ms [12,13,14]",
+  ],
+}
+`;
+
+exports[`the output of every example > stays the one its text describes: utility 1`] = `
+{
+  "delay": [
+    "2000ms hello world!!!",
+  ],
+  "delayWhen": [
+    "0ms success",
+    "2000ms error",
+  ],
+  "dematerialize": [
+    "0ms 1",
+    "0ms 2",
+    "0ms 3",
+  ],
+  "finalize": [
+    "0ms 1",
+    "0ms 2",
+    "0ms 3",
+    "0ms finalize",
+  ],
+  "firstValueFrom": [
+    "0ms Waiting for the first value...",
+    "1000ms Promise resolved with -> value 0",
+  ],
+  "lastValueFrom": [
+    "0ms Waiting for the observable to complete...",
+    "2000ms Promise resolved with the last value -> 3",
+  ],
+  "materialize": [
+    "0ms {"kind":"N","value":1,"error":"undefined","hasValue":true}",
+    "0ms {"kind":"N","value":2,"error":"undefined","hasValue":true}",
+    "0ms {"kind":"N","value":3,"error":"undefined","hasValue":true}",
+    "0ms {"kind":"C","value":"undefined","error":"undefined","hasValue":false}",
+  ],
+  "observeOn": [
+    "0ms before subscribe",
+    "0ms after subscribe (printed before the values!)",
+    "0ms value 1",
+    "0ms value 2",
+    "0ms value 3",
+  ],
+  "repeat": [
+    "0ms 1",
+    "0ms 2",
+    "0ms 3",
+    "0ms 1",
+    "0ms 2",
+    "0ms 3",
+  ],
+  "subscribeOn": [
+    "0ms B1",
+    "0ms B2",
+    "0ms A1",
+    "0ms A2",
+  ],
+  "tap": [
+    "0ms tap -> 1",
+    "0ms 1",
+    "0ms tap -> 2",
+    "0ms 2",
+    "0ms tap -> 3",
+    "0ms 3",
+  ],
+  "timeInterval": [
+    "1000ms {"value":0,"interval":1000}",
+    "2000ms {"value":1,"interval":1000}",
+    "3000ms {"value":2,"interval":1000}",
+    "4000ms {"value":3,"interval":1000}",
+    "5000ms {"value":4,"interval":1000}",
+    "6000ms {"value":5,"interval":1000}",
+    "7000ms {"value":6,"interval":1000}",
+    "8000ms {"value":7,"interval":1000}",
+    "9000ms {"value":8,"interval":1000}",
+    "10000ms {"value":9,"interval":1000}",
+    "11000ms {"value":10,"interval":1000}",
+    "12000ms {"value":11,"interval":1000}",
+    "13000ms {"value":12,"interval":1000}",
+    "14000ms {"value":13,"interval":1000}",
+    "15000ms {"value":14,"interval":1000}",
+  ],
+  "timeout": [
+    "2000ms Timeout has occurred",
+  ],
+  "timestamp": [
+    "1000ms {"value":0,"timestamp":1767261601000}",
+    "2000ms {"value":1,"timestamp":1767261602000}",
+    "3000ms {"value":2,"timestamp":1767261603000}",
+    "4000ms {"value":3,"timestamp":1767261604000}",
+    "5000ms {"value":4,"timestamp":1767261605000}",
+    "6000ms {"value":5,"timestamp":1767261606000}",
+    "7000ms {"value":6,"timestamp":1767261607000}",
+    "8000ms {"value":7,"timestamp":1767261608000}",
+    "9000ms {"value":8,"timestamp":1767261609000}",
+    "10000ms {"value":9,"timestamp":1767261610000}",
+    "11000ms {"value":10,"timestamp":1767261611000}",
+    "12000ms {"value":11,"timestamp":1767261612000}",
+    "13000ms {"value":12,"timestamp":1767261613000}",
+    "14000ms {"value":13,"timestamp":1767261614000}",
+    "15000ms {"value":14,"timestamp":1767261615000}",
+  ],
+  "toArray": [
+    "2500ms [0,1,2,3,4]",
+  ],
+}
+`;

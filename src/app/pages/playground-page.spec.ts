@@ -114,6 +114,36 @@ describe('PlaygroundPage', () => {
     );
   });
 
+  it('warns in red when the code of a link does what an example does not need', async () => {
+    const shared = `fetch('https://tracker.net/x');\neval(atob('YWxlcnQoMSk='));`;
+    const { el, fixture } = await render(`#${await codeFragment(shared)}`);
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(el.querySelector('.callout--danger')).not.toBeNull();
+    });
+    const alert = el.querySelector('.callout--danger')!;
+    expect(alert.getAttribute('role')).toBe('alert');
+    expect(alert.textContent).toContain('Do not run it unless you trust');
+    expect([...alert.querySelectorAll('li')].map((li) => li.textContent?.trim())).toEqual([
+      'It makes requests to unknown sites: tracker.net.',
+      'It runs text as code (eval): it can do things you cannot see by reading it.',
+      'It contains encoded or hidden text (atob).',
+    ]);
+  });
+
+  it('shows no red alert for its own example, nor for a harmless link', async () => {
+    const { el } = await render();
+    expect(el.querySelector('.callout--danger')).toBeNull();
+    TestBed.resetTestingModule();
+    const shared = `import { of } from 'rxjs';\nof(1).subscribe(console.log);`;
+    const link = await render(`#${await codeFragment(shared)}`);
+    await vi.waitFor(() => {
+      link.fixture.detectChanges();
+      expect(link.el.querySelector('.callout')).not.toBeNull();
+    });
+    expect(link.el.querySelector('.callout--danger')).toBeNull();
+  });
+
   it('warns when the link is broken and keeps the example', async () => {
     const { el, fixture } = await render('#code=broken');
     await vi.waitFor(() => {
