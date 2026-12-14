@@ -29,24 +29,72 @@
       </dl>
     </div>
 
+    <!-- Marble diagrams of three operators that play in turn: a bar sweeps the time and each
+         marble appears as it reaches it, like the live diagrams of the examples -->
     <div class="hero__visual" aria-hidden="true">
-      <div class="ring ring--1"></div>
-      <div class="ring ring--2"></div>
-      <div class="hero__logo-wrap">
-        <img
-          class="hero__logo"
-          ngSrc="/images/logo-prx-mark.svg"
-          width="64"
-          height="64"
-          priority
-          alt=""
-        />
-      </div>
-      @for (b of orbitBalls; track $index) {
-        <div class="orbiter orbiter--{{ b.ring }}" [style.--angle.deg]="b.angle">
-          <span class="ball ball--{{ b.tone }}">{{ b.label }}</span>
-        </div>
-      }
+      <svg class="flow" viewBox="0 0 400 320" width="400" height="320">
+        <defs>
+          <linearGradient id="flow-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f299fb" />
+            <stop offset="0.5" stop-color="#c9b6ff" />
+            <stop offset="1" stop-color="#a3feff" />
+          </linearGradient>
+          <marker
+            id="flow-arrow"
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto"
+          >
+            <path d="M0 0 10 5 0 10z" class="flow__arrow" />
+          </marker>
+        </defs>
+
+        <!-- Each operator is a scene, shown in turn; layered so that the bar passes behind the
+             operator box and the marbles sit on top of everything -->
+        @for (scene of scenes; track scene.op; let i = $index) {
+          <g class="flow__scene flow__scene--{{ i + 1 }}">
+            @for (input of scene.inputs; track input.y) {
+              <line
+                class="flow__axis"
+                x1="52"
+                [attr.y1]="input.y"
+                x2="384"
+                [attr.y2]="input.y"
+                marker-end="url(#flow-arrow)"
+              />
+              <text class="flow__name flow__name--{{ input.tone }}" x="8" [attr.y]="input.y + 5">
+                {{ input.label }}
+              </text>
+            }
+          </g>
+        }
+        <line class="flow__axis" x1="52" y1="278" x2="384" y2="278" marker-end="url(#flow-arrow)" />
+
+        <line class="flow__head" x1="60" y1="22" x2="60" y2="300" />
+
+        <rect class="flow__op" x="46" y="158" width="328" height="76" rx="14" />
+        @for (scene of scenes; track scene.op; let i = $index) {
+          <text class="flow__op-name flow__scene flow__scene--{{ i + 1 }}" x="210" y="202">
+            {{ scene.op }}
+          </text>
+        }
+
+        @for (scene of scenes; track scene.op; let i = $index) {
+          <g class="flow__scene flow__scene--{{ i + 1 }}">
+            @for (ball of scene.balls; track $index) {
+              <g [attr.transform]="'translate(' + ball.x + ' ' + ball.y + ')'">
+                <g class="flow__ball flow__ball--{{ ball.tone }} flow__ball--x{{ ball.x }}">
+                  <circle r="18" />
+                  <text y="5">{{ ball.label }}</text>
+                </g>
+              </g>
+            }
+          </g>
+        }
+      </svg>
     </div>
   </section>
 

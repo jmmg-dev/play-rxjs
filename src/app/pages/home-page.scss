@@ -1,3 +1,5 @@
+@use "sass:math";
+
 :host {
   display: block;
 }
@@ -98,115 +100,136 @@
 }
 
 .hero__visual {
-  position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  max-width: 520px;
   width: 100%;
+  max-width: 480px;
   justify-self: center;
 }
 
-/* The PRx mark, straight on the page, in a ring with a pink glow (and a cyan one that comes and goes) */
-.hero__logo-wrap {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 64%;
-  aspect-ratio: 1;
-  border: 3px solid var(--pink);
-  border-radius: 50%;
-  box-shadow: 0 0 2.5rem rgba(242, 153, 251, 0.55);
-  /* Cyan glow layer: only its opacity is animated, so the GPU crossfades it without repainting */
-  &::after {
-    content: "";
-    position: absolute;
-    inset: -3px;
-    border: 3px solid var(--cyan);
-    border-radius: 50%;
-    box-shadow: 0 0 3.5rem rgba(163, 254, 255, 0.5);
-    opacity: 0;
-    pointer-events: none;
-    animation: glow 6s ease-in-out infinite;
-  }
-}
-
 /*
- * Wide enough to read, narrow enough to stay clear of the edge. Its contrast, colour and glow
- * rise and fall in a loop, in time with the cyan glow of the ring (same 6s), from a soft pink
- * halo to a brighter cyan one
+ * The hero's marble diagrams: three operators of 8s each, in a 24s loop. In each one the bar
+ * sweeps the time (0-62.5% of its 8s), each marble pops in as the bar reaches it, everything
+ * stays a moment and the operator fades out to make room for the next one
  */
-.hero__logo {
-  position: relative;
-  z-index: 1;
+.flow {
   display: block;
-  width: 70%;
+  width: 100%;
   height: auto;
-  animation: mark-pulse 6s ease-in-out infinite;
+  overflow: visible;
+  font-family: var(--mono);
+  /* Code as it is typed: => and not the font's arrow ligature */
+  font-variant-ligatures: none;
 }
 
-.ring {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-  &--1 {
-    inset: 1%;
-    border: 1px solid rgba(163, 254, 255, 0.14);
+.flow__axis {
+  stroke: rgba(245, 242, 240, 0.35);
+  stroke-width: 2;
+}
+
+.flow__arrow {
+  fill: rgba(245, 242, 240, 0.35);
+}
+
+.flow__name {
+  font-size: 15px;
+  font-weight: 700;
+  &--pink {
+    fill: var(--pink);
   }
-  &--2 {
-    inset: 9%;
-    border: 1px dashed rgba(242, 153, 251, 0.25);
-    animation: spin 40s linear infinite;
+  &--cyan {
+    fill: var(--cyan);
   }
 }
 
-/* Static angle first: without animation the balls stay spread around the logo */
-.orbiter {
-  --angle: 0deg;
-  --speed: 34s;
-  position: absolute;
-  z-index: 2;
-  pointer-events: none;
-  transform: rotate(var(--angle));
-  animation: orbit var(--speed) linear infinite;
-  &--1 {
-    inset: 1%;
-  }
+.flow__op {
+  fill: var(--bg-2);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.flow__op-name {
+  fill: var(--text);
+  font-size: 15px;
+  text-anchor: middle;
+}
+
+/* A solid bar with a luminous glow, in two layers of light */
+.flow__head {
+  stroke: var(--cyan);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 3px rgba(163, 254, 255, 0.95))
+    drop-shadow(0 0 10px rgba(163, 254, 255, 0.75)) drop-shadow(0 0 22px rgba(163, 254, 255, 0.45));
+  animation: flow-head 8s linear infinite;
+}
+
+/* Scene 1 shows during the first 8s of the loop, 2 in the next 8s and 3 in the last 8s */
+.flow__scene {
+  animation: flow-scene 24s linear infinite;
   &--2 {
-    --speed: 24s;
-    inset: 9%;
-    animation-direction: reverse;
-    .ball {
-      animation-direction: reverse;
+    animation-delay: -16s;
+  }
+  &--3 {
+    animation-delay: -8s;
+  }
+}
+
+.flow__ball {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-duration: 8s;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+  text {
+    fill: var(--dark);
+    font-size: 13px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+  &--pink circle {
+    fill: var(--pink);
+    filter: drop-shadow(0 0 8px rgba(242, 153, 251, 0.6));
+  }
+  &--cyan circle {
+    fill: var(--cyan);
+    filter: drop-shadow(0 0 8px rgba(163, 254, 255, 0.55));
+  }
+  &--grad circle {
+    fill: url(#flow-grad);
+    filter: drop-shadow(0 0 8px rgba(201, 182, 255, 0.55));
+  }
+}
+
+/* A marble pops in when the bar (60 -> 360 in 62.5% of the 8s) reaches its x */
+@each $x in (80, 90, 150, 200, 210, 270, 330, 340) {
+  $at: math.div($x - 60, 300) * 62.5%;
+  .flow__ball--x#{$x} {
+    animation-name: flow-pop-#{$x};
+  }
+  @keyframes flow-pop-#{$x} {
+    0%,
+    #{$at} {
+      transform: scale(0);
+    }
+    #{$at + 2%} {
+      transform: scale(1.2);
+    }
+    #{$at + 4%},
+    100% {
+      transform: scale(1);
     }
   }
 }
 
-.ball {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  display: grid;
-  place-items: center;
-  width: var(--ball, 36px);
-  height: var(--ball, 36px);
-  border-radius: 50%;
-  font: 700 0.8rem var(--mono);
-  color: var(--dark);
-  transform: translate(-50%, -50%) rotate(calc(-1 * var(--angle)));
-  animation: orbit-counter var(--speed) linear infinite;
-  &--pink {
-    background: var(--pink);
-    box-shadow: 0 0 16px rgba(242, 153, 251, 0.6);
+/* Without motion: the first operator, complete and still, and no bar */
+@media (prefers-reduced-motion: reduce) {
+  .flow__head,
+  .flow__scene--2,
+  .flow__scene--3 {
+    display: none;
   }
-  &--cyan {
-    background: var(--cyan);
-    box-shadow: 0 0 16px rgba(163, 254, 255, 0.55);
-  }
-  &--grad {
-    background: var(--grad);
-    box-shadow: 0 0 16px rgba(201, 182, 255, 0.55);
+  .flow__scene,
+  .flow__ball {
+    animation: none !important;
   }
 }
 
@@ -486,19 +509,35 @@
   .hero {
     grid-template-columns: 1fr;
     min-height: 0;
-    gap: 2rem;
+    gap: 0;
     text-align: center;
+  }
+  /*
+   * The text block steps aside so that the diagram can sit between its pieces: right after
+   * "Play, run, learn", before the lead, the buttons and the figures
+   */
+  .hero__text {
+    display: contents;
+  }
+  .eyebrow {
+    justify-self: center;
   }
   .hero__lead {
     margin-inline: auto;
+  }
+  .hero__lead,
+  .hero__ctas,
+  .stats {
+    order: 2;
   }
   .hero__ctas,
   .stats {
     justify-content: center;
   }
   .hero__visual {
-    order: -1;
-    max-width: 380px;
+    order: 1;
+    max-width: 400px;
+    margin: 0.4rem 0 1.6rem;
   }
   .features,
   .duo,
@@ -508,53 +547,37 @@
 }
 
 @media (max-width: 480px) {
-  .hero__visual {
-    --ball: 28px;
-  }
   .categories {
     grid-template-columns: 1fr;
   }
 }
 
 /* ---------- Animations ---------- */
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes orbit {
-  from {
-    transform: rotate(var(--angle));
-  }
-  to {
-    transform: rotate(calc(var(--angle) + 360deg));
-  }
-}
-
-@keyframes orbit-counter {
-  from {
-    transform: translate(-50%, -50%) rotate(calc(-1 * var(--angle)));
-  }
-  to {
-    transform: translate(-50%, -50%) rotate(calc(-1 * var(--angle) - 360deg));
-  }
-}
-
-@keyframes mark-pulse {
-  0%,
-  100% {
-    filter: contrast(1) saturate(1) brightness(1) drop-shadow(0 0 6px rgba(242, 153, 251, 0.25));
-  }
-  50% {
-    filter: contrast(1.25) saturate(1.45) brightness(1.12)
-      drop-shadow(0 0 18px rgba(163, 254, 255, 0.55));
-  }
-}
-
-@keyframes glow {
-  50% {
+@keyframes flow-head {
+  0% {
     opacity: 1;
+    transform: translateX(0);
+  }
+  62.5% {
+    opacity: 1;
+    transform: translateX(300px);
+  }
+  68%,
+  100% {
+    opacity: 0;
+    transform: translateX(300px);
+  }
+}
+
+/* In its third of the 24s: in at once, out in the last 0.6s of its 8s */
+@keyframes flow-scene {
+  0%,
+  29.5% {
+    opacity: 1;
+  }
+  32%,
+  100% {
+    opacity: 0;
   }
 }
 

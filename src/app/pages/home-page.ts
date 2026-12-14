@@ -11,6 +11,14 @@ import { AUTHOR, PAYMENT_METHODS } from '../core/site';
 import { Icon } from '../shared/icon';
 import { mcpServerSchema } from './mcp-page';
 
+type FlowTone = 'pink' | 'cyan' | 'grad';
+
+interface FlowScene {
+  op: string;
+  inputs: { y: number; label: string; tone: FlowTone }[];
+  balls: { x: number; y: number; label: string; tone: FlowTone }[];
+}
+
 @Component({
   selector: 'app-home-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,14 +47,63 @@ export class HomePage {
     { key: 'visual', icon: 'bolt' },
     { key: 'real', icon: 'rocket' },
   ];
-  protected readonly orbitBalls = [
-    { label: '1', tone: 'pink', ring: 1, angle: 10 },
-    { label: 'a', tone: 'cyan', ring: 1, angle: 100 },
-    { label: '2', tone: 'pink', ring: 1, angle: 190 },
-    { label: 'b', tone: 'cyan', ring: 1, angle: 280 },
-    { label: '1a', tone: 'grad', ring: 2, angle: 40 },
-    { label: '3', tone: 'pink', ring: 2, angle: 160 },
-    { label: '2b', tone: 'grad', ring: 2, angle: 280 },
+  /**
+   * The hero's marble diagrams: three operators, 8s each. Every marble appears when the bar
+   * reaches its `x` (time runs left to right, 60 -> 360), and an output marble appears with the
+   * input that caused it. The output line (y 278) is shared by all of them.
+   */
+  protected readonly scenes: FlowScene[] = [
+    {
+      op: 'merge(a$, b$)',
+      inputs: [
+        { y: 52, label: 'a$', tone: 'pink' },
+        { y: 118, label: 'b$', tone: 'cyan' },
+      ],
+      balls: [
+        { x: 90, y: 52, label: '1', tone: 'pink' },
+        { x: 210, y: 52, label: '2', tone: 'pink' },
+        { x: 330, y: 52, label: '3', tone: 'pink' },
+        { x: 150, y: 118, label: 'a', tone: 'cyan' },
+        { x: 270, y: 118, label: 'b', tone: 'cyan' },
+        { x: 90, y: 278, label: '1', tone: 'pink' },
+        { x: 150, y: 278, label: 'a', tone: 'cyan' },
+        { x: 210, y: 278, label: '2', tone: 'pink' },
+        { x: 270, y: 278, label: 'b', tone: 'cyan' },
+        { x: 330, y: 278, label: '3', tone: 'pink' },
+      ],
+    },
+    {
+      op: 'combineLatest([a$, b$])',
+      inputs: [
+        { y: 52, label: 'a$', tone: 'pink' },
+        { y: 118, label: 'b$', tone: 'cyan' },
+      ],
+      balls: [
+        { x: 90, y: 52, label: '1', tone: 'pink' },
+        { x: 210, y: 52, label: '2', tone: 'pink' },
+        { x: 330, y: 52, label: '3', tone: 'pink' },
+        { x: 150, y: 118, label: 'a', tone: 'cyan' },
+        { x: 270, y: 118, label: 'b', tone: 'cyan' },
+        { x: 150, y: 278, label: '1a', tone: 'grad' },
+        { x: 210, y: 278, label: '2a', tone: 'grad' },
+        { x: 270, y: 278, label: '2b', tone: 'grad' },
+        { x: 330, y: 278, label: '3b', tone: 'grad' },
+      ],
+    },
+    {
+      // 1s = 70 of x: B arrives (200) before A's 2 (220), so A's timer is cancelled
+      op: 'switchMap(v => timer(0, 1000))',
+      inputs: [{ y: 85, label: 'a$', tone: 'pink' }],
+      balls: [
+        { x: 80, y: 85, label: 'A', tone: 'pink' },
+        { x: 200, y: 85, label: 'B', tone: 'cyan' },
+        { x: 80, y: 278, label: '0', tone: 'pink' },
+        { x: 150, y: 278, label: '1', tone: 'pink' },
+        { x: 200, y: 278, label: '0', tone: 'cyan' },
+        { x: 270, y: 278, label: '1', tone: 'cyan' },
+        { x: 340, y: 278, label: '2', tone: 'cyan' },
+      ],
+    },
   ];
 
   constructor() {
