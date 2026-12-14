@@ -10,7 +10,7 @@ import {
   pressRun,
   readConsole,
   readDiagram,
-  timeToX,
+  timeLabel,
 } from './marbles-helpers';
 
 /**
@@ -24,6 +24,10 @@ async function run(page: Page, code: string): Promise<void> {
   await pressRun(page, page.locator('.pgp__marbles').getByRole('button', { name: 'Run' }));
   await expectFinished(page);
 }
+
+/** The time label right under a mark. */
+const labelUnder = (diagram: Diagram, x: number) =>
+  diagram.ticks.find((tick) => Math.abs(tick.x - x) < 0.5)?.label;
 
 /** The checks every case shares. */
 async function expectMatchingMarbles(page: Page, selector?: string): Promise<Diagram> {
@@ -39,13 +43,13 @@ async function expectMatchingMarbles(page: Page, selector?: string): Promise<Dia
     expect(Math.abs(m.t - logs[i].t), `${m.full} at ${m.t} ms`).toBeLessThanOrEqual(100),
   );
 
-  // 3. Each marble sits where the axis puts its time, with its value written in it
+  // 3. Each marble has its time right under it, and its value written in it
   expectAtTheirTime(diagram);
   expectRealValues(diagram);
 
   // 4. The axis ends when the last thing happened
   const last = Math.max(...diagram.lanes.flatMap((l) => l.marks.map((m) => m.t)));
-  expect(diagram.ticks.at(-1)!.label).toBe(`${+(last / 1000).toFixed(1)} s`);
+  expect(diagram.ticks.at(-1)!.label).toBe(timeLabel(last));
   return diagram;
 }
 
@@ -174,7 +178,7 @@ setTimeout(() => sub.unsubscribe(), 1100);`,
     expect(Math.abs(cancel.t - 1100)).toBeLessThanOrEqual(150);
   });
 
-  test('a burst of values in one instant reads as that instant: 0 s at its start and its end', async ({
+  test('a burst of values in one instant: each one with its time, 0.0s, under it', async ({
     page,
   }) => {
     await run(
@@ -185,21 +189,17 @@ merge(of('a', 'b', 'c'), timer(1000).pipe(map(() => 'x'))).subscribe((v: string)
 );`,
     );
     const diagram = await readDiagram(page);
-    const burst = diagram.lanes.at(-1)!.marks.filter((m) => m.type === 'n' && m.t < 100);
+    const output = diagram.lanes.at(-1)!.marks.filter((m) => m.type === 'n');
+    const burst = output.filter((m) => m.t < 100);
     expect(burst.map((m) => m.full)).toEqual(['a', 'b', 'c']);
-    const [first, second, ...rest] = diagram.ticks;
-    // "0 s" under the first value of the burst and under the last one, nothing between them
-    expect([first.label, second.label]).toEqual(['0 s', '0 s']);
-    expect(Math.abs(first.x - burst[0].x)).toBeLessThan(3);
-    expect(Math.abs(second.x - burst[2].x)).toBeLessThan(3);
-    // Time goes on from the end of the burst: x at 1 s, where the axis says
-    const x = timeToX(diagram.ticks);
-    const later = diagram.lanes.at(-1)!.marks.find((m) => m.full === 'x')!;
-    expect(Math.abs(later.x - x(later.t))).toBeLessThan(3);
-    expect(rest.length).toBeGreaterThan(0);
+    // Side by side, not grouped: each value has its own label
+    expect(burst.map((m) => labelUnder(diagram, m.x))).toEqual(['0.0s', '0.0s', '0.0s']);
+    const later = output.find((m) => m.full === 'x')!;
+    expect(labelUnder(diagram, later.x)).toBe(timeLabel(later.t));
+    expectAtTheirTime(diagram);
   });
 
-  test('a burst in the middle of the run reads as its instant too: 1 s … 1 s', async ({ page }) => {
+  test('a burst in the middle of the run: its time under each of its values', async ({ page }) => {
     await run(
       page,
       `import { map, merge, mergeMap, of, timer } from 'rxjs';
@@ -216,11 +216,8 @@ merge(
       .marks.filter((m) => m.type === 'n' && ['1', '2', '3'].includes(m.full));
     expect(burst.map((m) => m.full)).toEqual(['1', '2', '3']);
     expect(Math.abs(burst[0].t - 1000)).toBeLessThan(400);
-    const at = `${+(burst[0].t / 1000).toFixed(1)} s`;
-    const ticks = diagram.ticks.filter((t) => t.label === at);
-    expect(ticks).toHaveLength(2);
-    expect(Math.abs(ticks[0].x - burst[0].x)).toBeLessThan(3);
-    expect(Math.abs(ticks[1].x - burst[2].x)).toBeLessThan(3);
+    const at = timeLabel(burst[0].t);
+    expect(burst.map((m) => labelUnder(diagram, m.x))).toEqual([at, at, at]);
   });
 
   test('synchronous values are spread out instead of piled up', async ({ page }) => {
@@ -237,14 +234,13 @@ of(1, 2, 3)
     // In order and without overlapping (a marble is 28 px wide)
     for (let i = 1; i < output.length; i++)
       expect(output[i].x - output[i - 1].x).toBeGreaterThanOrEqual(28);
-    // Nothing took time: the whole run is one instant, 0 s from the first value to the last
+    // Nothing took time: every label says 0.0s, one under each value
     const seen = JSON.stringify({ ticks: diagram.ticks, output });
+    expect(new Set(diagram.ticks.map((t) => t.label)), seen).toEqual(new Set(['0.0s']));
     expect(
-      diagram.ticks.map((t) => t.label),
+      output.map((m) => labelUnder(diagram, m.x)),
       seen,
-    ).toEqual(['0 s', '0 s']);
-    expect(Math.abs(diagram.ticks[0].x - output[0].x)).toBeLessThan(3);
-    expect(Math.abs(diagram.ticks[1].x - output.at(-1)!.x)).toBeLessThan(3);
+    ).toEqual(['0.0s', '0.0s', '0.0s']);
   });
 
   test('while it runs, marbles show as the console prints them', async ({ page }) => {
@@ -282,17 +278,18 @@ test.describe('operator pages', () => {
       expectNoOverlap(diagram, path);
     });
 
-  test('mark a burst of two values with its time under each one: 2 s … 2 s', async ({ page }) => {
+  test('mark a burst of two values with its time under each one: 2.0s, 2.0s', async ({ page }) => {
     await page.goto('/en/operators/combination/merge');
     await expectFinished(page);
     const diagram = await readDiagram(page, '.doc__marbles app-live-marbles');
     const delayed = diagram.lanes
       .find((l) => l.label === 'delay(2000)')!
       .marks.filter((m) => m.type === 'n');
-    const ticks = diagram.ticks.filter((t) => t.label === '2 s');
-    expect(ticks).toHaveLength(2);
-    expect(Math.abs(ticks[0].x - delayed[0].x)).toBeLessThan(3);
-    expect(Math.abs(ticks[1].x - delayed.at(-1)!.x)).toBeLessThan(3);
+    expect(delayed.length).toBeGreaterThanOrEqual(2);
+    expect(delayed.map((m) => labelUnder(diagram, m.x))).toEqual(
+      delayed.map((m) => timeLabel(m.t)),
+    );
+    expect(delayed.every((m) => Math.abs(m.t - 2000) < 400)).toBe(true);
   });
 
   test('let an example that never ends go on, the diagram growing sideways', async ({ page }) => {

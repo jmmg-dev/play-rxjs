@@ -19,6 +19,8 @@ It also ships an **[MCP server](#mcp-server)** (`https://playrxjs.com/mcp`) that
 
 ## How it works
 
+For a walkthrough of the code, from the URL to the running example, see the app flow guide: [English](doc/app-flow.en.md) · [Español](doc/app-flow.es.md).
+
 | Piece                                                       | Where                                                          |
 | ----------------------------------------------------------- | -------------------------------------------------------------- |
 | Sections, operators and their order                         | `src/app/content/catalog.ts`                                   |
@@ -56,7 +58,7 @@ claude mcp add --transport http play-rxjs https://playrxjs.com/mcp
 | Tool              | What it does                                                                                                                                                                                                                           |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `find_operators`  | Suggests operators for a task described in English or Spanish. One operator → its page + a playground link with its example; a combination → only the playground link with a runnable recipe. **Never suggests deprecated operators.** |
-| `get_operator`    | Documentation of an operator, concept or subject, with its replacement if it is deprecated.                                                                                                                                            |
+| `get_operator`    | Documentation of an operator, concept or subject: its parameters (type, default and meaning), and its replacement if it is deprecated.                                                                                                 |
 | `analyze_code`    | Finds deprecated APIs (with their replacement) and common bugs, each with links to the page that explains the fix.                                                                                                                     |
 | `playground_link` | Turns any code into a playground link.                                                                                                                                                                                                 |
 

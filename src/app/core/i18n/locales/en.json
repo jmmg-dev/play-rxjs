@@ -76,11 +76,34 @@
     "combineLatest": {
       "title": "combineLatest",
       "description": "<p>The <b>combineLatest</b> operator in RxJS is a way to combine multiple observables into a single one, that emits an array with the <b>latest value</b> of each of them. It waits until all of them have emitted at least once and, from then on, it emits <b>every time any of them emits</b>.</p>",
+      "paramsNote": "It takes an array, <code>combineLatest([a$, b$])</code>, or an object, <code>combineLatest({ a: a$, b: b$ })</code>, and emits in that same shape.",
+      "params": [
+        {
+          "name": "sources",
+          "type": "ObservableInput[] | { [key]: ObservableInput }",
+          "default": "—",
+          "description": "The observables (or promises, arrays…) it combines. It emits once every one has emitted at least once."
+        },
+        {
+          "name": "resultSelector",
+          "type": "(...values) => R",
+          "default": "—",
+          "description": "Optional, array form only: turns the latest values into one. Without it the array is emitted."
+        }
+      ],
       "example": "<p>In this example, the first combination (a0) appears once both observables have emitted. From then on, every new letter or number produces a new output.</p>"
     },
     "concat": {
       "title": "concat",
       "description": "<p>The <b>concat</b> operator in RxJS combines multiple observables sequentially, emitting the values from <b>one until it completes</b>, and then moves on to the <b>next</b>.</p>",
+      "params": [
+        {
+          "name": "...inputs",
+          "type": "ObservableInput[]",
+          "default": "—",
+          "description": "The observables subscribed one after another: the next one starts when the previous one completes."
+        }
+      ],
       "example": "<p>obs1$ takes 2 seconds to emit, but concat waits for it to complete before subscribing to the next observables. That is why, after 2 seconds, everything is printed in order: 1, 2, a, b, 3, 4, 5.</p>"
     },
     "concatAll": {
@@ -96,26 +119,79 @@
     "forkJoin": {
       "title": "forkJoin",
       "description": "<p>The <b>forkJoin</b> operator in RxJS is used to wait for all the observables passed as arguments to <b>complete</b>, and when all of them have emitted their last value, it emits a single <b>array with the last values</b> from each of those observables.</p>",
+      "paramsNote": "It takes an array, <code>forkJoin([a$, b$])</code>, or an object, <code>forkJoin({ a: a$, b: b$ })</code>, and emits in that same shape.",
+      "params": [
+        {
+          "name": "sources",
+          "type": "ObservableInput[] | { [key]: ObservableInput }",
+          "default": "—",
+          "description": "The observables (or promises, arrays…) it combines. It emits once, with the last value of each, when all of them complete."
+        },
+        {
+          "name": "resultSelector",
+          "type": "(...values) => R",
+          "default": "—",
+          "description": "Optional, array form only: turns the last values into one."
+        }
+      ],
       "example": "<p>forkJoin waits for the three observables to complete and, after 2 seconds, emits a single array with the last value of each one: [2, 'b', 5].</p>"
     },
     "merge": {
       "title": "merge",
       "description": "<p>The <b>merge operator</b> in RxJS is used to combine multiple observables and emit their values in an <b>interleaved</b> manner (without waiting for one to complete before listening to the next). The values are emitted in the <b>same order</b> in which the observables produce them, and all the observables are subscribed to and executed <b>simultaneously</b>.</p>",
+      "params": [
+        {
+          "name": "...sources",
+          "type": "ObservableInput[]",
+          "default": "—",
+          "description": "The observables whose values it mixes as they arrive."
+        },
+        {
+          "name": "concurrent",
+          "type": "number",
+          "default": "Infinity",
+          "description": "Optional, as the last argument: how many are listened to at once. The rest wait for one to complete."
+        }
+      ],
       "example": "<p>merge subscribes to the three observables at the same time: a, b, 3, 4 and 5 arrive straight away, and 1 and 2 two seconds later, when obs1$ emits.</p>"
     },
     "mergeAll": {
       "title": "mergeAll",
       "description": "<p>The <b>mergeAll</b> operator in RxJS is used to flatten an observable stream, but in a <b>different</b> way compared to other operators like <b>concatAll</b>. With <b>mergeAll</b>, when an observable emits other observables, <b>all</b> the observables are subscribed to and executed <b>simultaneously</b>.</p>",
+      "params": [
+        {
+          "name": "concurrent",
+          "type": "number",
+          "default": "Infinity",
+          "description": "How many inner observables are listened to at once. With <code>1</code> it behaves like <code>concatAll</code>."
+        }
+      ],
       "example": "<p>The source emits three observables and mergeAll subscribes to all of them at once, so the values of obs1$, delayed 2 seconds, arrive last.</p>"
     },
     "race": {
       "title": "race",
       "description": "<p>The <b>race</b> operator in RxJS is used to <b>race</b> between multiple observables and emit the values of the <b>first observable that emits something</b>. In other words, the operator subscribes to all the observables passed to it, keeps the one that emits a value first and <b>unsubscribes</b> from the others.</p>",
+      "params": [
+        {
+          "name": "...inputs",
+          "type": "ObservableInput[]",
+          "default": "—",
+          "description": "The competing observables (separate or in an array): it keeps the first one to emit and cancels the rest."
+        }
+      ],
       "example": "<p>obs2$ and obs3$ emit straight away, but obs2$ is subscribed first and wins the race: only a and b are printed, and the other observables are unsubscribed.</p>"
     },
     "startWith": {
       "title": "startWith",
       "description": "<p>The <b>startWith</b> operator in RxJS is used to emit an <b>initial value before</b> any other value is emitted by the observable. In other words, you can specify a value that will be emitted first, before the observable starts emitting its own values.</p>",
+      "params": [
+        {
+          "name": "...values",
+          "type": "T[]",
+          "default": "—",
+          "description": "The values it emits, in order and right away, before those of the source."
+        }
+      ],
       "example": "<p>0 is emitted straight away, before obs1$ emits 1 and 2 two seconds later.</p>"
     },
     "switchAll": {
@@ -126,26 +202,72 @@
     "withLatestFrom": {
       "title": "withLatestFrom",
       "description": "<p>The <b>withLatestFrom</b> operator in RxJS is used to combine each value of the source observable with the <b>latest</b> value of another observable. Only the <b>source sets the pace</b>: when it emits, withLatestFrom takes the latest value from the second observable and combines them, while the emissions of the second observable alone produce no output. Until the second observable has emitted at least once, the values of the source are discarded.</p>",
+      "params": [
+        {
+          "name": "...inputs",
+          "type": "ObservableInput[]",
+          "default": "—",
+          "description": "The observables whose latest value it takes each time the source emits. Until all of them have emitted, nothing is emitted."
+        },
+        {
+          "name": "project",
+          "type": "(value, ...others) => R",
+          "default": "—",
+          "description": "Optional, as the last argument: combines the source value and the others into one. Without it an array is emitted."
+        }
+      ],
       "example": "<p>In this example, second 0 is discarded because no color has been emitted yet. Blue appears twice because no new color arrives between seconds 3 and 4, so withLatestFrom repeats the latest one.</p>"
     },
     "combineLatestAll": {
       "title": "combineLatestAll",
       "description": "<p>The <b>combineLatestAll</b> operator takes an observable that emits <b>other observables</b> (a higher-order observable), waits for the outer one to complete and then applies <b>combineLatest</b> to all the inner observables. Each time any of them emits, you get an <b>array with the latest value</b> of every inner observable.</p>",
+      "params": [
+        {
+          "name": "project",
+          "type": "(...values) => R",
+          "default": "—",
+          "description": "Optional: turns the latest values of the inner observables into one. Without it an array is emitted."
+        }
+      ],
       "example": "<p>In this example, two intervals with different speeds are combined into a single stream of arrays.</p>"
     },
     "combineLatestWith": {
       "title": "combineLatestWith",
       "description": "<p>The <b>combineLatestWith</b> operator is the <b>pipeable version</b> of combineLatest. It combines the source observable with the observables you pass to it and emits an <b>array with the latest values</b> of all of them every time any of them emits (once all have emitted at least once).</p>",
+      "params": [
+        {
+          "name": "...otherSources",
+          "type": "ObservableInput[]",
+          "default": "—",
+          "description": "The observables it combines with the source. It emits an array with the latest value of each."
+        }
+      ],
       "example": "<p>In this example, we combine the readings of a temperature sensor and a humidity sensor.</p>"
     },
     "concatWith": {
       "title": "concatWith",
       "description": "<p>The <b>concatWith</b> operator is the <b>pipeable version</b> of concat. It emits all the values of the source observable and, <b>when it completes</b>, subscribes to the next observables <b>one after another</b>, in order.</p>",
+      "params": [
+        {
+          "name": "...otherSources",
+          "type": "ObservableInput[]",
+          "default": "—",
+          "description": "The observables subscribed, one after another, when the source completes."
+        }
+      ],
       "example": "<p>obs2$ and obs3$ wait for obs1$ to complete (1 second), so the output keeps the order 1, 2, a, b, 3, 4, 5.</p>"
     },
     "endWith": {
       "title": "endWith",
       "description": "<p>The <b>endWith</b> operator is the opposite of <b>startWith</b>: it emits one or more values <b>right after the source observable completes</b>. It is useful to add a final value or signal to a data stream.</p>",
+      "params": [
+        {
+          "name": "...values",
+          "type": "T[]",
+          "default": "—",
+          "description": "The values it emits, in order, when the source completes."
+        }
+      ],
       "example": "<p>In this example, we simulate the steps of a process and emit <b>Done!</b> at the end.</p>"
     },
     "exhaustAll": {
@@ -156,26 +278,72 @@
     "mergeWith": {
       "title": "mergeWith",
       "description": "<p>The <b>mergeWith</b> operator is the <b>pipeable version</b> of merge. It subscribes to the source and to all the observables passed as arguments <b>at the same time</b>, emitting their values <b>interleaved</b> in the order they are produced.</p>",
+      "params": [
+        {
+          "name": "...otherSources",
+          "type": "ObservableInput[]",
+          "default": "—",
+          "description": "The observables whose values it mixes with those of the source as they arrive."
+        }
+      ],
       "example": "<p>obs1$ is merged with obs2$ and obs3$ and the values arrive as they are produced, so 1 and 2 appear last because of their 2-second delay.</p>"
     },
     "raceWith": {
       "title": "raceWith",
       "description": "<p>The <b>raceWith</b> operator is the <b>pipeable version</b> of race. The source observable <b>competes</b> with the observables you pass to it: the <b>first one to emit wins</b>, from then on only its values reach the subscriber, and all the others are <b>unsubscribed</b>, which also cancels their pending work (HTTP requests, timers…).</p><p>The difference with <b>race</b> is where you use it. race is a <b>creation function</b> that receives every competitor as an argument; raceWith goes <b>inside pipe()</b>, so the observable you are already working with takes part in the race. That makes it a good fit for chains of operators, for example adding a <b>fallback</b> or a <b>timeout</b> to a request without wrapping it.</p><p>Careful: it is not only the first emission that counts. If a competitor <b>completes without emitting</b> before anyone emits, the race ends with no values, and if it <b>errors</b> first, the error is propagated. raceWith replaces the operator form of race, deprecated in RxJS 7 and to be removed in version 8.</p>",
+      "params": [
+        {
+          "name": "...otherSources",
+          "type": "ObservableInput[]",
+          "default": "—",
+          "description": "The observables competing with the source: it keeps the first one to emit."
+        }
+      ],
       "example": "<p>The API answers after 1.5 seconds, but the fallback emits at 0.8 seconds, so it wins and the API request is cancelled: only the cached data is printed. Change the API delay to 500 to see the opposite result.</p>"
     },
     "zip": {
       "title": "zip",
       "description": "<p>The <b>zip</b> operator combines several observables by <b>pairing their values by index</b>: the first value of each one, then the second value of each one, and so on. It emits an <b>array</b> for each complete group and finishes when the <b>shortest</b> observable completes.</p>",
+      "params": [
+        {
+          "name": "...sources",
+          "type": "ObservableInput[]",
+          "default": "—",
+          "description": "The observables it pairs (separate or in an array): it emits when all of them have a new value, first with first, second with second…"
+        },
+        {
+          "name": "resultSelector",
+          "type": "(...values) => R",
+          "default": "—",
+          "description": "Optional, as the last argument: turns each group into one value. Without it an array is emitted."
+        }
+      ],
       "example": "<p>In this example, we join names, ages and jobs to build a user description.</p>"
     },
     "zipAll": {
       "title": "zipAll",
       "description": "<p>The <b>zipAll</b> operator takes a higher-order observable, waits for it to complete and then applies <b>zip</b> to all the emitted inner observables, combining their values <b>by index</b>.</p>",
+      "params": [
+        {
+          "name": "project",
+          "type": "(...values) => R",
+          "default": "—",
+          "description": "Optional: turns each group of values (one from each inner observable) into one. Without it an array is emitted."
+        }
+      ],
       "example": "<p>zipAll waits for the outer observable to complete and pairs the values of the three inner observables by position. The slowest one, with one value per second, sets the pace.</p>"
     },
     "zipWith": {
       "title": "zipWith",
       "description": "<p>The <b>zipWith</b> operator is the <b>pipeable version</b> of zip. It pairs each value of the source with the value at <b>the same position</b> in the other observables. Values without a partner are <b>never emitted</b>.</p>",
+      "params": [
+        {
+          "name": "...otherInputs",
+          "type": "ObservableInput[]",
+          "default": "—",
+          "description": "The observables it pairs with the source, value by value. It emits an array."
+        }
+      ],
       "example": "<p>In this example, <b>strawberry</b> is not emitted because there is no fourth id.</p>"
     }
   },
@@ -186,21 +354,53 @@
     "defaultIfEmpty": {
       "title": "defaultIfEmpty",
       "description": "<p>The <b>defaultIfEmpty</b> operator in RxJS is used to provide a <b>default value</b> when an observable <b>does not emit any value</b>. That is, if the observable is empty (does not emit anything), defaultIfEmpty emits the value you specify as the default.</p>",
+      "params": [
+        {
+          "name": "defaultValue",
+          "type": "R",
+          "default": "—",
+          "description": "The value it emits if the source completes without emitting anything."
+        }
+      ],
       "example": "<p>of() completes without emitting anything, so defaultIfEmpty emits the default value: No Data.</p>"
     },
     "every": {
       "title": "every",
       "description": "<p>The <b>every</b> operator in RxJS is used to check if all the values emitted by an observable <b>satisfy a specific condition</b>. It returns an observable that <b>emits true</b> if all the emitted values satisfy the condition, and <b>false</b> if at least one of the values does not satisfy it.</p>",
+      "params": [
+        {
+          "name": "predicate",
+          "type": "(value, index, source) => boolean",
+          "default": "—",
+          "description": "The condition every value must meet. At the first one that does not, it emits <code>false</code> and completes."
+        }
+      ],
       "example": "<p>4 is lower than 5, so not every value meets the condition and false is emitted.</p>"
     },
     "find": {
       "title": "find",
       "description": "<p>The <b>find</b> operator in RxJS is used to search for the <b>first value</b> that satisfies a specific condition in an observable. Unlike other operators like <b>filter</b>, which emits <b>all</b> the values that satisfy the condition, find returns only the first value that satisfies the condition or undefined if no value does.</p>",
+      "params": [
+        {
+          "name": "predicate",
+          "type": "(value, index, source) => boolean",
+          "default": "—",
+          "description": "The condition it looks for. It emits the first value that meets it, or <code>undefined</code> if the source completes without finding one."
+        }
+      ],
       "example": "<p>The first value greater than or equal to 5 is 5 itself, so find emits it and completes. In doing so it cancels the source, so 10, 20 and 4 are never emitted.</p>"
     },
     "findIndex": {
       "title": "findIndex",
       "description": "<p>The <b>findIndex</b> operator in RxJS is very similar to the find operator, but instead of returning the first value that satisfies a condition, it <b>returns the index</b> of that value. If no value satisfies the condition, it returns <b>-1</b>.</p>",
+      "params": [
+        {
+          "name": "predicate",
+          "type": "(value, index, source) => boolean",
+          "default": "—",
+          "description": "The condition it looks for. It emits the position of the first value that meets it, or <code>-1</code> if none does."
+        }
+      ],
       "example": "<p>The first value that meets the condition (5) is at position 0, so findIndex emits 0 and completes. In doing so it cancels the source, so the rest of the values are never emitted.</p>"
     },
     "isEmpty": {
@@ -211,11 +411,33 @@
     "sequenceEqual": {
       "title": "sequenceEqual",
       "description": "<p>The <b>sequenceEqual</b> operator in RxJS is used to check if <b>two observables</b> emit exactly <b>the same sequence of values, in the same order</b>.</p>",
+      "params": [
+        {
+          "name": "compareTo",
+          "type": "ObservableInput",
+          "default": "—",
+          "description": "The observable the source is compared with, value by value."
+        },
+        {
+          "name": "comparator",
+          "type": "(a, b) => boolean",
+          "default": "(a, b) => a === b",
+          "description": "How two values are judged equal."
+        }
+      ],
       "example": "<p>Both sequences match until the last value (4 against 3), so sequenceEqual emits false.</p>"
     },
     "throwIfEmpty": {
       "title": "throwIfEmpty",
       "description": "<p>The <b>throwIfEmpty</b> operator makes an observable <b>emit an error</b> if it <b>completes without emitting any value</b>. If the source emits at least one value, it behaves normally. It is the opposite approach to <b>defaultIfEmpty</b>.</p>",
+      "params": [
+        {
+          "name": "errorFactory",
+          "type": "() => any",
+          "default": "() => new EmptyError()",
+          "description": "Creates the error it throws if the source completes without emitting anything."
+        }
+      ],
       "example": "<p>The first observable emits a value and passes untouched. The second one (EMPTY) completes without emitting, so throwIfEmpty turns it into the error No data received!</p>"
     }
   },
@@ -226,71 +448,317 @@
     "ajax": {
       "title": "ajax",
       "description": "<p>The <b>ajax</b> operator in RxJS is a utility for <b>making HTTP requests</b> (such as GET, POST, PUT, DELETE) easily and handling responses as observables. It is ideal for working with data from APIs.</p>",
+      "paramsNote": "It takes a URL or a config object. These are the most used fields of the object. There are also shortcuts: <code>ajax.getJSON(url, headers)</code>, <code>ajax.get</code>, <code>ajax.post(url, body, headers)</code>, <code>ajax.put</code>, <code>ajax.patch</code> and <code>ajax.delete</code>.",
+      "params": [
+        {
+          "name": "url",
+          "type": "string",
+          "default": "—",
+          "description": "The address of the request. The only required field."
+        },
+        {
+          "name": "method",
+          "type": "string",
+          "default": "'GET'",
+          "description": "The HTTP method."
+        },
+        {
+          "name": "headers",
+          "type": "Record<string, any>",
+          "default": "{}",
+          "description": "The request headers."
+        },
+        {
+          "name": "body",
+          "type": "any",
+          "default": "—",
+          "description": "What is sent. An object is sent as JSON."
+        },
+        {
+          "name": "responseType",
+          "type": "'json' | 'text' | 'blob' | …",
+          "default": "'json'",
+          "description": "How the response is read."
+        },
+        {
+          "name": "timeout",
+          "type": "number",
+          "default": "0",
+          "description": "Milliseconds before aborting with an error. <code>0</code> means no limit."
+        },
+        {
+          "name": "withCredentials",
+          "type": "boolean",
+          "default": "false",
+          "description": "Sends cookies on cross-origin requests."
+        },
+        {
+          "name": "queryParams",
+          "type": "Record<string, any> | string",
+          "default": "—",
+          "description": "Parameters added to the URL."
+        }
+      ],
       "example": "<p>We request post number 1 from a public test API with ajax.getJSON. The response arrives already converted from JSON, and then the observable completes.</p>"
     },
     "defer": {
       "title": "defer",
       "description": "<p>The <b>defer</b> operator in RxJS is like an <b>'observable factory'</b>. Its main purpose is to create a <b>new observable</b> when someone <b>subscribes</b>, instead of doing so immediately. This allows the observable to be generated on demand, ensuring it always runs with the most updated logic or data.</p>",
+      "params": [
+        {
+          "name": "observableFactory",
+          "type": "() => ObservableInput",
+          "default": "—",
+          "description": "Creates the observable at each subscription, so every subscriber gets a fresh one."
+        }
+      ],
       "example": "<p>The observable is subscribed twice, 2 seconds apart. Thanks to defer, the time is calculated on each subscription, so both messages show a different time.</p>"
     },
     "from": {
       "title": "from",
       "description": "<p>The <b>from</b> operator is like a bridge between common JavaScript structures and the reactive world of RxJS. It converts things like <b>arrays and promises into observables</b> that you can use in your reactive streams.</p>",
+      "params": [
+        {
+          "name": "input",
+          "type": "ObservableInput",
+          "default": "—",
+          "description": "What it turns into an observable: an array, a promise, an iterable, an observable…"
+        }
+      ],
       "example": "<p>from converts a string (it emits each letter), an array (each element) and a promise (its resolved value) into observables.</p>"
     },
     "fromEvent": {
       "title": "fromEvent",
       "description": "<p>The <b>fromEvent</b> operator in RxJS converts an <b>event into an observable</b>. This means you can listen to events, such as mouse clicks, cursor movements, key presses, and work with them as data streams.</p>",
+      "params": [
+        {
+          "name": "target",
+          "type": "EventTarget | NodeEventEmitter | …",
+          "default": "—",
+          "description": "Where the event is listened to: a DOM element, <code>document</code>, a Node emitter… (or a list of them)."
+        },
+        {
+          "name": "eventName",
+          "type": "string",
+          "default": "—",
+          "description": "The event name: <code>'click'</code>, <code>'keyup'</code>…"
+        },
+        {
+          "name": "options",
+          "type": "EventListenerOptions",
+          "default": "—",
+          "description": "Optional: the <code>addEventListener</code> options (<code>capture</code>, <code>passive</code>, <code>once</code>)."
+        },
+        {
+          "name": "resultSelector",
+          "type": "(event) => R",
+          "default": "—",
+          "description": "Optional: turns each event into the value that is emitted."
+        }
+      ],
       "example": "<p>We listen to the keydown events of the page: type in the text field and every key you press appears in the console.</p>"
     },
     "generate": {
       "title": "generate",
       "description": "<p>The <b>generate</b> operator in RxJS is an advanced way to <b>create observables</b> that emit a sequence of values based on a <b>generator function</b>. It allows you to generate a custom data stream by specifying conditions for starting, continuing, and updating the emitted values.</p>",
+      "paramsNote": "Everything goes in one object: <code>generate({ initialState, condition, iterate })</code>.",
+      "params": [
+        {
+          "name": "initialState",
+          "type": "S",
+          "default": "—",
+          "description": "The state it starts with."
+        },
+        {
+          "name": "condition",
+          "type": "(state) => boolean",
+          "default": "—",
+          "description": "Optional: it keeps emitting while this holds. Without it, it never completes."
+        },
+        {
+          "name": "iterate",
+          "type": "(state) => S",
+          "default": "—",
+          "description": "Computes the next state from the current one."
+        },
+        {
+          "name": "resultSelector",
+          "type": "(state) => T",
+          "default": "—",
+          "description": "Optional: turns each state into the value that is emitted. Without it the state is emitted."
+        },
+        {
+          "name": "scheduler",
+          "type": "SchedulerLike",
+          "default": "—",
+          "description": "Optional: the scheduler it emits on. Without it everything is emitted synchronously."
+        }
+      ],
       "example": "<p>Starting at 1, the value is doubled while it is less than or equal to 64, so 1, 2, 4, 8, 16, 32 and 64 are emitted.</p>"
     },
     "iif": {
       "title": "iif",
       "description": "<p>The <b>iif</b> operator in RxJS is a way to create a conditional observable. In other words, iif allows you to <b>decide</b> which observable to emit based on a condition.</p>",
+      "params": [
+        {
+          "name": "condition",
+          "type": "() => boolean",
+          "default": "—",
+          "description": "Evaluated on subscription; it decides which observable is used."
+        },
+        {
+          "name": "trueResult",
+          "type": "ObservableInput",
+          "default": "—",
+          "description": "The one used if the condition returns <code>true</code>."
+        },
+        {
+          "name": "falseResult",
+          "type": "ObservableInput",
+          "default": "—",
+          "description": "The one used if it returns <code>false</code>."
+        }
+      ],
       "example": "<p>The condition 5 > 10 is false, so iif subscribes to the second observable and emits Condition is false.</p>"
     },
     "interval": {
       "title": "interval",
       "description": "<p>The <b>interval</b> operator in RxJS <b>creates</b> an observable that emits <b>numeric values</b> continuously, starting from 0, and then incrementing each time after a specific time interval.</p>",
+      "params": [
+        {
+          "name": "period",
+          "type": "number",
+          "default": "0",
+          "description": "Milliseconds between each number (0, 1, 2…). The first one arrives after that time, not right away."
+        },
+        {
+          "name": "scheduler",
+          "type": "SchedulerLike",
+          "default": "asyncScheduler",
+          "description": "The clock it measures time with. Changed in tests with virtual time."
+        }
+      ],
       "example": "<p>interval emits 0, 1, 2… every 2 seconds and never completes: press Stop to end it.</p>"
     },
     "of": {
       "title": "of",
       "description": "<p>The <b>of</b> operator in RxJS creates an observable from a set of values you pass to it. These values can be <b>any type of data</b>, such as numbers, strings, objects, etc.</p>",
+      "params": [
+        {
+          "name": "...values",
+          "type": "T[]",
+          "default": "—",
+          "description": "The values it emits, in order and synchronously, before completing. An array is emitted as a single value."
+        }
+      ],
       "example": "<p>of emits the values it receives, in order and synchronously: a string, three numbers, and an object followed by an array.</p>"
     },
     "range": {
       "title": "range",
       "description": "<p>The <b>range</b> operator in RxJS creates an observable that emits a sequence of consecutive numbers: you specify the <b>initial</b> value and <b>how many</b> numbers to emit, so range(1, 5) emits from 1 to 5.</p>",
+      "params": [
+        {
+          "name": "start",
+          "type": "number",
+          "default": "—",
+          "description": "The first number."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "default": "—",
+          "description": "How many numbers it emits. If omitted, <code>range(n)</code> emits from <code>0</code> to <code>n - 1</code>."
+        }
+      ],
       "example": "<p>range(1, 5) emits 5 consecutive numbers starting from 1, and then completes.</p>"
     },
     "throwError": {
       "title": "throwError",
       "description": "<p>The <b>throwError</b> operator in RxJS is used to <b>emit an error</b> in an observable manually. This is useful when you want a data stream to stop due to a specific condition and handle an error.</p>",
+      "params": [
+        {
+          "name": "errorFactory",
+          "type": "() => any",
+          "default": "—",
+          "description": "Creates the error thrown on subscription. Passing the error directly is deprecated."
+        }
+      ],
       "example": "<p>throwError emits the error object straight away, so only the error handler runs and next never does.</p>"
     },
     "timer": {
       "title": "timer",
       "description": "<p>The <b>timer</b> operator in RxJS creates an observable that emits a value <b>after a certain period of time</b> (in milliseconds) and can then continue emitting values at regular intervals if specified.</p>",
+      "params": [
+        {
+          "name": "due",
+          "type": "number | Date",
+          "default": "—",
+          "description": "When the first value (<code>0</code>) is emitted: milliseconds to wait, or a date."
+        },
+        {
+          "name": "intervalDuration",
+          "type": "number",
+          "default": "—",
+          "description": "Optional: milliseconds between the following values (1, 2, 3…). Without it, it emits one value and completes."
+        },
+        {
+          "name": "scheduler",
+          "type": "SchedulerLike",
+          "default": "asyncScheduler",
+          "description": "The clock it measures time with. Changed in tests with virtual time."
+        }
+      ],
       "example": "<p>timer(2000) waits 2 seconds, emits a single value and completes.</p>"
     },
     "animationFrames": {
       "title": "animationFrames",
       "description": "<p>The <b>animationFrames</b> function creates an observable that emits on <b>every frame</b> of the browser (using <b>requestAnimationFrame</b>), providing the <b>timestamp</b> and the <b>elapsed</b> time since subscription. It is perfect for creating <b>smooth animations</b> in a reactive way.</p>",
+      "params": [
+        {
+          "name": "timestampProvider",
+          "type": "TimestampProvider",
+          "default": "performance",
+          "description": "Where it reads the time of each frame from. It emits <code>{ timestamp, elapsed }</code>."
+        }
+      ],
       "example": "<p>In this example, we move a box for 2 seconds by calculating the progress of the animation.</p>"
     },
     "bindCallback": {
       "title": "bindCallback",
       "description": "<p>The <b>bindCallback</b> function converts an API based on <b>callbacks</b> into a function that <b>returns an observable</b>. When you call that function, the observable emits the values passed to the callback and then completes.</p>",
+      "params": [
+        {
+          "name": "callbackFunc",
+          "type": "(...args, callback) => void",
+          "default": "—",
+          "description": "The function that takes a callback as its last argument. It returns a function that, when called, returns an observable."
+        },
+        {
+          "name": "scheduler",
+          "type": "SchedulerLike",
+          "default": "—",
+          "description": "Optional: the scheduler the function is called on and the result emitted on."
+        }
+      ],
       "example": "<p>getUser uses a callback that responds after 1 second. bindCallback turns it into getUser$, a function that returns an observable that emits the user and completes.</p>"
     },
     "bindNodeCallback": {
       "title": "bindNodeCallback",
       "description": "<p>The <b>bindNodeCallback</b> function works like bindCallback, but for <b>Node.js style callbacks</b>, where the first argument is the <b>error</b> and the second one the <b>result</b>: <b>callback(err, data)</b>. If an error arrives, the observable <b>emits an error</b>; otherwise it emits the result.</p>",
+      "params": [
+        {
+          "name": "callbackFunc",
+          "type": "(...args, (err, ...res) => void) => void",
+          "default": "—",
+          "description": "The function with a Node-style callback (error first). It returns a function that returns an observable."
+        },
+        {
+          "name": "scheduler",
+          "type": "SchedulerLike",
+          "default": "—",
+          "description": "Optional: the scheduler the function is called on and the result emitted on."
+        }
+      ],
       "example": "<p>readFile$('notes.txt') emits the content of the file, while readFile$('image.png') receives an error in the callback, so its observable emits that error.</p>"
     },
     "EMPTY": {
@@ -301,11 +769,45 @@
     "fromEventPattern": {
       "title": "fromEventPattern",
       "description": "<p>The <b>fromEventPattern</b> function creates an observable from <b>any event API</b> by providing two functions: one to <b>add</b> the handler and another to <b>remove</b> it. It is the generic version of fromEvent, ideal for libraries with their own event system.</p>",
+      "params": [
+        {
+          "name": "addHandler",
+          "type": "(handler) => any",
+          "default": "—",
+          "description": "Registers the handler in your event API. What it returns is passed to <code>removeHandler</code>."
+        },
+        {
+          "name": "removeHandler",
+          "type": "(handler, signal) => void",
+          "default": "—",
+          "description": "Optional: removes it on unsubscribe."
+        },
+        {
+          "name": "resultSelector",
+          "type": "(...args) => T",
+          "default": "—",
+          "description": "Optional: turns the event arguments into the value that is emitted."
+        }
+      ],
       "example": "<p>In this example, the handler is removed automatically after 3 clicks thanks to <b>take</b>.</p>"
     },
     "fromFetch": {
       "title": "fromFetch",
       "description": "<p>The <b>fromFetch</b> function (from <b>rxjs/fetch</b>) wraps the browser <b>Fetch API</b> in an observable. Unlike a promise, the request is <b>cancelled automatically</b> (AbortController) if you unsubscribe before it finishes.</p>",
+      "params": [
+        {
+          "name": "input",
+          "type": "string | Request",
+          "default": "—",
+          "description": "The URL or the request, as in <code>fetch</code>."
+        },
+        {
+          "name": "init",
+          "type": "RequestInit & { selector? }",
+          "default": "—",
+          "description": "Optional: the <code>fetch</code> options (method, headers, body…). With <code>selector</code> the response is read (<code>r => r.json()</code>) and cancels properly. Unsubscribing aborts the request."
+        }
+      ],
       "example": "<p>We request user 1 from a public test API. If the response is correct we read its JSON; otherwise, or if the network fails, we return an object that describes the error.</p>"
     },
     "NEVER": {
@@ -316,11 +818,76 @@
     "scheduled": {
       "title": "scheduled",
       "description": "<p>The <b>scheduled</b> function converts an array, promise or iterable into an observable whose emissions are <b>controlled by a scheduler</b>. It lets you decide <b>when</b> values are delivered: synchronously, as a microtask (<b>asapScheduler</b>) or as a macrotask (<b>asyncScheduler</b>).</p>",
+      "params": [
+        {
+          "name": "input",
+          "type": "ObservableInput",
+          "default": "—",
+          "description": "What it turns into an observable, like <code>from</code>."
+        },
+        {
+          "name": "scheduler",
+          "type": "SchedulerLike",
+          "default": "—",
+          "description": "The scheduler each value is emitted on."
+        }
+      ],
       "example": "<p>In this example, the synchronous code ends before any value is emitted.</p>"
     },
     "webSocket": {
       "title": "webSocket",
       "description": "<p>The <b>webSocket</b> function (from <b>rxjs/webSocket</b>) creates a <b>WebSocketSubject</b>: a subject that lets you <b>send</b> messages with <b>next</b> and <b>receive</b> them by subscribing. The connection opens when the first subscriber arrives and <b>closes automatically</b> when the last one unsubscribes.</p>",
+      "paramsNote": "It takes a URL or a config object. These are the fields of the object.",
+      "params": [
+        {
+          "name": "url",
+          "type": "string",
+          "default": "—",
+          "description": "The server address (<code>ws://</code> or <code>wss://</code>). The only required field."
+        },
+        {
+          "name": "protocol",
+          "type": "string | string[]",
+          "default": "—",
+          "description": "The subprotocols requested."
+        },
+        {
+          "name": "serializer",
+          "type": "(value) => WebSocketMessage",
+          "default": "JSON.stringify",
+          "description": "Converts what you send with <code>next</code> before it goes out."
+        },
+        {
+          "name": "deserializer",
+          "type": "(event) => T",
+          "default": "e => JSON.parse(e.data)",
+          "description": "Turns each received message into the value that is emitted."
+        },
+        {
+          "name": "openObserver",
+          "type": "NextObserver<Event>",
+          "default": "—",
+          "description": "Notified when the connection opens."
+        },
+        {
+          "name": "closeObserver",
+          "type": "NextObserver<CloseEvent>",
+          "default": "—",
+          "description": "Notified when it closes."
+        },
+        {
+          "name": "closingObserver",
+          "type": "NextObserver<void>",
+          "default": "—",
+          "description": "Notified right before it is closed on unsubscribe."
+        },
+        {
+          "name": "binaryType",
+          "type": "'blob' | 'arraybuffer'",
+          "default": "—",
+          "description": "How binary data is received."
+        }
+      ],
       "example": "<p>We connect to a public <b>echo server</b> that returns every message we send. The server first sends a welcome message of its own (Request served by…) and then the echo of our two messages. With take(3) we receive those 3 messages and the connection closes.</p>"
     }
   },
@@ -331,26 +898,79 @@
     "catchError": {
       "title": "catchError",
       "description": "<p>The <b>catchError</b> operator in RxJS is used to <b>capture an error</b> that occurs in an Observable and allow you to <b>handle it in a controlled way</b>, so that the error does not reach the subscriber. The source that failed does not continue: the stream carries on with the Observable you return.</p><p>When an Observable emits an error, catchError gives you the opportunity to recover from that error. You can return a new Observable to emit instead of the error, or simply perform an action when the error occurs.</p>",
+      "params": [
+        {
+          "name": "selector",
+          "type": "(err, caught) => ObservableInput",
+          "default": "—",
+          "description": "Receives the error and returns the observable to go on with. <code>caught</code> is the source itself: returning it retries."
+        }
+      ],
       "example": "<p>throwError fails straight away. catchError logs the message and replaces the error with an observable that emits an empty array, which is what reaches the subscriber.</p>"
     },
     "retry": {
       "title": "retry",
       "description": "<p>The <b>retry</b> operator in RxJS is used to <b>reattempt the execution</b> of an Observable in case an error occurs. This operator allows you to automatically retry the data flow a <b>specified number of times</b> before it ultimately fails.</p>",
+      "paramsNote": "It is called with a number, <code>retry(3)</code>, or with an object, <code>retry({ count, delay, resetOnSuccess })</code>.",
+      "params": [
+        {
+          "name": "count",
+          "type": "number",
+          "default": "Infinity",
+          "description": "How many times it resubscribes after an error. Once they run out, the error goes through."
+        },
+        {
+          "name": "delay",
+          "type": "number | (error, retryCount) => ObservableInput",
+          "default": "—",
+          "description": "How long to wait before each retry: milliseconds, or a function returning an observable (when it emits, it retries; if it errors, retrying stops)."
+        },
+        {
+          "name": "resetOnSuccess",
+          "type": "boolean",
+          "default": "false",
+          "description": "With <code>true</code>, the retry count goes back to zero each time a value arrives."
+        }
+      ],
       "example": "<p>In this example, we will see in the console how the URL is retried once after the error.</p>"
     },
     "onErrorResumeNext": {
       "title": "onErrorResumeNext",
       "description": "<p>The <b>onErrorResumeNext</b> function subscribes to a list of observables <b>one after another</b>, moving on to the next one when the current one <b>completes or fails</b>. Errors are <b>silently ignored</b>, so the final observer never receives them.</p>",
+      "params": [
+        {
+          "name": "...sources",
+          "type": "ObservableInput[]",
+          "default": "—",
+          "description": "The observables subscribed one after another, whether the previous one completes or errors (separate or in an array)."
+        }
+      ],
       "example": "<p>failing$ emits 1 and 2 and fails on its third value. The error is ignored and the next observables run: the second one also fails and is ignored, and the third emits a and b. The final observer only receives complete, never the error.</p>"
     },
     "retryWhen": {
       "title": "retryWhen",
       "description": "<p>The <b>retryWhen</b> operator lets you <b>decide how and when to retry</b> after an error, using an observable of errors. It is <b>deprecated</b>: nowadays <b>retry</b> accepts a configuration object such as <b>retry({ count: 3, delay: 1000 })</b>.</p>",
+      "params": [
+        {
+          "name": "notifier",
+          "type": "(errors) => ObservableInput",
+          "default": "—",
+          "description": "Receives an observable of the errors and returns another: when it emits, it retries; if it completes or errors, retrying stops."
+        }
+      ],
       "example": "<p>In this example, the request fails twice and succeeds on the third attempt, waiting 1 second between retries.</p>"
     },
     "onErrorResumeNextWith": {
       "title": "onErrorResumeNextWith",
       "description": "<p>The <b>onErrorResumeNextWith</b> operator is the <b>pipeable version</b> of onErrorResumeNext. When the source <b>completes or fails</b>, it moves on to the next observable you pass to it. Errors are <b>silently ignored</b>, so the final observer never receives them.</p>",
+      "params": [
+        {
+          "name": "...sources",
+          "type": "ObservableInput[]",
+          "default": "—",
+          "description": "The observables that follow the source when it ends, whether it completes or errors. Errors are ignored."
+        }
+      ],
       "example": "<p>In this example, <b>failing$</b> throws an error on its third value and <b>backup$</b> takes over.</p>"
     }
   },
@@ -361,51 +981,173 @@
     "audit": {
       "title": "audit",
       "description": "<p>The <b>audit</b> operator in RxJS is used to <b>control the emission</b> of values from an observable, based on another observable that acts as a <b>'time window'</b>.</p>",
+      "params": [
+        {
+          "name": "durationSelector",
+          "type": "(value) => ObservableInput",
+          "default": "—",
+          "description": "The first value that arrives opens a silence that lasts until this observable emits; then the latest value received goes through."
+        }
+      ],
       "example": "<p>Click the button several times. The first click starts a 2-second wait and, when it ends, audit emits the last click of that time, so the console tells you which click got through. The clicks made during the wait do not restart it.</p>"
     },
     "auditTime": {
       "title": "auditTime",
       "description": "<p>The <b>auditTime</b> operator in RxJS is a simple way to control the frequency at which values are emitted by an observable. It works <b>similarly to audit</b>, but instead of relying on an external observable, it uses a <b>fixed time period</b> that you define.</p>",
+      "params": [
+        {
+          "name": "duration",
+          "type": "number",
+          "default": "—",
+          "description": "Milliseconds it waits from the first value before letting the latest one through."
+        },
+        {
+          "name": "scheduler",
+          "type": "SchedulerLike",
+          "default": "asyncScheduler",
+          "description": "The clock it measures time with. Changed in tests with virtual time."
+        }
+      ],
       "example": "<p>Click the button several times quickly. auditTime waits 2 seconds from the first click and then emits only the last one: of clicks 1, 2 and 3, only click 3 is emitted.</p>"
     },
     "debounce": {
       "title": "debounce",
       "description": "<p>The <b>debounce</b> operator in RxJS is useful for controlling <b>how many values</b> from an observable are processed, especially when the values arrive quickly (like key presses or clicks). This operator <b>waits for a period of time</b> after receiving a value, and only emits that value if no new values are received during that time.</p>",
+      "params": [
+        {
+          "name": "durationSelector",
+          "type": "(value) => ObservableInput",
+          "default": "—",
+          "description": "For each value, how much silence is needed: if another arrives before this observable emits, the previous one is dropped."
+        }
+      ],
       "example": "<p>In this example, we will log the last key pressed to the console.</p>"
     },
     "debounceTime": {
       "title": "debounceTime",
       "description": "<p>The <b>debounceTime</b> operator in RxJS is very similar to debounce, but instead of using an observable to define the wait time, it simply uses <b>a fixed time period</b>.</p>",
+      "params": [
+        {
+          "name": "dueTime",
+          "type": "number",
+          "default": "—",
+          "description": "Milliseconds with no new values needed before the latest one goes through."
+        },
+        {
+          "name": "scheduler",
+          "type": "SchedulerLike",
+          "default": "asyncScheduler",
+          "description": "The clock it measures time with. Changed in tests with virtual time."
+        }
+      ],
       "example": "<p>Type in the text field: a key is only logged when you stop typing for 1 second, so you see the last key pressed.</p>"
     },
     "distinct": {
       "title": "distinct",
       "description": "<p>The <b>distinct</b> operator in RxJS is used to <b>filter duplicate values</b> that an observable may emit. It emits each value <b>the first time it appears</b> and discards all its later repetitions, even when they are not consecutive.</p>",
+      "params": [
+        {
+          "name": "keySelector",
+          "type": "(value) => K",
+          "default": "value => value",
+          "description": "What is compared in each value to know whether it has already been seen (for example, its <code>id</code>)."
+        },
+        {
+          "name": "flushes",
+          "type": "ObservableInput",
+          "default": "—",
+          "description": "Optional: each time it emits, the values seen are forgotten. Without it, memory grows for as long as the source runs."
+        }
+      ],
       "example": "<p>Repeated numbers are discarded wherever they appear, so each number from 1 to 8 is emitted only once.</p>"
     },
     "distinctUntilChanged": {
       "title": "distinctUntilChanged",
       "description": "<p>The <b>distinctUntilChanged</b> operator in RxJS is used to filter <b>consecutive repeated</b> values in a data stream. It emits a value only if it is different from the last emitted value.</p>",
+      "params": [
+        {
+          "name": "comparator",
+          "type": "(previous, current) => boolean",
+          "default": "(a, b) => a === b",
+          "description": "How a value is judged equal to the previous one (and dropped)."
+        },
+        {
+          "name": "keySelector",
+          "type": "(value) => K",
+          "default": "—",
+          "description": "Optional: what is compared in each value. If given, the comparator receives those keys."
+        }
+      ],
       "example": "<p>Only consecutive repetitions are discarded: 2, 2 becomes a single 2, but a 2 that appears again later is emitted.</p>"
     },
     "distinctUntilKeyChanged": {
       "title": "distinctUntilKeyChanged",
       "description": "<p>The <b>distinctUntilKeyChanged</b> operator in RxJS is very similar to distinctUntilChanged, but it is used when the values emitted by the observable are <b>objects</b> or contain properties, and you want to filter out values that have not changed in <b>a specific property</b>.</p>",
+      "params": [
+        {
+          "name": "key",
+          "type": "keyof T",
+          "default": "—",
+          "description": "The property compared with that of the previous value."
+        },
+        {
+          "name": "compare",
+          "type": "(x, y) => boolean",
+          "default": "(x, y) => x === y",
+          "description": "How two values of that property are judged equal."
+        }
+      ],
       "example": "<p>Users are compared by their name property: the second John and the second Mari are discarded because they come right after a user with the same name.</p>"
     },
     "elementAt": {
       "title": "elementAt",
       "description": "<p>The <b>elementAt</b> operator in RxJS is used to get a <b>specific value at a given position</b> from a data stream emitted by an observable.</p>",
+      "params": [
+        {
+          "name": "index",
+          "type": "number",
+          "default": "—",
+          "description": "The position of the value it emits, starting at 0. Then it completes."
+        },
+        {
+          "name": "defaultValue",
+          "type": "D",
+          "default": "—",
+          "description": "Optional: what it emits if the source completes before reaching that position. Without it, it throws <code>ArgumentOutOfRangeError</code>."
+        }
+      ],
       "example": "<p>elementAt(3) emits the element at position 3, counting from 0, which is the second Mari, and completes. In doing so it cancels the source, so the last user, Beni, is never emitted.</p>"
     },
     "filter": {
       "title": "filter",
       "description": "<p>The <b>filter</b> operator in RxJS is used to filter the values emitted by an observable, allowing only the values that <b>meet a specific condition</b> to pass through.</p>",
+      "params": [
+        {
+          "name": "predicate",
+          "type": "(value, index) => boolean",
+          "default": "—",
+          "description": "The condition checked against each value (and its position). Only the ones that meet it go through."
+        }
+      ],
       "example": "<p>In this example, we drop the users with the same name as the previous one and keep those older than 3.</p>"
     },
     "first": {
       "title": "first",
       "description": "<p>The <b>first</b> operator in RxJS is used to emit only the <b>first value</b> from an observable that <b>meets a specific condition</b>, or simply the <b>first</b> value if <b>no</b> condition is defined. If the observable does not emit any value, it can throw an error or emit a default value if specified.</p>",
+      "params": [
+        {
+          "name": "predicate",
+          "type": "(value, index, source) => boolean",
+          "default": "—",
+          "description": "Optional: it emits the first value that meets it. Without it, the first one to arrive."
+        },
+        {
+          "name": "defaultValue",
+          "type": "D",
+          "default": "—",
+          "description": "Optional: what it emits if the source completes with no matching value. Without it, it throws <code>EmptyError</code>."
+        }
+      ],
       "example": "<p>first emits the first user older than 3, Mari, and completes. On completing it unsubscribes from the source, so the last two users are never emitted: that is why of has only 3 marbles in the diagram and ends with the dashed cancellation line.</p>"
     },
     "ignoreElements": {
@@ -416,71 +1158,219 @@
     "last": {
       "title": "last",
       "description": "<p>The <b>last</b> operator in RxJS is used to emit only the <b>last value</b> from an observable that <b>meets a specific condition</b>. If the observable does not emit any value, it can throw an error or emit a default value if specified.</p>",
+      "params": [
+        {
+          "name": "predicate",
+          "type": "(value, index, source) => boolean",
+          "default": "—",
+          "description": "Optional: it emits the last value that meets it. Without it, the last one to arrive."
+        },
+        {
+          "name": "defaultValue",
+          "type": "D",
+          "default": "—",
+          "description": "Optional: what it emits if the source completes with no matching value. Without it, it throws <code>EmptyError</code>."
+        }
+      ],
       "example": "<p>In this example, we force it to not find any value in order to see the default value.</p>"
     },
     "sample": {
       "title": "sample",
       "description": "<p>The <b>sample</b> operator in RxJS is used to <b>take the last value</b> emitted by an observable at <b>specific moments</b> defined by another observable that acts as a 'time source'.</p>",
+      "params": [
+        {
+          "name": "notifier",
+          "type": "ObservableInput",
+          "default": "—",
+          "description": "Each time it emits, the latest source value goes through (if there is a new one since last time)."
+        }
+      ],
       "example": "<p>The source emits one number per second and, every 5 seconds, sample takes the last one emitted so far: 4, 9, 14… The source starts at 0.5 seconds so that no value matches the exact moment of a sample.</p>"
     },
     "sampleTime": {
       "title": "sampleTime",
       "description": "<p>The <b>sampleTime</b> operator in RxJS is used to <b>take the last value</b> emitted by an observable at <b>fixed time intervals</b>. Each time the specified time period passes, the operator emits the last value produced up to that moment.</p>",
+      "params": [
+        {
+          "name": "period",
+          "type": "number",
+          "default": "—",
+          "description": "Every how many milliseconds the latest value goes through (if there is a new one)."
+        },
+        {
+          "name": "scheduler",
+          "type": "SchedulerLike",
+          "default": "asyncScheduler",
+          "description": "The clock it measures time with. Changed in tests with virtual time."
+        }
+      ],
       "example": "<p>Every 3 seconds, sampleTime takes the last value emitted by the source: 2, 5, 8… The source starts at 0.5 seconds so that no value matches the exact moment of a sample.</p>"
     },
     "single": {
       "title": "single",
       "description": "<p>The <b>single</b> operator in RxJS is used to <b>ensure</b> that an observable emits <b>only one value</b>, and that value <b>must meet a specific condition</b> (if defined). If the observable emits more than one value or none at all, an <b>error will be thrown</b>.</p>",
+      "params": [
+        {
+          "name": "predicate",
+          "type": "(value, index, source) => boolean",
+          "default": "—",
+          "description": "Optional: the condition exactly one value must meet. If several meet it, it throws <code>SequenceError</code>; if none, <code>NotFoundError</code> (or <code>EmptyError</code> if the source emits nothing)."
+        }
+      ],
       "example": "<p>In obs1$ only 5 meets the condition, so it is emitted. In obs2$ both 4 and 5 meet it, so single throws an error.</p>"
     },
     "skip": {
       "title": "skip",
       "description": "<p>The <b>skip</b> operator in RxJS is a tool used to <b>ignore a certain number of initial values</b> emitted by an observable. After 'skipping' these values, it starts passing the subsequent values that are emitted.</p>",
+      "params": [
+        {
+          "name": "count",
+          "type": "number",
+          "default": "—",
+          "description": "How many values it drops from the start."
+        }
+      ],
       "example": "<p>The first 2 values (1 and 2) are skipped, and 3 and 4 are emitted.</p>"
     },
     "skipLast": {
       "title": "skipLast",
       "description": "<p>The <b>skipLast</b> operator in RxJS is very similar to skip, but instead of ignoring values at the beginning, it <b>ignores the last values emitted</b> by an observable. This means it allows all values to pass except for the last <b>n</b>.</p>",
+      "params": [
+        {
+          "name": "skipCount",
+          "type": "number",
+          "default": "—",
+          "description": "How many values it drops from the end. To know them, it holds each value back until that many more arrive."
+        }
+      ],
       "example": "<p>skipLast(2) holds each value back until 2 more arrive behind it: 1 is emitted when 3 arrives and 2 when 4 arrives. When the source completes, 3 and 4 turn out to be the last ones and are discarded.</p>"
     },
     "skipUntil": {
       "title": "skipUntil",
       "description": "<p>The <b>skipUntil</b> operator in RxJS is used to <b>ignore values emitted by an observable</b> until <b>another observable emits a value</b>. At that point, it starts allowing the values from the original observable to pass through.</p>",
+      "params": [
+        {
+          "name": "notifier",
+          "type": "ObservableInput",
+          "default": "—",
+          "description": "Values are dropped until this observable emits; from then on all of them go through."
+        }
+      ],
       "example": "<p>The values of the interval are ignored until the second interval emits for the first time, after 3 seconds. From then on all of them are emitted: 2, 3, 4…</p>"
     },
     "skipWhile": {
       "title": "skipWhile",
       "description": "<p>The <b>skipWhile</b> operator in RxJS is used to <b>ignore values emitted by an observable while a condition is met</b>. As soon as the condition is no longer met, it starts passing the values emitted by the observable.</p>",
+      "params": [
+        {
+          "name": "predicate",
+          "type": "(value, index) => boolean",
+          "default": "—",
+          "description": "Values are dropped while it holds. From the first one that does not, that one and all the following go through."
+        }
+      ],
       "example": "<p>Values are ignored while they are less than 5. From 5 onwards, all of them are emitted.</p>"
     },
     "take": {
       "title": "take",
       "description": "<p>The <b>take</b> operator in RxJS is used to <b>limit the number of values</b> that an observable can emit. Once the observable has emitted the <b>specified</b> number of values, it completes automatically.</p>",
+      "params": [
+        {
+          "name": "count",
+          "type": "number",
+          "default": "—",
+          "description": "How many values go through before it completes (and cancels the source)."
+        }
+      ],
       "example": "<p>Only the first 5 values of the interval (0 to 4) are taken, and then the observable completes.</p>"
     },
     "takeLast": {
       "title": "takeLast",
       "description": "<p>The <b>takeLast</b> operator in RxJS is used to take the <b>last n emitted values</b> from an observable, after the observable has completed.</p>",
+      "params": [
+        {
+          "name": "count",
+          "type": "number",
+          "default": "—",
+          "description": "How many values from the end it emits, all at once when the source completes."
+        }
+      ],
       "example": "<p>When the observable completes, takeLast(2) emits its last two values: 3 and 4.</p>"
     },
     "takeUntil": {
       "title": "takeUntil",
       "description": "<p>The <b>takeUntil</b> operator in RxJS is used to take values emitted by an observable <b>until another observable emits a value</b>. When that <b>other observable emits</b>, the flow of the <b>original observable completes</b>, meaning it stops emitting more values.</p>",
+      "params": [
+        {
+          "name": "notifier",
+          "type": "ObservableInput",
+          "default": "—",
+          "description": "When it emits, it completes (and cancels the source). It goes at the end of the <code>pipe</code>."
+        }
+      ],
       "example": "<p>The values of the interval are emitted until the second interval emits, after 3 seconds. At that moment the observable completes.</p>"
     },
     "takeWhile": {
       "title": "takeWhile",
       "description": "<p>The <b>takeWhile</b> operator in RxJS is used to take values emitted by an observable <b>while a condition is met</b>. When the condition <b>is no longer met</b>, the <b>observable completes</b> and stops emitting more values.</p>",
+      "params": [
+        {
+          "name": "predicate",
+          "type": "(value, index) => boolean",
+          "default": "—",
+          "description": "Values go through while it holds. At the first one that does not, it completes."
+        },
+        {
+          "name": "inclusive",
+          "type": "boolean",
+          "default": "false",
+          "description": "With <code>true</code> it also emits the value that failed it before completing."
+        }
+      ],
       "example": "<p>Values are emitted while they are less than 5. When 5 arrives, the condition fails and the observable completes.</p>"
     },
     "throttle": {
       "title": "throttle",
       "description": "<p>The <b>throttle</b> operator in RxJS is used to <b>limit the emission frequency</b> of an observable, ensuring that only <b>one value is emitted within a specified time interval</b>, and any values that arrive before the interval passes are ignored.</p>",
+      "params": [
+        {
+          "name": "durationSelector",
+          "type": "(value) => ObservableInput",
+          "default": "—",
+          "description": "After a value goes through, the following ones are ignored until this observable emits."
+        },
+        {
+          "name": "config",
+          "type": "{ leading?, trailing? }",
+          "default": "{ leading: true, trailing: false }",
+          "description": "<code>leading</code>: emit the first value of the silence. <code>trailing</code>: emit the last one when the silence ends."
+        }
+      ],
       "example": "<p>In this example, click the button several times quickly: the first click is accepted and the following ones are ignored for 2 seconds.</p>"
     },
     "throttleTime": {
       "title": "throttleTime",
       "description": "<p>The <b>throttleTime</b> operator in RxJS is used to <b>limit the emission frequency</b> of an observable, in a <b>similar way to throttle</b>, but in a more <b>simplified</b> manner. With throttleTime, <b>you can specify a time interval</b> during which only one emission will be allowed, ignoring all intermediate emissions.</p>",
+      "params": [
+        {
+          "name": "duration",
+          "type": "number",
+          "default": "—",
+          "description": "Milliseconds it ignores values for after letting one through."
+        },
+        {
+          "name": "scheduler",
+          "type": "SchedulerLike",
+          "default": "asyncScheduler",
+          "description": "The clock it measures time with. Changed in tests with virtual time."
+        },
+        {
+          "name": "config",
+          "type": "{ leading?, trailing? }",
+          "default": "{ leading: true, trailing: false }",
+          "description": "<code>leading</code>: emit the first value of the silence. <code>trailing</code>: emit the last one when the silence ends."
+        }
+      ],
       "example": "<p>In this example, click the button several times quickly: the first click is accepted and the following ones are ignored for 2 seconds.</p>"
     }
   },
@@ -491,21 +1381,59 @@
     "count": {
       "title": "count",
       "description": "<p>The <b>count</b> operator in RxJS is used to count the <b>number of values</b> emitted by an observable <b>that meet a specific condition</b>. If no condition is provided, it counts all emitted values.</p>",
+      "params": [
+        {
+          "name": "predicate",
+          "type": "(value, index) => boolean",
+          "default": "—",
+          "description": "Optional: only the values that meet it are counted. Without it, all of them are."
+        }
+      ],
       "example": "<p>count counts how many values are greater than 3 (4 and 5), so it emits 2.</p>"
     },
     "max": {
       "title": "max",
       "description": "<p>The <b>max</b> operator in RxJS is used to find the <b>maximum value</b> emitted by an observable. This operator compares all emitted values and returns the highest one.</p>",
+      "params": [
+        {
+          "name": "comparer",
+          "type": "(x, y) => number",
+          "default": "—",
+          "description": "Optional: how two values are ordered (positive if <code>x</code> is greater). Without it they are compared with <code>&gt;</code>, so objects need it."
+        }
+      ],
       "example": "<p>max emits 5, the highest value, when the observable completes.</p>"
     },
     "min": {
       "title": "min",
       "description": "<p>The <b>min</b> operator waits for the source to <b>complete</b> and then emits a <b>single value</b>: the smallest one it has seen. Until the source completes it emits nothing, so it does not work on infinite streams such as interval or fromEvent unless you limit them first with take, takeUntil or similar.</p><p>Without arguments it compares numbers with <b>&lt;</b>. You can pass a <b>comparator function</b> <b>(a, b) =&gt; number</b>, like the one used by Array.prototype.sort, to find the minimum of <b>objects</b> by any property: the cheapest product, the oldest date, the shortest name. When several values tie, min keeps the <b>last</b> of them (max does the same).</p><p>If the source completes <b>without emitting</b>, min completes without emitting either. Under the hood it is a <b>reduce</b> that keeps the lowest value, so if you also need the running minimum after every value, use <b>scan</b> with the same comparison instead.</p>",
+      "params": [
+        {
+          "name": "comparer",
+          "type": "(x, y) => number",
+          "default": "—",
+          "description": "Optional: how two values are ordered (negative if <code>x</code> is smaller). Without it they are compared with <code>&lt;</code>, so objects need it."
+        }
+      ],
       "example": "<p>The source emits four products. min compares them by price with the comparator and, when the source completes, emits only the cheapest one: the USB cable at 7 €.</p>"
     },
     "reduce": {
       "title": "reduce",
       "description": "<p>The <b>reduce</b> operator in RxJS is used to <b>accumulate the values emitted</b> by an observable, similar to how reduce works in JavaScript arrays. It takes all the emitted values and combines them into a single final value.</p>",
+      "params": [
+        {
+          "name": "accumulator",
+          "type": "(acc, value, index) => A",
+          "default": "—",
+          "description": "Combines what has been accumulated with each value. It emits only the final result, when the source completes."
+        },
+        {
+          "name": "seed",
+          "type": "A",
+          "default": "—",
+          "description": "Optional: the starting value of the accumulation. Without it, the first source value is used."
+        }
+      ],
       "example": "<p>reduce adds up all the values starting from 0 and emits the total, 15, only when the observable completes.</p>"
     }
   },
@@ -516,31 +1444,135 @@
     "connect": {
       "title": "connect",
       "description": "<p>The <b>connect</b> operator shares a <b>single subscription</b> to the source inside a function you provide. That function receives a <b>multicast observable</b> that you can subscribe to as many times as you need, and the source only starts once all of those subscriptions are in place, so <b>no value is lost</b>. It is the modern replacement for <b>multicast</b> and <b>publish</b> when the sharing is only needed inside the pipe.</p>",
+      "params": [
+        {
+          "name": "selector",
+          "type": "(shared) => ObservableInput",
+          "default": "—",
+          "description": "Receives the shared source and returns the resulting observable. The source is subscribed once, after it is set up."
+        },
+        {
+          "name": "config",
+          "type": "{ connector }",
+          "default": "{ connector: () => new Subject() }",
+          "description": "Optional: <code>connector</code> creates the Subject that hands out the values (for example, a <code>ReplaySubject</code>)."
+        }
+      ],
       "example": "<p>In this example, the source is used twice, but the <b>tap</b> runs only once per value.</p>"
     },
     "share": {
       "title": "share",
       "description": "<p>The <b>share</b> operator in RxJS is a form of multicast that allows a <b>single data stream</b> emitted by an observable to be shared among multiple subscribers, without each subscriber <b>receiving its own emissions</b>. This prevents the observable from being executed <b>more than once</b>, optimizing performance.</p>",
+      "paramsNote": "Everything goes in an optional object: <code>share({ connector, resetOnError, resetOnComplete, resetOnRefCountZero })</code>. The <code>reset…</code> options also take a function returning an observable: it resets when that emits.",
+      "params": [
+        {
+          "name": "connector",
+          "type": "() => SubjectLike",
+          "default": "() => new Subject()",
+          "description": "Creates the Subject that hands out the values. With a <code>ReplaySubject</code> late subscribers get the latest ones."
+        },
+        {
+          "name": "resetOnError",
+          "type": "boolean | (error) => ObservableInput",
+          "default": "true",
+          "description": "Whether it starts over after an error (the source can be subscribed again)."
+        },
+        {
+          "name": "resetOnComplete",
+          "type": "boolean | () => ObservableInput",
+          "default": "true",
+          "description": "Whether it starts over after the source completes."
+        },
+        {
+          "name": "resetOnRefCountZero",
+          "type": "boolean | () => ObservableInput",
+          "default": "true",
+          "description": "Whether it cancels the source and starts over when every subscriber has left."
+        }
+      ],
       "example": "<p>The second subscriber arrives at 5.5 seconds and shares the same execution: it does not receive the previous values and starts with the next one, 5.</p>"
     },
     "shareReplay": {
       "title": "shareReplay",
       "description": "<p>The <b>shareReplay</b> operator in RxJS is similar to the <b>share</b> operator, but with a key difference: <b>it caches the last emitted values from the observable and replays them to new subscribers</b>. It is useful when you want new subscribers to receive the latest emitted values without re-executing the entire data flow.</p>",
+      "paramsNote": "<p>It can be called in two ways: with plain values, <code>shareReplay(bufferSize, windowTime, scheduler)</code>, or with a config object, <code>shareReplay({ bufferSize, windowTime, refCount, scheduler })</code>. Only the object form takes <code>refCount</code>, and there it is required.</p>",
+      "params": [
+        {
+          "name": "bufferSize",
+          "type": "number",
+          "default": "Infinity",
+          "description": "How many of the latest values it keeps to replay to late subscribers. Left out, it keeps them all."
+        },
+        {
+          "name": "windowTime",
+          "type": "number",
+          "default": "Infinity",
+          "description": "How many milliseconds each value stays stored: after that it is no longer replayed to new subscribers."
+        },
+        {
+          "name": "refCount",
+          "type": "boolean",
+          "default": "false",
+          "description": "With <code>true</code>, once every subscriber has left it unsubscribes from the source and drops what it stored. With <code>false</code> the source keeps running with nobody listening: if it never ends by itself (an <code>interval</code>, a websocket…), that is a memory leak."
+        },
+        {
+          "name": "scheduler",
+          "type": "SchedulerLike",
+          "default": "—",
+          "description": "The clock <code>windowTime</code> is measured with. Rarely needed: it is used in tests with virtual time."
+        }
+      ],
       "example": "<p>The second subscriber arrives at 5.5 seconds and first receives the last 3 stored values (2, 3 and 4). Then it continues with the shared execution.</p>"
     },
     "connectable": {
       "title": "connectable",
       "description": "<p>The <b>connectable</b> function creates an observable that <b>does not start emitting until you call connect()</b>, sharing a single execution among all its subscribers. It is the modern replacement for <b>publish</b>, <b>multicast</b> and <b>ConnectableObservable</b>.</p>",
+      "params": [
+        {
+          "name": "source",
+          "type": "ObservableInput",
+          "default": "—",
+          "description": "The source being shared. It is not subscribed until <code>connect()</code> is called."
+        },
+        {
+          "name": "config",
+          "type": "{ connector, resetOnDisconnect? }",
+          "default": "{ connector: () => new Subject(), resetOnDisconnect: true }",
+          "description": "Optional: <code>connector</code> creates the Subject that hands out the values; <code>resetOnDisconnect</code> creates a new one on disconnect."
+        }
+      ],
       "example": "<p>In this example, both subscribers are ready, but nothing is emitted until we connect 2 seconds later.</p>"
     },
     "multicast": {
       "title": "multicast",
       "description": "<p>The <b>multicast</b> operator shares a single execution of the source through a <b>Subject</b> that you provide, returning a <b>ConnectableObservable</b> that starts when you call <b>connect()</b>. It is <b>deprecated</b> in favour of <b>connectable</b> and <b>share</b>.</p>",
+      "params": [
+        {
+          "name": "subjectOrSubjectFactory",
+          "type": "Subject | () => Subject",
+          "default": "—",
+          "description": "The Subject that hands out the values, or a function that creates it."
+        },
+        {
+          "name": "selector",
+          "type": "(shared) => ObservableInput",
+          "default": "—",
+          "description": "Optional: uses the shared source inside this function instead of returning a <code>ConnectableObservable</code>."
+        }
+      ],
       "example": "<p>In this example, the <b>tap</b> runs only once per value although there are two subscribers.</p>"
     },
     "publishBehavior": {
       "title": "publishBehavior",
       "description": "<p>The <b>publishBehavior</b> operator is like multicast with a <b>BehaviorSubject</b>: it needs an <b>initial value</b> and new subscribers receive the <b>latest emitted value</b> immediately. It is <b>deprecated</b> in favour of <b>connectable</b> with a BehaviorSubject.</p>",
+      "params": [
+        {
+          "name": "initialValue",
+          "type": "T",
+          "default": "—",
+          "description": "The value subscribers get until the source emits."
+        }
+      ],
       "example": "<p>Subscriber A receives the initial value -1 straight away. Subscriber B arrives 1.5 seconds later and immediately receives the latest value, 0, before continuing with the following ones.</p>"
     },
     "publishLast": {
@@ -551,6 +1583,32 @@
     "publishReplay": {
       "title": "publishReplay",
       "description": "<p>The <b>publishReplay</b> operator is like multicast with a <b>ReplaySubject</b>: it shares the source and <b>replays the last N values</b> to late subscribers. It is <b>deprecated</b> in favour of <b>shareReplay</b> or <b>connectable</b>.</p>",
+      "params": [
+        {
+          "name": "bufferSize",
+          "type": "number",
+          "default": "Infinity",
+          "description": "How many of the latest values it keeps for late subscribers."
+        },
+        {
+          "name": "windowTime",
+          "type": "number",
+          "default": "Infinity",
+          "description": "How many milliseconds each value stays stored."
+        },
+        {
+          "name": "selector",
+          "type": "(shared) => ObservableInput",
+          "default": "—",
+          "description": "Optional: uses the shared source inside this function."
+        },
+        {
+          "name": "timestampProvider",
+          "type": "TimestampProvider",
+          "default": "Date",
+          "description": "Where it reads the time from to measure <code>windowTime</code>."
+        }
+      ],
       "example": "<p>Subscriber B arrives at 3.5 seconds and first receives the last 2 values replayed (1 and 2). Then it continues with the rest, like A.</p>"
     },
     "refCount": {
@@ -561,6 +1619,14 @@
     "publish": {
       "title": "publish",
       "description": "<p>The <b>publish</b> operator turns an observable into a <b>ConnectableObservable</b>: it shares a single execution among its subscribers through a Subject and <b>does not start emitting until you call connect()</b>. It is <b>deprecated</b> in favour of <b>connectable</b> and <b>share</b>.</p>",
+      "params": [
+        {
+          "name": "selector",
+          "type": "(shared) => ObservableInput",
+          "default": "—",
+          "description": "Optional: uses the shared source inside this function instead of returning a <code>ConnectableObservable</code>."
+        }
+      ],
       "example": "<p>In this example, the interval only starts when we press the button.</p>"
     }
   },
@@ -571,66 +1637,243 @@
     "buffer": {
       "title": "buffer",
       "description": "<p>The <b>buffer</b> operator in RxJS collects emissions from a source observable into an array and delivers them together when another observable, known as the <b>trigger</b>, emits a value. It is useful for grouping values over time intervals or in response to events.</p>",
+      "params": [
+        {
+          "name": "closingNotifier",
+          "type": "ObservableInput",
+          "default": "—",
+          "description": "Each time it emits, the values stored since last time are released as an array."
+        }
+      ],
       "example": "<p>In this example, we count the clicks made on a button every 3 seconds.</p>"
     },
     "bufferCount": {
       "title": "bufferCount",
       "description": "<p>The <b>bufferCount</b> operator in RxJS is used to group emissions from an observable into 'buffers' or <b>fixed-size</b> batches and emit them as an array.</p>",
+      "params": [
+        {
+          "name": "bufferSize",
+          "type": "number",
+          "default": "—",
+          "description": "How many values each array holds."
+        },
+        {
+          "name": "startBufferEvery",
+          "type": "number | null",
+          "default": "null",
+          "description": "Every how many values a new array starts. With <code>null</code> it equals <code>bufferSize</code> (back-to-back arrays, no overlap)."
+        }
+      ],
       "example": "<p>In this example, we will emit the array after making 5 clicks.</p>"
     },
     "bufferTime": {
       "title": "bufferTime",
       "description": "<p>The <b>bufferTime</b> operator in RxJS groups the emissions of an observable over a <b>fixed period of time</b> and emits them together as an array.</p>",
+      "params": [
+        {
+          "name": "bufferTimeSpan",
+          "type": "number",
+          "default": "—",
+          "description": "Milliseconds each array lasts before it is released."
+        },
+        {
+          "name": "bufferCreationInterval",
+          "type": "number | null",
+          "default": "null",
+          "description": "Every how many milliseconds a new array starts. With <code>null</code>, when the previous one is released."
+        },
+        {
+          "name": "maxBufferSize",
+          "type": "number",
+          "default": "Infinity",
+          "description": "If an array reaches this size, it is released early."
+        },
+        {
+          "name": "scheduler",
+          "type": "SchedulerLike",
+          "default": "asyncScheduler",
+          "description": "The clock it measures time with. Changed in tests with virtual time."
+        }
+      ],
       "example": "<p>In this example, every 3 seconds we display the array with the values the source emitted in that time: [0, 1, 2], [3, 4, 5]…</p>"
     },
     "bufferWhen": {
       "title": "bufferWhen",
       "description": "<p>The <b>bufferWhen</b> operator in RxJS allows you to collect values emitted by a source observable into 'buffers' (arrays) and emit those buffers when <b>a condition is met</b>. The condition for closing each buffer is defined by a function that returns an observable. When this observable emits a value, the buffer is closed, and a new one begins.</p>",
+      "params": [
+        {
+          "name": "closingSelector",
+          "type": "() => ObservableInput",
+          "default": "—",
+          "description": "Called when each array opens; when the observable it returns emits, the array is released and another opens."
+        }
+      ],
       "example": "<p>The interval collects its values in a buffer. Each click emits that buffer as an array and starts a new one, so you see the values emitted since the previous click. The interval counts from 0 when you press Run, and if you click twice within a second you get an empty array.</p>"
     },
     "concatMap": {
       "title": "concatMap",
       "description": "<p>The <b>concatMap</b> operator in RxJS is used to queue up observables one after another, ensuring they run in sequence. When concatMap receives a value, it maps that value to a new observable (like a network request or a timer) and waits for it to complete before moving to the next one.</p>",
+      "params": [
+        {
+          "name": "project",
+          "type": "(value, index) => ObservableInput",
+          "default": "—",
+          "description": "Turns each value (and its position) into an inner observable. They are listened to one at a time, in order: the next waits for the previous one to complete."
+        }
+      ],
       "example": "<p>Each click becomes an interval that counts from 0 to 2. If you click several times quickly, concatMap queues them: the console shows the count of each click whole and in order, without mixing it with the next one.</p>"
     },
     "exhaustMap": {
       "title": "exhaustMap",
       "description": "<p>The <b>exhaustMap</b> operator in RxJS is used to handle <b>asynchronous data streams</b>, ensuring that <b>only one operation is processed at a time</b> and ignoring any new actions while the current operation is still in progress.</p>",
+      "params": [
+        {
+          "name": "project",
+          "type": "(value, index) => ObservableInput",
+          "default": "—",
+          "description": "Turns each value (and its position) into an inner observable. While one is still active, new source values are ignored."
+        }
+      ],
       "example": "<p>Click the button several times quickly. The first click starts a request that takes 2 seconds, and the clicks made in the meantime are ignored: they appear in the console but get no response. Once the request finishes, the next click starts a new one.</p>"
     },
     "expand": {
       "title": "expand",
       "description": "<p>The <b>expand</b> operator in RxJS is used to generate a stream of values <b>recursively</b>, meaning it allows each emitted value to <b>generate new values</b> based on a defined logic.</p>",
+      "params": [
+        {
+          "name": "project",
+          "type": "(value, index) => ObservableInput",
+          "default": "—",
+          "description": "Applied to each value, including the ones it emits itself, recursively. To stop it, return <code>EMPTY</code>."
+        },
+        {
+          "name": "concurrent",
+          "type": "number",
+          "default": "Infinity",
+          "description": "How many inner observables are listened to at once. The rest wait their turn."
+        }
+      ],
       "example": "<p>In this example, every emitted value produces another one by adding 10. As expand calls itself forever, take(5) cuts it after 5 values: 1, 11, 21, 31 and 41.</p>"
     },
     "groupBy": {
       "title": "groupBy",
       "description": "<p>The <b>groupBy</b> operator in RxJS is used to group elements emitted by an observable <b>based on a key</b> that you define. Think of it as a way to separate a data stream into different 'boxes' based on certain characteristics.</p>",
+      "paramsNote": "The options go in an object: <code>groupBy(key, { element, duration, connector })</code>.",
+      "params": [
+        {
+          "name": "key",
+          "type": "(value) => K",
+          "default": "—",
+          "description": "Computes the key of each value: values with the same key go to the same group."
+        },
+        {
+          "name": "element",
+          "type": "(value) => E",
+          "default": "value => value",
+          "description": "Optional: what is emitted inside the group for each value."
+        },
+        {
+          "name": "duration",
+          "type": "(group) => ObservableInput",
+          "default": "—",
+          "description": "Optional: when it emits, the group completes (and a new one is created if that key comes again)."
+        },
+        {
+          "name": "connector",
+          "type": "() => SubjectLike",
+          "default": "() => new Subject()",
+          "description": "Optional: creates the Subject of each group."
+        }
+      ],
       "example": "<p>In this example, we group the species into different arrays, through a mergeMap and a toArray.</p>"
     },
     "map": {
       "title": "map",
       "description": "<p>The <b>map</b> operator in RxJS applies a function to each value emitted by an observable and returns an observable that emits the transformed values.</p>",
+      "params": [
+        {
+          "name": "project",
+          "type": "(value, index) => R",
+          "default": "—",
+          "description": "Turns each value (and its position) into the value that is emitted."
+        }
+      ],
       "example": "<p>In this example, we transform the user's name using the map operator and use the array's map method to update the name of each item within it.</p>"
     },
     "mapTo": {
       "title": "mapTo",
       "description": "<p>The <b>mapTo</b> operator replaces <b>every value</b> emitted by the source with the <b>same constant value</b>. It does not look at the incoming value: it only cares about <b>when</b> the source emits, which makes it handy to turn events (clicks, ticks, messages) into a fixed signal such as <b>1</b>, <b>true</b> or an action name.</p><p>The key difference with <b>map</b> is that the argument of mapTo is <b>evaluated only once</b>, when the pipe is created. <b>mapTo(new Date())</b> emits the very same date forever, whereas <b>map(() =&gt; new Date())</b> creates a new one for each value. The same happens with objects: every emission shares the same reference.</p><p>mapTo is <b>deprecated</b> since RxJS 7 and will be removed in version 8. Replace <b>mapTo(x)</b> with <b>map(() =&gt; x)</b>: it behaves the same for constants and makes it explicit when the value has to be recalculated.</p>",
+      "params": [
+        {
+          "name": "value",
+          "type": "R",
+          "default": "—",
+          "description": "The fixed value it emits for each source value."
+        }
+      ],
       "example": "<p>Both subscriptions receive three ticks, one per second. mapTo prints the same time three times because now() ran only once, when the pipe was built; map calls now() on every tick and prints a different time each second.</p>"
     },
     "mergeMap": {
       "title": "mergeMap",
       "description": "<p>The <b>mergeMap</b> operator in RxJS is used to transform the values emitted by an observable into other observables and then <b>'flattens'</b> or combines all those emissions into a single data stream. This is useful when you want to perform multiple asynchronous operations at the same time and combine their results as they arrive.</p>",
+      "params": [
+        {
+          "name": "project",
+          "type": "(value, index) => ObservableInput",
+          "default": "—",
+          "description": "Turns each value (and its position) into an inner observable. All of them are listened to at once and their values are mixed."
+        },
+        {
+          "name": "concurrent",
+          "type": "number",
+          "default": "Infinity",
+          "description": "How many inner observables are listened to at once. The rest wait their turn."
+        }
+      ],
       "example": "<p>In this example, we launch three simulated requests with different durations. All of them run at the same time, so the responses arrive in the order they finish (2, 3, 1), not in the order they were requested.</p>"
     },
     "mergeMapTo": {
       "title": "mergeMapTo",
       "description": "<p>The <b>mergeMapTo</b> operator in RxJS is used to replace each value emitted by an observable with a different observable that you specify, and it then 'flattens' all the results into a single output stream.</p>",
+      "params": [
+        {
+          "name": "innerObservable",
+          "type": "ObservableInput",
+          "default": "—",
+          "description": "The observable it subscribes to for each source value."
+        },
+        {
+          "name": "concurrent",
+          "type": "number",
+          "default": "Infinity",
+          "description": "How many inner observables are listened to at once. The rest wait their turn."
+        }
+      ],
       "example": "<p>In this example, each ping is answered with the same pong observable. <b>Unlike mergeMap</b>, the emitted value is not used, and the pongs overlap because mergeMapTo does not wait for the previous one to finish.</p>"
     },
     "mergeScan": {
       "title": "mergeScan",
       "description": "<p>The RxJS <b>mergeScan</b> operator is like a combination of <b>scan</b> and <b>mergeMap</b>: it keeps an accumulator, like scan, but the accumulator function returns an observable, and every value that observable emits becomes the new accumulated value and is emitted. It is used when the accumulated state is calculated asynchronously, for example with an HTTP request for each value.</p>",
+      "params": [
+        {
+          "name": "accumulator",
+          "type": "(acc, value, index) => ObservableInput",
+          "default": "—",
+          "description": "Combines what has been accumulated with each value and returns an observable; what it emits becomes the new accumulation."
+        },
+        {
+          "name": "seed",
+          "type": "R",
+          "default": "—",
+          "description": "The starting value of the accumulation."
+        },
+        {
+          "name": "concurrent",
+          "type": "number",
+          "default": "Infinity",
+          "description": "How many inner observables are listened to at once. The rest wait their turn."
+        }
+      ],
       "example": "<p>In this example, we cumulatively sum the numbers from the observable, so each total is emitted: 1, 11 and 31.</p>"
     },
     "pairwise": {
@@ -641,66 +1884,224 @@
     "partition": {
       "title": "partition",
       "description": "<p>The RxJS <b>partition</b> operator is a simple way to split a stream of data (observable) into two parts based on a condition. Essentially, it separates the emitted values into two different observables:</p><p>- <b>One observable</b> for the values that meet the condition.</p><p>- <b>Another observable</b> for the values that do not meet the condition.</p>",
+      "params": [
+        {
+          "name": "source",
+          "type": "ObservableInput",
+          "default": "—",
+          "description": "The source being split."
+        },
+        {
+          "name": "predicate",
+          "type": "(value, index) => boolean",
+          "default": "—",
+          "description": "It returns two observables: the first with the values that meet it and the second with the rest."
+        }
+      ],
       "example": "<p>In this example, we group the animals into two categories, those that are cats and those that are not.</p>"
     },
     "pluck": {
       "title": "pluck",
       "description": "<p>The RxJS <b>pluck</b> operator is a simple way to extract a specific value from an object emitted by an observable. Essentially, it works like directly accessing a property by its <b>name</b>, but within the context of a data stream.</p>",
+      "params": [
+        {
+          "name": "...properties",
+          "type": "string[]",
+          "default": "—",
+          "description": "The property path read from each value: <code>pluck('a', 'b')</code> emits <code>value.a.b</code>."
+        }
+      ],
       "example": "<p>In this example, we will log the names of the animals from our observable to the console.</p>"
     },
     "scan": {
       "title": "scan",
       "description": "<p>The <b>scan</b> operator in RxJS is very similar to the <b>reduce function of arrays</b>, but it applies to data streams. Essentially, it accumulates a value over time as new values arrive in the stream.</p>",
+      "params": [
+        {
+          "name": "accumulator",
+          "type": "(acc, value, index) => A",
+          "default": "—",
+          "description": "Combines what has been accumulated with each value and emits the result every time."
+        },
+        {
+          "name": "seed",
+          "type": "A",
+          "default": "—",
+          "description": "Optional: the starting value of the accumulation. Without it, the first source value is used."
+        }
+      ],
       "example": "<p>In this example, we cumulatively sum the values of the observable.</p>"
     },
     "switchMap": {
       "title": "switchMap",
       "description": "<p>The <b>switchMap</b> operator in RxJS is used to switch from one observable to a new one whenever a new value is emitted by the original observable. When this happens, switchMap <b>cancels (or 'unsubscribes' from)</b> the previous observable and only listens to the latest one.</p>",
+      "params": [
+        {
+          "name": "project",
+          "type": "(value, index) => ObservableInput",
+          "default": "—",
+          "description": "Turns each value (and its position) into an inner observable. Each new value cancels the previous inner observable."
+        }
+      ],
       "example": "<p>Each click becomes an interval that counts from 0. When you click again, switchMap cancels the previous interval and starts a new one: in the console you will see the count of the previous click stop.</p>"
     },
     "window": {
       "title": "window",
       "description": "<p>The RxJS <b>window</b> operator divides a data stream (observable) into <b>sub-observables</b>, called <b>'windows'</b>. Each window groups the elements emitted by the original stream according to a defined criterion and closes when a specific event occurs.</p>",
+      "params": [
+        {
+          "name": "windowBoundaries",
+          "type": "ObservableInput",
+          "default": "—",
+          "description": "Each time it emits, the current window closes and another opens."
+        }
+      ],
       "example": "<p>In this example, we group the numbers into 3-second windows: [0, 1, 2], [3, 4, 5]… The source starts at 0.5 seconds so that no value matches the exact moment a window closes.</p>"
     },
     "windowCount": {
       "title": "windowCount",
       "description": "<p>The RxJS <b>windowCount</b> operator divides a data stream (observable) into sub-observables (windows) based on a <b>fixed number</b> of emissions. In other words, each 'window' groups a specific number of emitted values.</p>",
+      "params": [
+        {
+          "name": "windowSize",
+          "type": "number",
+          "default": "—",
+          "description": "The most values each window holds."
+        },
+        {
+          "name": "startWindowEvery",
+          "type": "number",
+          "default": "0",
+          "description": "Every how many values a new window starts. With <code>0</code> it equals <code>windowSize</code>."
+        }
+      ],
       "example": "<p>A new window starts every 2 values and each one collects up to 3 values: [1, 2, 3], [3, 4, 5] and [5, 6]. The last window, [], opens after the sixth value, just when the source completes, so it closes empty.</p>"
     },
     "windowTime": {
       "title": "windowTime",
       "description": "<p>The RxJS <b>windowTime</b> operator divides a data stream (observable) into <b>'fixed-time windows'</b>. Each window is a sub-observable that groups the values emitted during a specific time interval.</p>",
+      "params": [
+        {
+          "name": "windowTimeSpan",
+          "type": "number",
+          "default": "—",
+          "description": "Milliseconds each window lasts."
+        },
+        {
+          "name": "windowCreationInterval",
+          "type": "number | null",
+          "default": "null",
+          "description": "Every how many milliseconds a new window starts. With <code>null</code>, when the previous one closes."
+        },
+        {
+          "name": "maxWindowSize",
+          "type": "number",
+          "default": "Infinity",
+          "description": "If a window reaches this many values, it closes early."
+        },
+        {
+          "name": "scheduler",
+          "type": "SchedulerLike",
+          "default": "asyncScheduler",
+          "description": "The clock it measures time with. Changed in tests with virtual time."
+        }
+      ],
       "example": "<p>In this example, we group the values emitted by the interval into 3-second windows: [0, 1, 2], [3, 4, 5]…</p>"
     },
     "windowWhen": {
       "title": "windowWhen",
       "description": "<p>The RxJS <b>windowWhen</b> operator divides a data stream (observable) into windows that <b>close and open</b> based on a custom criterion. You decide when a window should close and a new one should open using a function that generates observables.</p>",
+      "params": [
+        {
+          "name": "closingSelector",
+          "type": "() => ObservableInput",
+          "default": "—",
+          "description": "Called when each window opens; when the observable it returns emits, the window closes and another opens."
+        }
+      ],
       "example": "<p>In this example, each window closes 3 seconds after it opens and the next one opens straight away, so the values are grouped 3 by 3: [0, 1, 2], [3, 4, 5]…</p>"
     },
     "bufferToggle": {
       "title": "bufferToggle",
       "description": "<p>The <b>bufferToggle</b> operator in RxJS allows you to collect values emitted by an observable into buffers (arrays) and emit those buffers based on signals from other observables. It works by opening and closing buffers based on events triggered by <b>opening and closing</b> observables.</p>",
+      "params": [
+        {
+          "name": "openings",
+          "type": "ObservableInput",
+          "default": "—",
+          "description": "Each time it emits, a new array opens."
+        },
+        {
+          "name": "closingSelector",
+          "type": "(openValue) => ObservableInput",
+          "default": "—",
+          "description": "Receives the value that opened it; when the observable it returns emits, that array is released."
+        }
+      ],
       "example": "<p>Press 'Start' to open a buffer and 'Stop' to close it: you will see the values that the interval emitted in between. The interval counts from 0 when you press Run, so the numbers keep growing, and if you close the buffer before a second has passed you get an empty array. 'Stop' does nothing if there is no open buffer.</p>"
     },
     "windowToggle": {
       "title": "windowToggle",
       "description": "<p>The RxJS <b>windowToggle</b> operator divides a data stream (observable) into windows that open and close based on two observables:</p><p><b>- Opener (openings)</b>: An observable that indicates when to open a new window.</p><p><b>- Closer (closings)</b>: A function that generates an observable to decide when to close the window.</p>",
+      "params": [
+        {
+          "name": "openings",
+          "type": "ObservableInput",
+          "default": "—",
+          "description": "Each time it emits, a new window opens."
+        },
+        {
+          "name": "closingSelector",
+          "type": "(openValue) => ObservableInput",
+          "default": "—",
+          "description": "Receives the value that opened it; when the observable it returns emits, that window closes."
+        }
+      ],
       "example": "<p>In this example, we emit the values from the interval, opening a new window every 3 seconds and closing it after 2 seconds.</p>"
     },
     "concatMapTo": {
       "title": "concatMapTo",
       "description": "<p>The <b>concatMapTo</b> operator maps every value of the source to the <b>same inner observable</b> and subscribes to them <b>in order</b>, waiting for each one to complete. It is <b>deprecated</b>: use <b>concatMap(() => obs$)</b>.</p>",
+      "params": [
+        {
+          "name": "observable",
+          "type": "ObservableInput",
+          "default": "—",
+          "description": "The observable it subscribes to for each source value, one at a time."
+        }
+      ],
       "example": "<p>Each click queues the same count from 0 to 2. If you click several times quickly the counts do not mix: each one waits for the previous one to finish.</p>"
     },
     "switchMapTo": {
       "title": "switchMapTo",
       "description": "<p>The <b>switchMapTo</b> operator maps every value of the source to the <b>same inner observable</b>, <b>cancelling the previous one</b> each time. It is <b>deprecated</b>: use <b>switchMap(() => obs$)</b>.</p>",
+      "params": [
+        {
+          "name": "observable",
+          "type": "ObservableInput",
+          "default": "—",
+          "description": "The observable it subscribes to for each value, cancelling the previous one."
+        }
+      ],
       "example": "<p>Each click restarts the same interval from 0 and cancels the previous count, so if you keep clicking the count never gets far.</p>"
     },
     "switchScan": {
       "title": "switchScan",
       "description": "<p>The <b>switchScan</b> operator combines <b>scan</b> and <b>switchMap</b>: it keeps an <b>accumulator</b>, but the accumulator function returns an <b>observable</b>. If a new value arrives before that observable emits, the previous one is <b>cancelled</b> and the last accumulated value is used.</p>",
+      "params": [
+        {
+          "name": "accumulator",
+          "type": "(acc, value, index) => ObservableInput",
+          "default": "—",
+          "description": "As in <code>mergeScan</code>, but each new value cancels the previous inner observable."
+        },
+        {
+          "name": "seed",
+          "type": "R",
+          "default": "—",
+          "description": "The starting value of the accumulation."
+        }
+      ],
       "example": "<p>A value arrives every 400 ms (0 to 4). Odd values answer after 100 ms and even values after 600 ms, so an even one is cancelled when the next value arrives, except the last one. That is why only the totals 1 (0 + 1), 4 (1 + 3) and 8 (4 + 4) are emitted.</p>"
     }
   },
@@ -711,11 +2112,33 @@
     "delay": {
       "title": "delay",
       "description": "<p>The <b>delay</b> operator in RxJS is like a <b>'clock' that delays</b> the emissions of values from an Observable for a period of time that <b>you determine</b>.</p>",
+      "params": [
+        {
+          "name": "due",
+          "type": "number | Date",
+          "default": "—",
+          "description": "How long each value is delayed: milliseconds, or a date until which they are all held."
+        },
+        {
+          "name": "scheduler",
+          "type": "SchedulerLike",
+          "default": "asyncScheduler",
+          "description": "The clock it measures time with. Changed in tests with virtual time."
+        }
+      ],
       "example": "<p>The value is emitted 2 seconds after subscribing.</p>"
     },
     "delayWhen": {
       "title": "delayWhen",
       "description": "<p>The <b>delayWhen</b> operator in RxJS is like <b>delay</b>, but <b>more flexible</b>. Instead of delaying a value for a fixed time, it <b>allows delaying it using another Observable</b> to decide when it should be emitted.</p>",
+      "params": [
+        {
+          "name": "delayDurationSelector",
+          "type": "(value, index) => ObservableInput",
+          "default": "—",
+          "description": "For each value, returns an observable: the value goes out when that observable emits."
+        }
+      ],
       "example": "<p>Each value is delayed by its own timer: error waits 2 seconds and success does not wait, so success arrives first even though it was emitted second.</p>"
     },
     "dematerialize": {
@@ -726,6 +2149,14 @@
     "finalize": {
       "title": "finalize",
       "description": "<p>The <b>finalize</b> operator in RxJS is used to execute an <b>action when an Observable finishes</b>: when it completes, when it fails with an error or when the subscription is cancelled (unsubscribe). It acts like a 'cleaner' that ensures something happens at the end of the data flow, whatever happens.</p>",
+      "params": [
+        {
+          "name": "callback",
+          "type": "() => void",
+          "default": "—",
+          "description": "Called once when it completes, errors or is unsubscribed."
+        }
+      ],
       "example": "<p>After emitting 1, 2 and 3 the observable completes, and then the finalize callback runs.</p>"
     },
     "materialize": {
@@ -736,26 +2167,129 @@
     "repeat": {
       "title": "repeat",
       "description": "<p>The <b>repeat</b> operator in RxJS is used to <b>re-emit</b> an Observable after it has completed, <b>repeating its flow</b> the number of times you specify.</p>",
+      "paramsNote": "It is called with a number, <code>repeat(3)</code>, or with an object, <code>repeat({ count, delay })</code>.",
+      "params": [
+        {
+          "name": "count",
+          "type": "number",
+          "default": "Infinity",
+          "description": "How many times in total it subscribes to the source, each time it completes."
+        },
+        {
+          "name": "delay",
+          "type": "number | (count) => ObservableInput",
+          "default": "—",
+          "description": "How long to wait before repeating: milliseconds, or a function returning an observable (when it emits, it repeats; if it completes without emitting, it stops)."
+        }
+      ],
       "example": "<p>When of(1, 2, 3) completes, repeat(2) subscribes again, so the sequence is emitted twice.</p>"
     },
     "tap": {
       "title": "tap",
       "description": "<p>The <b>tap</b> operator in RxJS is very useful for <b>intercepting and observing</b> the emissions of an Observable without modifying its values. It's like a 'spy' that allows you to perform secondary actions (such as logging to the console) in the data flow, but without affecting the data passing through the Observable.</p>",
+      "paramsNote": "It takes a function, which receives each value, or an object with any of these fields.",
+      "params": [
+        {
+          "name": "next",
+          "type": "(value) => void",
+          "default": "—",
+          "description": "Called with each value."
+        },
+        {
+          "name": "error",
+          "type": "(err) => void",
+          "default": "—",
+          "description": "Called if there is an error."
+        },
+        {
+          "name": "complete",
+          "type": "() => void",
+          "default": "—",
+          "description": "Called on completion."
+        },
+        {
+          "name": "subscribe",
+          "type": "() => void",
+          "default": "—",
+          "description": "Called on subscription."
+        },
+        {
+          "name": "unsubscribe",
+          "type": "() => void",
+          "default": "—",
+          "description": "Called on unsubscribe (not on completion)."
+        },
+        {
+          "name": "finalize",
+          "type": "() => void",
+          "default": "—",
+          "description": "Called when it ends for any reason: completion, error or unsubscribe."
+        }
+      ],
       "example": "<p>tap logs each value as it passes, without changing it, and then the subscriber receives it.</p>"
     },
     "timeInterval": {
       "title": "timeInterval",
       "description": "<p>The <b>timeInterval</b> operator in RxJS is used to <b>measure the time elapsed between the emissions</b> of an Observable. It's like a clock that tells you how much time has passed between each emission of a value.</p>",
+      "params": [
+        {
+          "name": "scheduler",
+          "type": "SchedulerLike",
+          "default": "asyncScheduler",
+          "description": "The clock it measures the time between values with. It emits <code>{ value, interval }</code>."
+        }
+      ],
       "example": "<p>Each value comes with the milliseconds elapsed since the previous one, around 1000.</p>"
     },
     "timeout": {
       "title": "timeout",
       "description": "<p>The <b>timeout</b> operator in RxJS is used to <b>set a time limit on an Observable</b>. If the Observable <b>does not emit a value</b> within the specified time, it emits an <b>error or a default action</b>.</p>",
+      "paramsNote": "It is called with milliseconds, <code>timeout(5000)</code>, with a date, or with an object with these fields.",
+      "params": [
+        {
+          "name": "each",
+          "type": "number",
+          "default": "—",
+          "description": "Maximum milliseconds between one value and the next (and until the first one, if <code>first</code> is not given)."
+        },
+        {
+          "name": "first",
+          "type": "number | Date",
+          "default": "—",
+          "description": "How long to wait for the first value: milliseconds or a date."
+        },
+        {
+          "name": "with",
+          "type": "(info) => ObservableInput",
+          "default": "—",
+          "description": "What to do when time runs out: the observable to go on with. Without it, <code>TimeoutError</code> is thrown."
+        },
+        {
+          "name": "meta",
+          "type": "any",
+          "default": "—",
+          "description": "Data attached to the error or to <code>info</code>, to tell what failed."
+        },
+        {
+          "name": "scheduler",
+          "type": "SchedulerLike",
+          "default": "asyncScheduler",
+          "description": "The clock it measures time with. Changed in tests with virtual time."
+        }
+      ],
       "example": "<p>In this example, we create an observable using the <b>timer</b> operator, but since the <b>timeout</b> operator has a shorter time interval, we will force the error.</p>"
     },
     "timestamp": {
       "title": "timestamp",
       "description": "<p>The <b>timestamp</b> operator in RxJS is used to <b>add a timestamp to each value emitted</b> by an Observable. This timestamp indicates the exact moment (in milliseconds since the Unix epoch) when the value was emitted.</p>",
+      "params": [
+        {
+          "name": "timestampProvider",
+          "type": "TimestampProvider",
+          "default": "Date",
+          "description": "Where it reads the time of each value from. It emits <code>{ value, timestamp }</code>."
+        }
+      ],
       "example": "<p>Each value comes with the moment it was emitted, in milliseconds since 1970.</p>"
     },
     "toArray": {
@@ -766,21 +2300,77 @@
     "firstValueFrom": {
       "title": "firstValueFrom",
       "description": "<p>The <b>firstValueFrom</b> function converts an observable into a <b>Promise</b> that resolves with the <b>first emitted value</b> and then <b>unsubscribes</b>. If the observable completes without emitting, the promise rejects with an <b>EmptyError</b>. Together with <b>lastValueFrom</b>, it replaces the deprecated <b>toPromise()</b>: toPromise resolved with the last value, so its direct equivalent is lastValueFrom. It works great with <b>async/await</b>.</p>",
+      "params": [
+        {
+          "name": "source",
+          "type": "Observable",
+          "default": "—",
+          "description": "The observable it takes the first value from. It returns a promise and unsubscribes as soon as it has it."
+        },
+        {
+          "name": "config",
+          "type": "{ defaultValue }",
+          "default": "—",
+          "description": "Optional: the value it resolves with if it completes without emitting. Without it, the promise rejects with <code>EmptyError</code>."
+        }
+      ],
       "example": "<p>The promise resolves with the first value of the interval, after 1 second, and the interval is unsubscribed automatically.</p>"
     },
     "lastValueFrom": {
       "title": "lastValueFrom",
       "description": "<p>The <b>lastValueFrom</b> function converts an observable into a <b>Promise</b> that resolves with the <b>last value</b> once the observable <b>completes</b>. Be careful: if the observable never completes, the promise never resolves.</p>",
+      "params": [
+        {
+          "name": "source",
+          "type": "Observable",
+          "default": "—",
+          "description": "The observable it takes the last value from. The promise resolves when it completes: with one that never completes, it never resolves."
+        },
+        {
+          "name": "config",
+          "type": "{ defaultValue }",
+          "default": "—",
+          "description": "Optional: the value it resolves with if it completes without emitting. Without it, the promise rejects with <code>EmptyError</code>."
+        }
+      ],
       "example": "<p>The promise waits for the interval to emit its 4 values and complete, and resolves with the last one, 3.</p>"
     },
     "observeOn": {
       "title": "observeOn",
       "description": "<p>The <b>observeOn</b> operator <b>re-emits</b> every notification of the source <b>using a scheduler</b>. With <b>asyncScheduler</b>, values that would be delivered synchronously are delivered asynchronously, after the current code finishes.</p>",
+      "params": [
+        {
+          "name": "scheduler",
+          "type": "SchedulerLike",
+          "default": "—",
+          "description": "The scheduler values are re-emitted on (for example, <code>asyncScheduler</code> or <code>animationFrameScheduler</code>)."
+        },
+        {
+          "name": "delay",
+          "type": "number",
+          "default": "0",
+          "description": "Milliseconds of delay for each value."
+        }
+      ],
       "example": "<p>With asyncScheduler the values are delivered after the synchronous code, so the second message is printed before 1, 2 and 3.</p>"
     },
     "subscribeOn": {
       "title": "subscribeOn",
       "description": "<p>The <b>subscribeOn</b> operator controls <b>when the subscription</b> to the source happens, using a scheduler. Unlike observeOn, it affects the <b>moment of subscription</b>, not the delivery of each value.</p>",
+      "params": [
+        {
+          "name": "scheduler",
+          "type": "SchedulerLike",
+          "default": "—",
+          "description": "The scheduler the subscription to the source is made on."
+        },
+        {
+          "name": "delay",
+          "type": "number",
+          "default": "0",
+          "description": "Milliseconds the subscription is delayed."
+        }
+      ],
       "example": "<p>In this example, the <b>B</b> values are printed first because the subscription to <b>A</b> is delayed.</p>"
     }
   },
@@ -792,11 +2382,41 @@
     "behaviorSubject": {
       "title": "BehaviorSubject",
       "description": "<p>The <b>BehaviorSubject</b> is a special type of subject in RxJS that always has an <b>initial value</b> and also <b>remembers the last emitted value</b>. This means that any new subscriber automatically receives the most recent value, even if they subscribe after that value has been emitted.</p><p>We can access its content without needing to subscribe by using the <b>getValue</b> method.</p>",
+      "paramsNote": "These are the constructor arguments: <code>new BehaviorSubject(initialValue)</code>.",
+      "params": [
+        {
+          "name": "initialValue",
+          "type": "T",
+          "default": "—",
+          "description": "The current value until the first <code>next</code>. Whoever subscribes gets it right away."
+        }
+      ],
       "example": "<p>In this example, we create a <b>BehaviorSubject</b>, and its content is immediately propagated to all subscriptions (initial value). We also log its content to the console using the <b>getValue</b> method and then update its age using the <b>next</b> method, which <b>propagates the change</b>, allowing us to see the <b>new value in the subscription</b>.</p>"
     },
     "replaySubject": {
       "title": "ReplaySubject",
       "description": "<p>The <b>ReplaySubject</b> in RxJS is a type of Subject that <b>stores a history of emitted values</b> and, when a new subscriber joins, it replays all the values that have been emitted up until that point. You can configure how many previous values you want the ReplaySubject to remember.</p>",
+      "paramsNote": "These are the constructor arguments: <code>new ReplaySubject(bufferSize, windowTime)</code>.",
+      "params": [
+        {
+          "name": "bufferSize",
+          "type": "number",
+          "default": "Infinity",
+          "description": "How many of the latest values it keeps to replay to late subscribers."
+        },
+        {
+          "name": "windowTime",
+          "type": "number",
+          "default": "Infinity",
+          "description": "How many milliseconds each value stays stored."
+        },
+        {
+          "name": "timestampProvider",
+          "type": "TimestampProvider",
+          "default": "Date",
+          "description": "Where it reads the time from to measure <code>windowTime</code>. Changed in tests with virtual time."
+        }
+      ],
       "example": "<p>The interval sends its values, from 0 to 4, to the ReplaySubject, which stores the last 2. After 5.5 seconds we subscribe and immediately receive the stored values: 3 and 4.</p>"
     },
     "subject": {
@@ -962,6 +2582,13 @@
       "title": "Tools",
       "playground": "Playground",
       "mcp": "MCP for your AI assistant"
+    },
+    "params": {
+      "title": "Parameters",
+      "name": "Parameter",
+      "type": "Type",
+      "default": "Default",
+      "meaning": "What it does"
     }
   },
   "seo": {
@@ -1077,7 +2704,7 @@
       "find_operators": "Suggests the operators for a task described in natural language, with their pages and a runnable example.",
       "analyze_code": "Finds deprecated APIs and bugs in RxJS code, each one with its explanation, its fix and the page that explains it.",
       "playground_link": "Creates a link that opens the given code in the playground, with the marble diagrams of its operators.",
-      "get_operator": "Documentation of an operator: what it does, whether it is deprecated and what replaces it."
+      "get_operator": "Documentation of an operator: what it does, its parameters (type, default value and meaning), whether it is deprecated and what replaces it."
     },
     "privacyTitle": "Privacy",
     "privacyText": "The code you send is analyzed in memory and discarded: it is neither stored nor executed on the server. Playground links carry the code in the part of the URL after #, which browsers never send to the server.",

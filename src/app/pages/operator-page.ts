@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FLAT_ITEMS, getCategory } from '../content/catalog';
-import { CategoryKey, ExampleDef } from '../content/model';
+import { CategoryKey, ExampleDef, OperatorParam } from '../content/model';
 import { firstParagraph, stripHtml, truncate } from '../core/html';
 import { I18n } from '../core/i18n/i18n.service';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
@@ -39,6 +39,11 @@ export class OperatorPage {
   protected readonly item = computed(() => this.cat().items.find((i) => i.id === this.id())!);
   protected readonly key = computed(() => `${this.category()}.${this.id()}`);
   protected readonly isCode = computed(() => ['operators', 'subjects'].includes(this.cat().group));
+  /** What can be passed to it, with its default value and what it does (when it takes any). */
+  protected readonly params = computed(() => {
+    this.i18n.lang();
+    return this.i18n.value<OperatorParam[]>(`${this.key()}.params`) ?? [];
+  });
 
   private readonly position = computed(() =>
     FLAT_ITEMS.findIndex((e) => e.category.key === this.category() && e.item.id === this.id()),

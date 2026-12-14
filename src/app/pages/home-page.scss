@@ -20,6 +20,16 @@
   gap: 3rem;
   min-height: calc(100vh - var(--header-h) - 60px);
   padding: 3rem 0 2rem;
+  margin-bottom: 2rem;
+}
+
+/* The official RxJS logo, as a seal of the version: its dark magenta is lifted and given a
+   soft glow, or it gets lost on the dark page */
+.eyebrow__logo {
+  display: block;
+  width: 22px;
+  height: 22px;
+  filter: brightness(1.3) saturate(1.15) drop-shadow(0 0 6px rgba(242, 153, 251, 0.45));
 }
 
 .live-dot {
@@ -64,7 +74,7 @@
 .stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 2rem;
+  gap: 1.5rem 2rem;
   margin: 0;
 }
 
@@ -80,7 +90,8 @@
 
 .stats__label {
   margin: 0.35rem 0 0;
-  max-width: 150px;
+  /* Just wider than its longest line ("ejemplos en vivo"), so the gap after it looks like the rest */
+  max-width: 6.5rem;
   font-size: 0.8rem;
   line-height: 1.3;
   color: var(--subtle);
@@ -96,17 +107,22 @@
   justify-self: center;
 }
 
+/* The PRx mark, straight on the page, in a ring with a pink glow (and a cyan one that comes and goes) */
 .hero__logo-wrap {
   position: relative;
   z-index: 1;
+  display: grid;
+  place-items: center;
   width: 64%;
+  aspect-ratio: 1;
+  border: 3px solid var(--pink);
   border-radius: 50%;
-  animation: float 7s ease-in-out infinite;
+  box-shadow: 0 0 2.5rem rgba(242, 153, 251, 0.55);
   /* Cyan glow layer: only its opacity is animated, so the GPU crossfades it without repainting */
   &::after {
     content: "";
     position: absolute;
-    inset: 0;
+    inset: -3px;
     border: 3px solid var(--cyan);
     border-radius: 50%;
     box-shadow: 0 0 3.5rem rgba(163, 254, 255, 0.5);
@@ -116,13 +132,18 @@
   }
 }
 
+/*
+ * Wide enough to read, narrow enough to stay clear of the edge. Its contrast, colour and glow
+ * rise and fall in a loop, in time with the cyan glow of the ring (same 6s), from a soft pink
+ * halo to a brighter cyan one
+ */
 .hero__logo {
+  position: relative;
+  z-index: 1;
   display: block;
-  width: 100%;
+  width: 70%;
   height: auto;
-  border-radius: 50%;
-  border: 3px solid var(--pink);
-  box-shadow: 0 0 2.5rem rgba(242, 153, 251, 0.55);
+  animation: mark-pulse 6s ease-in-out infinite;
 }
 
 .ring {
@@ -187,20 +208,6 @@
     background: var(--grad);
     box-shadow: 0 0 16px rgba(201, 182, 255, 0.55);
   }
-}
-
-.logos {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1.5rem;
-  margin: 0 0 4rem;
-  opacity: 0.85;
-}
-
-.logos__plus {
-  font: 300 1.8rem var(--mono);
-  color: var(--subtle);
 }
 
 /* ---------- Sections ---------- */
@@ -534,9 +541,14 @@
   }
 }
 
-@keyframes float {
+@keyframes mark-pulse {
+  0%,
+  100% {
+    filter: contrast(1) saturate(1) brightness(1) drop-shadow(0 0 6px rgba(242, 153, 251, 0.25));
+  }
   50% {
-    transform: translateY(-10px);
+    filter: contrast(1.25) saturate(1.45) brightness(1.12)
+      drop-shadow(0 0 18px rgba(163, 254, 255, 0.55));
   }
 }
 

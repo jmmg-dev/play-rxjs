@@ -59,19 +59,21 @@ import { Icon } from '../shared/icon';
         </button>
       </div>
       <!-- Desktop only: reduces the menu to its icons (each one names itself in a tooltip) -->
-      <button
-        type="button"
-        class="sidebar__collapse"
-        aria-controls="sidebar-nav"
-        [attr.aria-expanded]="!nav.sidebarCollapsed()"
-        [attr.data-tip]="(nav.sidebarCollapsed() ? 'ui.expandMenu' : 'ui.collapseMenu') | t"
-        (click)="nav.sidebarCollapsed.set(!nav.sidebarCollapsed()); tip.set(null)"
-      >
-        <app-icon name="chevron" [size]="16" />
-        <span class="label">{{
-          (nav.sidebarCollapsed() ? 'ui.expandMenu' : 'ui.collapseMenu') | t
-        }}</span>
-      </button>
+      <div class="sidebar__collapse-bar">
+        <button
+          type="button"
+          class="sidebar__collapse"
+          aria-controls="sidebar-nav"
+          [attr.aria-expanded]="!nav.sidebarCollapsed()"
+          [attr.data-tip]="(nav.sidebarCollapsed() ? 'ui.expandMenu' : 'ui.collapseMenu') | t"
+          (click)="nav.sidebarCollapsed.set(!nav.sidebarCollapsed()); tip.set(null)"
+        >
+          <app-icon name="chevron" [size]="16" />
+          <span class="label">{{
+            (nav.sidebarCollapsed() ? 'ui.expandMenu' : 'ui.collapseMenu') | t
+          }}</span>
+        </button>
+      </div>
       <nav id="sidebar-nav" [attr.aria-label]="'ui.mainNav' | t">
         @for (group of groups; track group) {
           <div class="group">
@@ -349,12 +351,23 @@ import { Icon } from '../shared/icon';
     .backdrop {
       display: none;
     }
+    /* Stays at the top while the menu scrolls, across its whole width and opaque (the colour of
+       the menu), so the links do not show through as they pass. Negative margins cancel the
+       side padding of the menu */
+    .sidebar__collapse-bar {
+      position: sticky;
+      /* Up to the edge of the menu, over its top padding (sticky stops at the padding) */
+      top: -1rem;
+      z-index: 2;
+      margin: -1rem -0.75rem 0.5rem -1rem;
+      padding: 1rem 0.75rem 0.4rem 1rem;
+      background: var(--bg);
+    }
     .sidebar__collapse {
       display: flex;
       align-items: center;
       gap: 0.55rem;
       width: 100%;
-      margin: 0 0 0.9rem;
       padding: 0.45rem 0.5rem;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
@@ -396,6 +409,12 @@ import { Icon } from '../shared/icon';
         width: var(--sidebar-w-collapsed);
         padding: 1rem 0.5rem 2rem;
         overflow-x: hidden;
+        .sidebar__collapse-bar {
+          margin-left: -0.5rem;
+          margin-right: -0.5rem;
+          padding-left: 0.5rem;
+          padding-right: 0.5rem;
+        }
         .label {
           position: absolute;
           width: 1px;
@@ -439,7 +458,7 @@ import { Icon } from '../shared/icon';
       }
     }
     @media (max-width: 1099px) {
-      .sidebar__collapse {
+      .sidebar__collapse-bar {
         display: none;
       }
       .sidebar {

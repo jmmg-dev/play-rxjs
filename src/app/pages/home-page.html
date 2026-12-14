@@ -2,7 +2,10 @@
   <!-- Hero -->
   <section class="hero">
     <div class="hero__text">
-      <p class="eyebrow"><span class="live-dot"></span> RxJS 7.8 · Live playground</p>
+      <p class="eyebrow">
+        <img class="eyebrow__logo" src="/images/rxjs-logo.webp" width="22" height="22" alt="" />
+        RxJS 7.8 · <span class="live-dot"></span> Live playground
+      </p>
       <h1 class="hero__title">Play <span class="gradient-text">RxJS</span></h1>
       <p class="hero__tagline">{{ 'ui.tagline' | t }} <app-icon name="bolt" [size]="26" /></p>
       <p class="hero__lead">{{ 'console' | t }}</p>
@@ -32,9 +35,9 @@
       <div class="hero__logo-wrap">
         <img
           class="hero__logo"
-          ngSrc="/images/rxjs.webp"
-          width="512"
-          height="512"
+          ngSrc="/images/logo-prx-mark.svg"
+          width="64"
+          height="64"
           priority
           alt=""
         />
@@ -46,12 +49,6 @@
       }
     </div>
   </section>
-
-  <div class="logos">
-    <img src="/images/rxjs-logo.webp" width="56" height="56" alt="RxJS logo" loading="lazy" />
-    <span class="logos__plus">+</span>
-    <img src="/images/angular.webp" width="56" height="58" alt="Angular logo" loading="lazy" />
-  </div>
 
   <!-- MCP server -->
   <section class="mcp-panel glass" aria-labelledby="mcp-title">

@@ -76,6 +76,91 @@
   }
 }
 
+/* What the operator takes: a table that scrolls sideways on a narrow screen */
+.doc__params {
+  margin-top: 2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  > :not(summary) {
+    margin: 0 1rem 1rem;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.8rem 1rem;
+    cursor: pointer;
+    list-style: none;
+    &::-webkit-details-marker {
+      display: none;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--pink);
+      outline-offset: 2px;
+      border-radius: var(--radius);
+    }
+    h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+    app-icon {
+      color: var(--muted);
+      transition: transform 0.2s;
+    }
+  }
+  &[open] summary app-icon {
+    transform: rotate(90deg);
+  }
+}
+
+.doc__params-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.doc__params-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  th,
+  td {
+    padding: 0.7rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+  thead th {
+    font: 600 0.75rem/1.4 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  tbody th code {
+    color: var(--pink);
+  }
+  td code {
+    color: var(--cyan);
+  }
+  code {
+    font-family: var(--mono);
+    white-space: nowrap;
+  }
+  .prose :first-child {
+    margin-top: 0;
+  }
+  .prose :last-child {
+    margin-bottom: 0;
+  }
+}
+
 .doc__split {
   margin-top: 2.5rem;
   container-type: inline-size;

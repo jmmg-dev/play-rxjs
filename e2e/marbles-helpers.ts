@@ -109,151 +109,37 @@ export async function pressRun(page: Page, run: Locator): Promise<void> {
 export const expectFinished = (page: Page) =>
   expect(page.getByText('completed', { exact: true })).toBeVisible({ timeout: 20_000 });
 
-/**
- * Where the axis puts a time: a straight line through two of its round ticks. The two ticks
- * around a burst of values in one instant ("0 s … 0 s") mark the burst, not the scale.
- */
-export function timeToX(ticks: Diagram['ticks']): (t: number) => number {
-  const once = ticks.filter((tick) => ticks.filter((t) => t.label === tick.label).length === 1);
-  const [a, b] = once;
-  const ta = parseFloat(a.label) * 1000;
-  const tb = parseFloat(b.label) * 1000;
-  return (t) => a.x + ((t - ta) * (b.x - a.x)) / (tb - ta);
-}
+/** The label of a time, as the console shows it: seconds with one decimal (0.0s, 19.6s). */
+export const timeLabel = (t: number) => `${(t / 1000).toFixed(1)}s`;
 
 /** Width of a label of the time axis (11px monospace). */
 const labelWidth = (label: string) => label.length * 6.6;
 
 /**
- * Each marble sits where the axis puts its time. The axis is stretched where values were
- * pushed apart, so a time is read between its two neighbouring ticks. A burst of values in
- * one instant is drawn side by side, with the time of that instant under it.
+ * Each mark has its time right under it: a label at its very x, with its time to a tenth of a
+ * second. Marks in one column (a value going down the pipe in the same instant) share it, and
+ * it names the first of them, so a later one of the column may be a few ms off. And every label
+ * is under something.
  */
 export function expectAtTheirTime(diagram: Diagram, where = ''): void {
-  const events = diagram.lanes.flatMap((lane) => lane.marks);
-  const lastT = Math.max(0, ...events.map((m) => m.t));
-  // The last tick is the end of the run, its label rounded to a tenth: its real time is that end
-  const ticks = diagram.ticks.map((tick, i, all) => ({
-    ...tick,
-    t:
-      i === all.length - 1 && Math.abs(parseFloat(tick.label) * 1000 - lastT) <= 50
-        ? lastT
-        : parseFloat(tick.label) * 1000,
-  }));
-  if (!ticks.length) return;
-  const x = (t: number) => {
-    const before = ticks.filter((tick) => tick.t <= t).at(-1) ?? ticks[0];
-    const after = ticks.find((tick) => tick.t > t);
-    if (!after || after.t === before.t) return before.x;
-    return before.x + ((t - before.t) * (after.x - before.x)) / (after.t - before.t);
-  };
-  /**
-   * The axis grows only by steps (where a value was pushed apart), never shrinks: between
-   * two ticks a time is at least the base scale after the first one and at least that before
-   * the next one. A step between them (a value after it pushed apart) moves the next tick on,
-   * not what came before the step, so a straight line between the ticks would expect it later.
-   * With no step between them, both ends meet on that straight line.
-   */
-  // The base scale: two values one after the other are that far apart, or more if the second
-  // was pushed (a stretch). Ticks would not tell: their labels are rounded
-  const columns = [...new Map(events.filter((m) => m.type === 'n').map((m) => [m.t, m.x]))]
-    .map(([t, x]) => ({ t, x }))
-    .sort((a, b) => a.t - b.t);
-  const slopes = columns
-    .slice(1)
-    .map((b, i) => ({ a: columns[i], b }))
-    .filter(({ a, b }) => b.t - a.t >= 20)
-    .map(({ a, b }) => (b.x - a.x) / (b.t - a.t));
-  const base = slopes.length ? Math.min(...slopes) : undefined;
-  const between = (t: number): [number, number] => {
-    const before = ticks.filter((tick) => tick.t <= t).at(-1) ?? ticks[0];
-    const after = ticks.find((tick) => tick.t > t);
-    if (base === undefined || !after || after.t === before.t) return [x(t), x(t)];
-    const from = before.x + (t - before.t) * base;
-    const to = after.x - (after.t - t) * base;
-    return [Math.min(from, to), Math.max(from, to)];
-  };
-  const values = events.filter((m) => m.type === 'n');
-  // A run shorter than 100 ms is one instant: all its values are one burst at 0 s
-  const instant = lastT < 100;
-  /**
-   * Instants: what happened within a few ms. When something in one pushed its value aside
-   * (other values, or a cancellation going first), the instant is drawn wide, from its first
-   * mark to its last value, with its time under it.
-   */
-  const groups: Mark[][] = [];
-  [...events]
-    .sort((m, n) => m.t - n.t)
-    .forEach((m) => {
-      const group = groups.at(-1);
-      if (group && (instant || m.t - group[0].t <= 15)) group.push(m);
-      else groups.push([m]);
-    });
-  const bursts = groups
-    .filter((group) => group.some((m) => m.type === 'n'))
-    .map((group) => ({
-      t: group[0].t,
-      marks: group,
-      from: Math.min(...group.map((m) => m.x)),
-      to: Math.max(...group.filter((m) => m.type === 'n').map((m) => m.x)),
-    }))
-    .filter((burst) => burst.to - burst.from > 1);
-  const burstOf = (m: Mark) => bursts.find((burst) => burst.marks.includes(m));
-  /**
-   * Something else happened a few ms before or after (another value, an end, a cancellation
-   * that goes first): one of them is pushed a marble aside so they do not overlap.
-   */
-  const neighbours = (m: Mark) =>
-    events.filter((e) => e !== m && e.t !== m.t && Math.abs(m.t - e.t) <= 60);
-  /**
-   * A wide pill shortly before (under 100 ms, where the scale stops growing for it) can push
-   * the next marble aside, half its width at most.
-   */
-  const pushedBy = (m: Mark) =>
-    Math.max(
-      0,
-      ...events
-        .filter((e) => e.type === 'n' && m.t - e.t > 60 && m.t - e.t < 100)
-        .map((e) => e.width / 2),
-    );
-  /**
-   * How far from its time a mark may be: a little, plus the room each neighbour takes (a
-   * marble, or a wide pill: the two cannot both be at their time).
-   */
-  const slack = (m: Mark) =>
-    12 +
-    neighbours(m).reduce((sum, e) => sum + Math.max(36, (e.width + m.width) / 2 + 8), 0) +
-    pushedBy(m);
-  for (const burst of bursts) {
-    const label = ticks.filter(
-      (tick) =>
-        Math.abs(tick.t - burst.t) <= 100 && tick.x > burst.from - 3 && tick.x < burst.to + 3,
-    );
-    expect(label.length, `${where} a tick under the instant at ${burst.t} ms`).toBeGreaterThan(0);
+  const marks = diagram.lanes.flatMap((lane) => lane.marks.map((m) => ({ lane: lane.label, m })));
+  for (const tick of diagram.ticks)
+    expect(tick.label, `${where} axis label "${tick.label}"`).toMatch(/^\d+\.\ds$/);
+  if (!marks.length) return;
+  for (const { lane, m } of marks) {
+    const what = `${where} ${lane}: ${m.full || m.type} at ${m.t} ms`;
+    const under = diagram.ticks.filter((tick) => Math.abs(tick.x - m.x) < 0.5);
+    expect(under.length, `${what} has its time under it`).toBe(1);
+    expect(
+      Math.abs(parseFloat(under[0].label) * 1000 - m.t),
+      `${what} reads "${under[0].label}"`,
+    ).toBeLessThanOrEqual(65);
   }
-  // An end is drawn just after the marble of its instant: half that marble and a gap away,
-  // and one more gap for each end of that instant before it (a completion, then a cancellation
-  // going up the pipe)
-  const after = Math.max(28, ...values.map((m) => m.width)) / 2 + 24 * 3;
-  for (const lane of diagram.lanes)
-    for (const m of lane.marks) {
-      const what = `${where} ${lane.label}: ${m.full} at ${m.t} ms`;
-      const burst = burstOf(m);
-      if (burst) {
-        // In its instant, or an end of that instant just after its last value
-        expect(m.x, what).toBeGreaterThan(burst.from - 3);
-        expect(m.x, what).toBeLessThan(burst.to + (m.type === 'n' ? 3 : after));
-      } else if (m.type === 'n') {
-        const [from, to] = between(m.t);
-        const off = m.x < from ? from - m.x : m.x > to ? m.x - to : 0;
-        expect(off, what).toBeLessThan(slack(m));
-      } else {
-        // An end in the same instant as a value is drawn just after that marble, never before
-        const offset = m.x - x(m.t);
-        expect(offset, what).toBeGreaterThan(-slack(m));
-        expect(offset, what).toBeLessThan(after);
-      }
-    }
+  for (const tick of diagram.ticks)
+    expect(
+      marks.some(({ m }) => Math.abs(tick.x - m.x) < 0.5),
+      `${where} the label "${tick.label}" at ${tick.x} is under a mark`,
+    ).toBe(true);
 }
 
 /** No marble is drawn over another one of its lane. */
@@ -273,7 +159,7 @@ export function expectNoOverlap(diagram: Diagram, where = ''): void {
  * - in each lane, left to right is earlier to later (never a marble before an older one);
  * - no marble over another one of its lane;
  * - the axis reads left to right, and its labels never overlap;
- * - each marble where the axis says its time is (bursts: between the ticks of their instant);
+ * - each mark has its time right under it;
  * - the axis ends when the last thing happened.
  */
 /**

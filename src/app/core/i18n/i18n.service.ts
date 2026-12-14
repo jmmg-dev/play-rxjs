@@ -38,6 +38,15 @@ export class I18n {
     return params ? node.replace(/\{(\w+)\}/g, (_, p: string) => String(params[p] ?? '')) : node;
   }
 
+  /** An entry that is not a text (a list, such as the parameters of an operator). */
+  value<T>(key: string): T | undefined {
+    let node: unknown = this.dict();
+    for (const part of key.split('.')) {
+      node = node && typeof node === 'object' ? (node as Dict)[part] : undefined;
+    }
+    return node === undefined || typeof node === 'string' ? undefined : (node as T);
+  }
+
   has(key: string): boolean {
     return this.t(key) !== key;
   }

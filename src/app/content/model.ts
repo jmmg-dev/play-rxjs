@@ -64,3 +64,14 @@ export type IconName =
   | 'wrench'
   | 'subject'
   | 'rocket';
+
+/**
+ * Something an operator takes (in the dictionary of each language, under `<key>.params`):
+ * its name as written in code, its type, its value when left out, and what it does (HTML).
+ */
+export interface OperatorParam {
+  name: string;
+  type: string;
+  default: string;
+  description: string;
+}

@@ -43,12 +43,13 @@ const PUSH_MS = 50;
  */
 const MAX_WIDTHS = 6;
 const SLOW_MS = 100;
-/** Least room between two ticks of the time axis (px), so their labels do not overlap. */
-const MIN_TICK_GAP = 46;
 /** Width of a character of the time axis (11px monospace). */
 const AXIS_CHAR_W = 6.6;
-/** Possible distances between two ticks of the time axis (ms). */
-const STEPS = [100, 200, 250, 500, 1000, 2000, 5000, 10000, 15000, 30000, 60000];
+/** Least room between two time labels of the axis (px). */
+const LABEL_GAP = 10;
+/** The time of a marble, in seconds with one decimal, as the console shows it: 0.0s, 6.5s. */
+const timeLabel = (t: number) => `${(t / 1000).toFixed(1)}s`;
+const labelWidth = (t: number) => timeLabel(t).length * AXIS_CHAR_W;
 /** Width of a label character (12px monospace) and the room kept for the label column. */
 const CHAR_W = 7.3;
 const gutterFor = (width: number) => Math.round(Math.min(215, Math.max(130, width * 0.26)));
@@ -192,9 +193,16 @@ export class LiveMarbles {
       prevT = e.t;
     }
 
-    // 2. Room for the first and the last column (a pill can be wide)
-    const start = this.gutter() + 4 + Math.max(H, columns[0]?.width ?? H) / 2;
-    const lastWidth = Math.max(H, columns[columns.length - 1]?.width ?? H);
+    // Every column gets its time under it, so it also needs room for that label
+    const labelRoom = (a: number, b: number) =>
+      (labelWidth(columns[a].t) + labelWidth(columns[b].t)) / 2 + LABEL_GAP;
+
+    // 2. Room for the first and the last column (a pill or a time label can be wide)
+    const first = columns[0];
+    const last = columns[columns.length - 1];
+    const start =
+      this.gutter() + 4 + Math.max(H, first?.width ?? H, first ? labelWidth(first.t) : 0) / 2;
+    const lastWidth = Math.max(H, last?.width ?? H, last ? labelWidth(last.t) : 0);
     const end = this.width() - RIGHT - 4 - lastWidth / 2;
 
     /**
@@ -208,23 +216,17 @@ export class LiveMarbles {
       /** Room added to the axis up to each column (only values stretch it). */
       const stretch: { t: number; offset: number }[] = [];
       let offset = 0;
-      /** Bursts: where the values of one instant start, when they take more than one column. */
-      const bursts: { t: number; x: number; end: number }[] = [];
       /** Columns pushed off their time by one well before them: the scale must grow. */
       const pushes: { gap: number; dt: number }[] = [];
-      let instant = { t: 0, x: start, end: start };
-      /** First column of the current instant (a cancellation or an end can come before a value). */
-      let group = { t: -Infinity, x: start };
-      /** The instant (group) the last value belongs to. */
-      let instantOf: typeof group | undefined;
       columns.forEach((column, i) => {
         const ideal = start + column.t * pxPerMs + offset;
         const after = i
           ? centres[i - 1] + (columns[i - 1].width + column.width) / 2 + SPACE
           : ideal;
-        const centre = Math.max(ideal, after);
+        // It also clears the time label of the column before
+        const clear = i ? centres[i - 1] + labelRoom(i - 1, i) : ideal;
+        const centre = Math.max(ideal, after, clear);
         centres.push(centre);
-        if (column.t - group.t > SAME_MS) group = { t: column.t, x: centre };
         const dt = i ? column.t - columns[i - 1].t : 0;
         if (centre > ideal + 0.5 && dt >= PUSH_MS) pushes.push({ gap: centre - ideal, dt });
         if (!column.events.some((e) => e.type === 'n')) return;
@@ -234,23 +236,13 @@ export class LiveMarbles {
           offset = centre - start - column.t * pxPerMs;
           stretch.push({ t: column.t, offset });
         }
-        // An instant is what happens within a few ms of its first event (it never drifts on)
-        if (oneInstant || instantOf === group) {
-          if (bursts.at(-1) !== instant) bursts.push(instant);
-          instant.end = centre;
-        } else {
-          // Pushed by what happened before it in the same instant: that stretch is marked too
-          instant = { t: group.t, x: group.x, end: centre };
-          instantOf = group;
-          if (centre > group.x + 0.5) bursts.push(instant);
-        }
       });
       const offsetAt = (t: number) => {
         let found = 0;
         for (const s of stretch) if (s.t <= t + SAME_MS) found = s.offset;
         return found;
       };
-      return { centres, bursts, pushes, x: (t: number) => start + t * pxPerMs + offsetAt(t) };
+      return { centres, pushes, x: (t: number) => start + t * pxPerMs + offsetAt(t) };
     };
     // The scale that fits it all: the stretched room leaves less width for the time
     let pxPerMs = oneInstant ? 0 : (end - start) / span;
@@ -271,7 +263,8 @@ export class LiveMarbles {
       for (let i = 1; i < columns.length; i++) {
         const dt = columns[i].t - columns[i - 1].t;
         if (dt < PUSH_MS) continue;
-        const room = ((columns[i - 1].width + columns[i].width) / 2 + SPACE) / dt;
+        const marbles = (columns[i - 1].width + columns[i].width) / 2 + SPACE;
+        const room = Math.max(marbles, labelRoom(i - 1, i)) / dt;
         need = Math.max(need, room);
         if (dt >= SLOW_MS) slow = Math.max(slow, room);
       }
@@ -285,7 +278,7 @@ export class LiveMarbles {
         placed = place(scale);
       }
     }
-    const { centres, bursts, x } = placed;
+    const { centres, x } = placed;
 
     // 4. Still too many columns for the box: the drawing gets wider than it
     const lastCentre = Math.max(centres[centres.length - 1] ?? start, x(span));
@@ -297,7 +290,7 @@ export class LiveMarbles {
       positions,
       width: this.width() + Math.max(0, Math.ceil(lastCentre - end)),
       timeX: x,
-      bursts,
+      columns: columns.map((column, i) => ({ t: column.t, x: centres[i] })),
     };
   });
 
@@ -330,45 +323,14 @@ export class LiveMarbles {
 
   protected readonly axisY = computed(() => TOP + LANE_H * this.chain().lanes.length + 4);
   protected readonly height = computed(() => this.axisY() + AXIS_H);
-  /** Marks of the time axis, with a guide line across the lanes so each marble can be read. */
+  /**
+   * The time axis: the time of every column of marbles, right under it, with a guide line
+   * across the lanes up to them.
+   */
   protected readonly ticks = computed(() => {
-    const span = this.span();
-    const { timeX, bursts } = this.layout();
-    // Round steps far enough apart to read their labels
-    const pxPerMs = (timeX(span) - timeX(0)) / span;
-    const step = STEPS.find((s) => span / s <= 8 && s * pxPerMs >= MIN_TICK_GAP) ?? STEPS.at(-1)!;
-    const ticks: { x: number; label: string }[] = [];
-    // Round ticks, then the real end (the time the last value or completion happened)
-    for (let t = 0; t < span - step / 2; t += step)
-      ticks.push({ x: timeX(t), label: `${+(t / 1000).toFixed(2)} s` });
-    // Synchronous code ends at once: no end mark beyond 0 s
-    if (this.last() >= MIN_SPAN)
-      ticks.push({
-        x: timeX(span),
-        label: `${+(span / 1000).toFixed(1)} s`,
-      });
-    // A burst of values in one instant: that time at its start and at its end ("0 s … 0 s"),
-    // so it reads as a single instant; round ticks inside or too close are dropped
-    // Always where the run starts, even when it all happened at once with no value to show
-    if (!ticks.length) ticks.push({ x: timeX(0), label: '0 s' });
-    for (const burst of bursts) {
-      const until = burst.end;
-      const label = `${+(burst.t / 1000).toFixed(1)} s`;
-      // Too narrow for two labels (they would touch): one, in its middle
-      if (until - burst.x < label.length * AXIS_CHAR_W + 8) {
-        const mid = (burst.x + until) / 2;
-        const kept = ticks.filter((tick) => Math.abs(tick.x - mid) >= MIN_TICK_GAP);
-        ticks.length = 0;
-        ticks.push(...kept, { x: mid, label });
-        continue;
-      }
-      const kept = ticks.filter(
-        (tick) => tick.x <= burst.x - MIN_TICK_GAP || tick.x >= until + MIN_TICK_GAP,
-      );
-      ticks.length = 0;
-      ticks.push(...kept, { x: burst.x, label }, { x: until, label });
-    }
-    return ticks.sort((a, b) => a.x - b.x);
+    const { timeX, columns } = this.layout();
+    if (!columns.length) return [{ x: timeX(0), label: timeLabel(0) }];
+    return columns.map((column) => ({ x: column.x, label: timeLabel(column.t) }));
   });
   protected readonly gridTop = TOP;
 

@@ -118,45 +118,54 @@ describe('LiveMarbles', () => {
     expect(m1).toBe(s1);
     expect(m2).toBe(s2);
     expect(s2 - s1).toBeGreaterThanOrEqual(28);
-    // One instant: its time at the start and at the end of the burst
-    expect(ticks(el)).toEqual(['0 s', '0 s']);
-    expect(tickAt(el, '0 s')).toEqual([s1, s2]);
+    // Every column has its time right under it, as the console shows it
+    expect(ticks(el)).toEqual(['0.0s', '0.0s']);
+    expect(tickAt(el, '0.0s')).toEqual([s1, s2]);
   });
 
   it('draws the start of a run with nothing to show', async () => {
     const el = await render({ id: 1, lanes: [{ label: 'EMPTY', events: [end(0)] }] });
-    expect(ticks(el)).toEqual(['0 s']);
+    expect(ticks(el)).toEqual(['0.0s']);
   });
 
-  it('ends the time axis at the last event and places values at their time', async () => {
+  it('labels every marble with its time, right under it, along a time line up to it', async () => {
     const el = await render({
       id: 1,
       lanes: [
         { label: 'interval(500)', events: [n('0', 500), n('1', 1000), n('2', 1500), end(2100)] },
       ],
     });
-    expect(ticks(el)).toEqual(['0 s', '0.5 s', '1 s', '1.5 s', '2.1 s']);
-    const grid = [...el.querySelectorAll('.live__grid')].map(xOf);
-    const [x0, x1] = centres(el);
-    expect(x0).toBeCloseTo(grid[1], 5);
-    expect(x1).toBeCloseTo(grid[2], 5);
+    expect(ticks(el)).toEqual(['0.5s', '1.0s', '1.5s', '2.1s']);
+    const [x0, x1, x2] = centres(el);
+    const complete = xOf(el.querySelector('line.live__end')!);
+    expect(['0.5s', '1.0s', '1.5s', '2.1s'].map((t) => tickAt(el, t))).toEqual([
+      [x0],
+      [x1],
+      [x2],
+      [complete],
+    ]);
+    // A guide line from each label up to its marbles
+    expect([...el.querySelectorAll('.live__grid')].map(xOf)).toEqual([x0, x1, x2, complete]);
+    // Values at their time: evenly spaced, as they are
+    expect(x2 - x1).toBeCloseTo(x1 - x0, 5);
   });
 
-  it('labels the end to a tenth of a second, even past ten seconds', async () => {
+  it('labels to a tenth of a second, even past ten seconds', async () => {
     const el = await render({ id: 1, lanes: [{ label: 'a', events: [n('0', 5000), end(19602)] }] });
-    expect(ticks(el).at(-1)).toBe('19.6 s');
+    expect(ticks(el)).toEqual(['5.0s', '19.6s']);
   });
 
-  it('marks a burst in the middle of a run with its time at both ends', async () => {
+  it('labels each value of a burst, without grouping them', async () => {
     const el = await render({
       id: 1,
       lanes: [{ label: 'm', events: [n('a', 0), n('1', 1000), n('2', 1000), n('3', 1000)] }],
     });
-    const [, b1, , b3] = centres(el);
-    expect(tickAt(el, '1 s')).toEqual([b1, b3]);
+    const [a, b1, b2, b3] = centres(el);
+    expect(tickAt(el, '0.0s')).toEqual([a]);
+    expect(tickAt(el, '1.0s')).toEqual([b1, b2, b3]);
   });
 
-  it('marks an instant stretched by a cancellation that goes first', async () => {
+  it('labels a cancellation and the value after it at the same instant', async () => {
     // In the order they happen: the cancellation of the inner one, then the new value
     const first = n('0', 0);
     const inner = n('x', 400);
@@ -169,14 +178,25 @@ describe('LiveMarbles', () => {
         { label: 'inner', events: [inner, cancel1600] },
       ],
     });
-    // The cancellation (inner) comes first, then the new value: the axis says when
+    // The cancellation (inner) comes first, then the new value: each with its own label
     const cancel = xOf(el.querySelector('line.live__end--cancel')!);
     const value = centres(el)[1];
     expect(value).toBeGreaterThan(cancel);
-    const marks = tickAt(el, '1.6 s');
-    expect(marks.length).toBeGreaterThan(0);
-    expect(Math.min(...marks)).toBeGreaterThanOrEqual(cancel - 0.5);
-    expect(Math.max(...marks)).toBeLessThanOrEqual(value + 0.5);
+    expect(tickAt(el, '1.6s')).toEqual([cancel, value]);
+  });
+
+  it('never lets two time labels overlap, however close the marbles are', async () => {
+    const events = Array.from({ length: 30 }, (_, i) => n(String(i), 1000 + i * 3));
+    const el = await render({ id: 1, lanes: [{ label: 'fast', events }] });
+    const labels = [...el.querySelectorAll('text.live__axis')].map((t) => ({
+      x: xOf(t),
+      w: (t.textContent?.trim().length ?? 0) * 6.6,
+    }));
+    expect(labels).toHaveLength(30);
+    for (let i = 1; i < labels.length; i++) {
+      const gap = labels[i].x - labels[i - 1].x - (labels[i].w + labels[i - 1].w) / 2;
+      expect(gap).toBeGreaterThanOrEqual(10 - 0.01);
+    }
   });
 
   it('gets wider and scrolls instead of squeezing marbles that do not fit', async () => {

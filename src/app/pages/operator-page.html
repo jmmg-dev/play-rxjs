@@ -33,6 +33,46 @@
           </p>
         </aside>
       }
+
+      @if (params().length) {
+        <details class="doc__params">
+          <summary>
+            <h2>{{ 'ui.params.title' | t }}</h2>
+            <app-icon name="chevron" [size]="18" />
+          </summary>
+          @if (i18n.has(key() + '.paramsNote')) {
+            <div class="prose" [innerHTML]="key() + '.paramsNote' | t"></div>
+          }
+          <div class="doc__params-scroll">
+            <table class="doc__params-table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'ui.params.name' | t }}</th>
+                  <th scope="col">{{ 'ui.params.type' | t }}</th>
+                  <th scope="col">{{ 'ui.params.default' | t }}</th>
+                  <th scope="col">{{ 'ui.params.meaning' | t }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (param of params(); track param.name) {
+                  <tr>
+                    <th scope="row">
+                      <code>{{ param.name }}</code>
+                    </th>
+                    <td>
+                      <code>{{ param.type }}</code>
+                    </td>
+                    <td>
+                      <code>{{ param.default }}</code>
+                    </td>
+                    <td class="prose" [innerHTML]="param.description"></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </details>
+      }
     </div>
 
     @if (example(); as ex) {

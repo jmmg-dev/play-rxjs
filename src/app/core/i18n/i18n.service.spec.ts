@@ -38,6 +38,19 @@ describe('I18n', () => {
     expect(i18n.has('support')).toBe(false);
   });
 
+  it('reads entries that are not texts, such as the parameters of an operator', async () => {
+    await i18n.use('es');
+    const params = i18n.value<{ name: string }[]>('multicasting.shareReplay.params');
+    expect(params?.map((p) => p.name)).toEqual([
+      'bufferSize',
+      'windowTime',
+      'refCount',
+      'scheduler',
+    ]);
+    expect(i18n.value('multicasting.shareReplay.title')).toBeUndefined();
+    expect(i18n.value('does.not.exist')).toBeUndefined();
+  });
+
   it('replaces {params} and leaves unknown ones empty', async () => {
     await i18n.use('en');
     const template = i18n.t('seo.categoryTitle');

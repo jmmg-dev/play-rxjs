@@ -82,6 +82,20 @@ describe('MCP server', () => {
     expect(await call(client, 'get_operator', { name: 'nope' })).toContain('not documented');
   });
 
+  it('get_operator: the parameters, with their type, default and meaning', async () => {
+    const retry = await call(client, 'get_operator', { name: 'retry' });
+    expect(retry).toContain('Parameters:\nIt is called with a number, retry(3)');
+    expect(retry).toContain('- `count`: `number` (default: `Infinity`). How many times');
+    // No default: none is shown
+    expect(retry).toContain(
+      '- `delay`: `number | (error, retryCount) => ObservableInput`. How long',
+    );
+    expect(await call(client, 'get_operator', { name: 'retry', lang: 'es' })).toContain(
+      '- `resetOnSuccess`: `boolean` (por defecto: `false`).',
+    );
+    expect(await call(client, 'get_operator', { name: 'toArray' })).not.toContain('Parameters:');
+  });
+
   it('analyze_code: findings with links, or a clean report', async () => {
     const text = await call(client, 'analyze_code', { code: `source$.toPromise();` });
     expect(text).toContain('1 finding(s)');

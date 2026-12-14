@@ -1,6 +1,7 @@
 import { FLAT_ITEMS } from '../content/catalog';
 import {
   docDescription,
+  docParams,
   DOCS,
   docTitle,
   docUrl,
@@ -31,6 +32,22 @@ describe('docs', () => {
     expect(docDescription(doc, 'es')).not.toBe(docDescription(doc, 'en'));
     expect(docTitle({ ...doc, id: 'missing' }, 'en')).toBe('missing');
     expect(docDescription({ ...doc, id: 'missing' }, 'en')).toBe('');
+  });
+
+  it('reads the parameters of an operator in plain text, with how to call it', () => {
+    const { note, params } = docParams(getDoc('retry')!, 'en');
+    expect(note).toContain('retry({ count, delay, resetOnSuccess })');
+    expect(note).not.toMatch(/<[a-z]/);
+    expect(params.map((p) => [p.name, p.type, p.default])).toEqual([
+      ['count', 'number', 'Infinity'],
+      ['delay', 'number | (error, retryCount) => ObservableInput', '—'],
+      ['resetOnSuccess', 'boolean', 'false'],
+    ]);
+    expect(params[2].description).toBe(
+      'With true, the retry count goes back to zero each time a value arrives.',
+    );
+    expect(docParams(getDoc('retry')!, 'es').params[0].description).toContain('Cuántas veces');
+    expect(docParams(getDoc('toArray')!, 'en')).toEqual({ note: '', params: [] });
   });
 
   it('tags every link as an MCP visit', () => {

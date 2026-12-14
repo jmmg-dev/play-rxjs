@@ -1,8 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { Lang } from '../content/model';
+import { Lang, OperatorParam } from '../content/model';
 import { analyzeCode, Finding } from './analyze';
-import { docDescription, docTitle, docUrl, getDoc, playgroundUrl } from './docs';
+import { docDescription, docParams, docTitle, docUrl, getDoc, playgroundUrl } from './docs';
 import { findOperators, Suggestion } from './find';
 
 export const MCP_VERSION = '1.0.0';
@@ -57,6 +57,17 @@ function formatSuggestion(s: Suggestion, index: number, l: Lang): string {
   return lines.join('\n');
 }
 
+/** The parameters of an operator: one line each, with its type, default value and meaning. */
+function formatParams(note: string, params: OperatorParam[], l: Lang): string {
+  const none = '—';
+  const lines = params.map((p) => {
+    const def =
+      p.default === none ? '' : ` (${l === 'es' ? 'por defecto' : 'default'}: \`${p.default}\`)`;
+    return `- \`${p.name}\`: \`${p.type}\`${def}. ${p.description}`;
+  });
+  return [l === 'es' ? 'Parámetros:' : 'Parameters:', ...(note ? [note] : []), ...lines].join('\n');
+}
+
 function formatFinding(f: Finding): string {
   return [
     `- [${f.kind} · ${f.severity}] line ${f.line}: ${f.snippet}`,
@@ -106,7 +117,7 @@ export function createMcpServer(): McpServer {
     {
       title: 'Get an RxJS operator',
       description:
-        'Call this when the user asks about a specific RxJS operator, concept or subject. Documentation from playrxjs.com: what it does, whether it is deprecated (and its replacement) and the link to its page.',
+        'Call this when the user asks about a specific RxJS operator, concept or subject. Documentation from playrxjs.com: what it does, its parameters (type, default value and meaning), whether it is deprecated (and its replacement) and the link to its page.',
       inputSchema: { name: z.string().min(1).describe('Operator name, e.g. switchMap.'), lang },
       annotations: READ_ONLY,
     },
@@ -118,6 +129,8 @@ export function createMcpServer(): McpServer {
           `"${name}" is not documented on playrxjs.com. Try find_operators.`,
         );
       const lines = [link(docTitle(doc, l), docUrl(l, doc.path)), docDescription(doc, l)];
+      const { note, params } = docParams(doc, l);
+      if (params.length) lines.push(formatParams(note, params, l));
       if (doc.deprecated) {
         const replacement = getDoc(doc.deprecated);
         lines.push(

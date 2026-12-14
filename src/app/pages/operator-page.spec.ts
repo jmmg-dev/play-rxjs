@@ -85,6 +85,28 @@ describe('OperatorPage', () => {
     expect(el.querySelector('.callout')).toBeNull();
   });
 
+  it('lists the parameters in a folded table, with how to call it', async () => {
+    const el = await render('error', 'retry');
+    const params = el.querySelector('details.doc__params') as HTMLDetailsElement;
+    expect(params.open).toBe(false);
+    expect(params.querySelector('summary h2')?.textContent).toBe('Parameters');
+    expect(params.querySelector('.prose')?.innerHTML).toContain('<code>retry(3)</code>');
+    const rows = [...params.querySelectorAll('tbody tr')].map((tr) =>
+      [...tr.children].map((c) => c.textContent?.trim()),
+    );
+    expect(rows.map((r) => r.slice(0, 3))).toEqual([
+      ['count', 'number', 'Infinity'],
+      ['delay', 'number | (error, retryCount) => ObservableInput', '—'],
+      ['resetOnSuccess', 'boolean', 'false'],
+    ]);
+    expect(params.querySelector('tbody td.prose')?.textContent).toContain('resubscribes');
+  });
+
+  it('has no parameters section for operators that take none', async () => {
+    const el = await render('utility', 'toArray');
+    expect(el.querySelector('.doc__params')).toBeNull();
+  });
+
   it('renders the playground and the room for its marbles when there is an example', async () => {
     const el = await render('transformation', 'map', {
       example: { code: 'of(1).pipe(map((x) => x * 2))' },

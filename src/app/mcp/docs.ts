@@ -1,5 +1,5 @@
 import { FLAT_ITEMS } from '../content/catalog';
-import { CategoryKey, GroupKey, Lang } from '../content/model';
+import { CategoryKey, GroupKey, Lang, OperatorParam } from '../content/model';
 import en from '../core/i18n/locales/en.json';
 import es from '../core/i18n/locales/es.json';
 import { stripHtml } from '../core/html';
@@ -42,11 +42,20 @@ export function getDoc(id: string): DocEntry | undefined {
 /** Operators only (no concepts, subjects or real-life examples). */
 export const OPERATOR_DOCS = DOCS.filter((doc) => doc.group === 'operators');
 
-function lookup(lang: Lang, key: string): string {
+function lookupNode(lang: Lang, key: string): unknown {
   let node: unknown = LOCALES[lang];
   for (const part of key.split('.')) node = (node as Record<string, unknown> | undefined)?.[part];
+  return node;
+}
+
+function lookup(lang: Lang, key: string): string {
+  const node = lookupNode(lang, key);
   return typeof node === 'string' ? node : '';
 }
+
+/** The text of an entry, without its HTML. */
+const plain = (html: string) =>
+  stripHtml(html).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 
 /** Title of a page in the given language. */
 export function docTitle(doc: DocEntry, lang: Lang): string {
@@ -55,10 +64,22 @@ export function docTitle(doc: DocEntry, lang: Lang): string {
 
 /** Plain-text description of a page in the given language. */
 export function docDescription(doc: DocEntry, lang: Lang): string {
-  return stripHtml(lookup(lang, `${doc.category}.${doc.id}.description`))
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&amp;/g, '&');
+  return plain(lookup(lang, `${doc.category}.${doc.id}.description`));
+}
+
+/**
+ * The parameters of an operator (name, type, default and what it does, in plain text) and the
+ * note on how to call it, if any. Empty when it takes none.
+ */
+export function docParams(doc: DocEntry, lang: Lang): { note: string; params: OperatorParam[] } {
+  const key = `${doc.category}.${doc.id}`;
+  const params = lookupNode(lang, `${key}.params`);
+  return {
+    note: plain(lookup(lang, `${key}.paramsNote`)),
+    params: Array.isArray(params)
+      ? (params as OperatorParam[]).map((p) => ({ ...p, description: plain(p.description) }))
+      : [],
+  };
 }
 
 /** Absolute URL of a documentation page, tagged as an MCP visit. */
