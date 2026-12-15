@@ -33,6 +33,30 @@ const DEPRECATED = new Map(DOCS.filter((d) => d.deprecated).map((d) => [d.id, d.
 /** Operators that end the subscription by themselves. */
 const LIMITING =
   /\b(takeUntil|takeUntilDestroyed|take|first|takeWhile|single|firstValueFrom|lastValueFrom)\s*\(/;
+/** The same operators, inside a pipe(). */
+const LIMITING_OPERATORS = new Set([
+  'takeUntil',
+  'takeUntilDestroyed',
+  'take',
+  'first',
+  'takeWhile',
+  'single',
+]);
+/** Angular observables that never complete while the component lives. */
+const ENDLESS_PROPERTIES = [
+  /route\.(params|paramMap|queryParams|queryParamMap|data)$/i,
+  /router\.events$/i,
+  /\.(valueChanges|statusChanges)$/,
+];
+/** Subjects declared in the code (x = new Subject()): they only complete when someone calls complete(). */
+const SUBJECT_DECLARATION = /([\w$]+)\s*!?(?::[^=;]+)?=\s*new\s+(?:Behavior|Replay)?Subject\b/g;
+/**
+ * A method pasted without its class (`ngOnInit() { … }`, `constructor(…) { … }`): it is parsed
+ * inside a class so it reads as a method of a component.
+ */
+const METHOD_SNIPPET =
+  /^\s*(?:(?:public|private|protected|async|override)\s+)*(?!(?:if|for|while|switch|catch|function|return|with)\b)[A-Za-z_$][\w$]*\s*\([^()]*\)\s*(?::[^{;]+)?\{/m;
+const SNIPPET_CLASS = 'class Snippet {';
 /** Operators that only emit when the source completes. */
 const ON_COMPLETE = /\b(toArray|reduce|last|count|max|min|every|isEmpty)\s*\(/;
 /** Sources that never complete by themselves. */
@@ -42,8 +66,14 @@ const PUNCTUATION = new Set(['(', ')', ',', 'LineComment', 'BlockComment']);
 
 /** Analyzes TypeScript / JavaScript code that uses RxJS and lists deprecated APIs and common bugs. */
 export function analyzeCode(code: string, lang: Lang): Finding[] {
-  const tree = tsParser.parse(code);
-  const text = (node: SyntaxNode) => code.slice(node.from, node.to);
+  const snippet = !/\b(class|import)\s/.test(code) && METHOD_SNIPPET.test(code);
+  const source = snippet ? SNIPPET_CLASS + code + '\n}' : code;
+  /** Positions in `source` are moved by the class added around a method snippet. */
+  const offset = snippet ? SNIPPET_CLASS.length : 0;
+  const tree = tsParser.parse(source);
+  const text = (node: SyntaxNode) => source.slice(node.from, node.to);
+  const subjects = new Set([...code.matchAll(SUBJECT_DECLARATION)].map((m) => m[1]));
+  const cancelled = /\.unsubscribe\s*\(/.test(code);
   const lineStarts = [0];
   for (let i = 0; i < code.length; i++) if (code[i] === '\n') lineStarts.push(i + 1);
   const lineOf = (pos: number) => {
@@ -96,6 +126,44 @@ export function analyzeCode(code: string, lang: Lang): Finding[] {
     for (const a of ancestors(node)) if (a.name === 'ArgList' && a.parent) yield a.parent;
   };
 
+  const calleeOf = (node: SyntaxNode) => (node.name === 'CallExpression' ? calleeName(node) : '');
+  /** The start of the chain before subscribe() and the operators of its pipe() calls. */
+  const chainOf = (subscribe: SyntaxNode) => {
+    let root = subscribe.firstChild!.firstChild!;
+    const operators: string[] = [];
+    while (root.name === 'CallExpression' && isMethod(root)) {
+      const method = calleeName(root);
+      if (method === 'pipe') operators.push(...args(root).map(calleeOf));
+      else if (method !== 'asObservable') break;
+      root = root.firstChild!.firstChild!;
+    }
+    return { root, operators };
+  };
+
+  /** The name of a source that never completes by itself (interval, a Subject, route.params…), or ''. */
+  const endless = (root: SyntaxNode, operators: string[]): string => {
+    const name = text(root).replace(/[\s?!]/g, '');
+    const short = name.replace(/^this\./, '');
+    if (root.name === 'CallExpression') {
+      const callee = calleeName(root);
+      if (!isMethod(root))
+        return callee === 'interval' ||
+          callee === 'fromEvent' ||
+          (callee === 'timer' && args(root).length > 1)
+          ? callee
+          : '';
+      return callee === 'select' && /store$/i.test(text(root.firstChild!.firstChild!))
+        ? 'store.select'
+        : '';
+    }
+    if (root.name === 'NewExpression')
+      return /^new(Behavior|Replay)?Subject\b/.test(name) ? 'Subject' : '';
+    if (ENDLESS_PROPERTIES.some((p) => p.test(name))) return short;
+    if (/store$/i.test(name) && operators.includes('select')) return 'store.select';
+    if (name.endsWith('$') || subjects.has(name.split('.').pop()!)) return short;
+    return '';
+  };
+
   const findings: Finding[] = [];
   const add = (
     node: SyntaxNode,
@@ -106,7 +174,7 @@ export function analyzeCode(code: string, lang: Lang): Finding[] {
     suggestion: Text,
     docIds: string[],
   ) => {
-    const line = lineOf(node.from);
+    const line = lineOf(Math.min(Math.max(node.from - offset, 0), code.length));
     const end = lineStarts[line] ?? code.length + 1;
     findings.push({
       rule,
@@ -275,19 +343,20 @@ export function analyzeCode(code: string, lang: Lang): Finding[] {
         );
       }
 
+      // A subscription in a component (constructor, ngOnInit or any method) to a source that
+      // never completes, with nothing that ends it: no take*/first, not kept nor added to a
+      // Subscription that is cancelled.
       const inClass = [...ancestors(call)].some((a) => a.name === 'ClassBody');
-      const chain = call.firstChild!.firstChild ? text(call.firstChild!.firstChild) : '';
+      const { root, operators } = chainOf(call);
       const kept = ['AssignmentExpression', 'VariableDeclaration'].includes(
         call.parent?.name ?? '',
       );
       const added = [...enclosingCalls(call)].some((c) => calleeName(c) === 'add');
+      const endlessSource = inClass && !outer ? endless(root, operators) : '';
       if (
-        inClass &&
-        !outer &&
-        !kept &&
-        !added &&
-        !LIMITING.test(chain) &&
-        !/\bhttp\w*\s*\./i.test(chain)
+        endlessSource &&
+        !operators.some((o) => LIMITING_OPERATORS.has(o)) &&
+        !((kept || added) && cancelled)
       ) {
         add(
           call,
@@ -295,8 +364,8 @@ export function analyzeCode(code: string, lang: Lang): Finding[] {
           'problem',
           'warning',
           {
-            en: 'This subscription is never cancelled: if the source does not complete by itself (interval, fromEvent, a Subject, form valueChanges, the router or a store…) it keeps running after the component is destroyed (memory leak).',
-            es: 'Esta suscripción nunca se cancela: si el origen no se completa solo (interval, fromEvent, un Subject, valueChanges de un formulario, el router o un store…) sigue funcionando cuando el componente se destruye (fuga de memoria).',
+            en: `This subscription is never cancelled and its source (${endlessSource}) does not complete by itself: it keeps running after the component is destroyed (memory leak).`,
+            es: `Esta suscripción nunca se cancela y su origen (${endlessSource}) no se completa solo: sigue funcionando cuando el componente se destruye (fuga de memoria).`,
           },
           {
             en: 'In Angular, add takeUntilDestroyed() before subscribe() (or use the async pipe); elsewhere, takeUntil(destroy$) or keep the Subscription and call unsubscribe().',

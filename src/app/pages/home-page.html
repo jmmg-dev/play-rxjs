@@ -198,13 +198,19 @@
   <!-- About the project -->
   <section class="about glass" aria-labelledby="about-title">
     <div class="about__profile">
-      <img
-        ngSrc="/images/photo.webp"
-        width="468"
-        height="468"
-        [alt]="author.name"
-        class="about__photo"
-      />
+      <!-- The project's mark and its author side by side, as two tiles of the same size -->
+      <div class="about__tiles">
+        <div class="about__logo">
+          <img src="/images/logo-prx-mark.svg" width="64" height="64" alt="Play RxJS" />
+        </div>
+        <img
+          ngSrc="/images/photo.webp"
+          width="468"
+          height="468"
+          [alt]="author.name"
+          class="about__photo"
+        />
+      </div>
       <h3>{{ author.name }}</h3>
       <p class="about__job">{{ author.jobTitle }}</p>
       <div class="about__links">

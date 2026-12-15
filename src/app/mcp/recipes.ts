@@ -437,3 +437,26 @@ timer(0, 1000)
     },
   },
 ];
+
+/** The comments of the recipe examples in Spanish: the code itself is the same in both languages. */
+export const COMMENTS_ES: Record<string, string> = {
+  'Simulates an HTTP request that takes 300 ms': 'Simula una petición HTTP que tarda 300 ms',
+  'Simulates what the user types: [text, ms since the previous key]':
+    'Simula lo que escribe el usuario: [texto, ms desde la tecla anterior]',
+  'Simulates a search request that takes 300 ms':
+    'Simula una petición de búsqueda que tarda 300 ms',
+  '6 requests, at most 2 at the same time': '6 peticiones, como mucho 2 a la vez',
+  'Asks every second (take(4) only to finish the example)':
+    'Pregunta cada segundo (take(4) solo para que el ejemplo termine)',
+  'Simulates the content of the form: [text, ms since the previous change]':
+    'Simula el contenido del formulario: [texto, ms desde el cambio anterior]',
+  'Simulates a save request that takes 500 ms': 'Simula una petición de guardado que tarda 500 ms',
+};
+
+/** The example of a recipe in the given language (only its comments change). */
+export function recipeCode(recipe: Recipe, lang: Lang): string | undefined {
+  if (!recipe.code || lang === 'en') return recipe.code;
+  return recipe.code.replace(/\/\/ (.+)$/gm, (line, comment: string) =>
+    COMMENTS_ES[comment] ? `// ${COMMENTS_ES[comment]}` : line,
+  );
+}

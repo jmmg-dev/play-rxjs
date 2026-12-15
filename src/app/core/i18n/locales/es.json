@@ -1,11 +1,11 @@
 {
-  "console": "Usamos ejemplos sencillos de las principales funcionalidades de RxJS, los cuales se pueden verificar en tiempo real desde nuestra consola.",
+  "console": "Ejemplos sencillos de RxJS que editas y ejecutas en vivo. Mira el resultado en la consola y cómo fluye cada valor en su diagrama de canicas, que se dibuja mientras el código se ejecuta.",
   "home": {
     "title": "Play, run, learn"
   },
   "aboutMe": {
     "title": "Sobre el proyecto",
-    "description": "<p>He creado este sitio <b>web tutorial</b> con el objetivo de <b>contribuir</b> a la <b>comunidad de desarrolladores</b>, a la cual debo gran parte de mi crecimiento profesional. Mi <b>gratitud</b> hacia quienes han compartido su conocimiento de forma desinteresada es inmensa, y es a ellos a quienes <b>dedico esta documentación</b>.</p><p><b>RxJS</b> es una herramienta <b>excepcional</b> para el desarrollo de código reactivo, aunque su comprensión puede resultar compleja y abrumadora debido a sus conceptos avanzados. Por ello, he procurado que esta guía sea lo más accesible y clara posible, utilizando <b>ejemplos sencillos</b> que permiten observar en tiempo real el comportamiento de los distintos operadores, así como las diferencias entre ellos.</p><p>A menudo, una imagen vale más que mil palabras, y espero que este <b>enfoque visual</b> y práctico haga más fácil el aprendizaje. Espero que disfruten esta documentación.</p>"
+    "description": "<p><b>RxJS</b> es una herramienta <b>excepcional</b> para el desarrollo de código reactivo, aunque su comprensión puede resultar compleja y abrumadora debido a sus conceptos avanzados. Por ello, he procurado que esta guía sea lo más accesible y clara posible, utilizando <b>ejemplos sencillos</b> que permiten observar en tiempo real el comportamiento de los distintos operadores, así como las diferencias entre ellos.</p><p>A menudo, una imagen vale más que mil palabras, y espero que este <b>enfoque visual</b> y práctico haga más fácil el aprendizaje. Espero que disfruten esta documentación.</p>"
   },
   "support": {
     "title": "Apoya mis proyectos",
@@ -2515,7 +2515,7 @@
     "allSections": "Secciones",
     "sectionsTitle": "Todo lo que necesitas para dominar RxJS",
     "stats": {
-      "operators": "operadores con ejemplos en vivo",
+      "examples": "ejemplos en vivo",
       "sections": "secciones",
       "languages": "idiomas"
     },
@@ -2593,7 +2593,7 @@
   },
   "seo": {
     "homeTitle": "Play RxJS — Documentación de RxJS con ejemplos en vivo",
-    "homeDescription": "Aprende RxJS con ejemplos editables que ejecutas en vivo: observables, subjects y {count} operadores. Y con su servidor MCP, también desde tu asistente de IA.",
+    "homeDescription": "Aprende RxJS con {count} ejemplos editables en vivo y su diagrama de canicas: observables, subjects y operadores. Y con su servidor MCP, desde tu asistente de IA.",
     "categoryTitle": "{title} — RxJS explicado con ejemplos en vivo",
     "operatorTitle": "{name} — {category} de RxJS con ejemplo en vivo",
     "operatorTitleConcept": "{name} — {category} de RxJS",

@@ -1,11 +1,11 @@
 {
-  "console": "We use simple examples of the main functionalities of RxJS, which can be checked in real time from our console",
+  "console": "Simple RxJS examples you edit and run live. See the result in the console and how every value flows through its marble diagram, drawn as the code runs.",
   "home": {
     "title": "Play, run, learn"
   },
   "aboutMe": {
     "title": "About the project",
-    "description": "<p>I have created this <b>web tutorial</b> with the goal of <b>contributing</b> to the <b>developer community</b>, to which I owe much of my professional growth. My <b>gratitude</b> to those who have selflessly shared their knowledge is immense, and it is to them that I <b>dedicate this documentation</b>.</p><p><b>RxJS</b> is an <b>exceptional</b> tool for developing reactive code, although its understanding can be complex and overwhelming due to its advanced concepts. For this reason, I have aimed to make this guide as accessible and clear as possible, using <b>simple examples</b> that allow observing in real-time the behavior of the different operators, as well as the differences between them.</p><p>Often, a picture is worth a thousand words, and I hope this <b>visual approach</b> and practical perspective make learning easier. I hope you enjoy this documentation.</p>"
+    "description": "<p><b>RxJS</b> is an <b>exceptional</b> tool for developing reactive code, although its understanding can be complex and overwhelming due to its advanced concepts. For this reason, I have aimed to make this guide as accessible and clear as possible, using <b>simple examples</b> that allow observing in real-time the behavior of the different operators, as well as the differences between them.</p><p>Often, a picture is worth a thousand words, and I hope this <b>visual approach</b> and practical perspective make learning easier. I hope you enjoy this documentation.</p>"
   },
   "support": {
     "title": "Support my projects",
@@ -2515,7 +2515,7 @@
     "allSections": "Sections",
     "sectionsTitle": "Everything you need to master RxJS",
     "stats": {
-      "operators": "operators with live examples",
+      "examples": "live examples",
       "sections": "sections",
       "languages": "languages"
     },
@@ -2593,7 +2593,7 @@
   },
   "seo": {
     "homeTitle": "Play RxJS — RxJS documentation with live examples",
-    "homeDescription": "Learn RxJS with editable examples you run live: observables, subjects and {count} operators. And with its MCP server, right inside your AI assistant.",
+    "homeDescription": "Learn RxJS with {count} editable live examples and their marble diagrams: observables, subjects and operators. And with its MCP server, in your AI assistant.",
     "categoryTitle": "{title} — RxJS explained with live examples",
     "operatorTitle": "{name} — RxJS {category} with live example",
     "operatorTitleConcept": "{name} — RxJS {category}",

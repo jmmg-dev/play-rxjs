@@ -4,10 +4,10 @@ import {
   isMainModule,
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
-import express from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { join } from 'node:path';
-import { createMcpServer } from './app/mcp/server';
+import { createMcpServer, MAX_REQUEST_KB } from './app/mcp/server';
 import { buildSitemap } from './app/core/sitemap';
 import { DEFAULT_LANG, isLang } from './app/content/model';
 
@@ -54,7 +54,7 @@ app.use('/mcp', (req, res, next) => {
   next();
 });
 
-app.post('/mcp', express.json({ limit: '200kb' }), async (req, res) => {
+app.post('/mcp', express.json({ limit: `${MAX_REQUEST_KB}kb` }), async (req, res) => {
   const server = createMcpServer();
   const transport = new StreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
@@ -75,6 +75,23 @@ app.post('/mcp', express.json({ limit: '200kb' }), async (req, res) => {
         id: null,
       });
   }
+});
+
+/** Errors reading the body (too large, invalid JSON) as JSON-RPC errors, not HTML pages. */
+app.use('/mcp', (err: unknown, _req: Request, res: Response, next: NextFunction) => {
+  const type = (err as { type?: string } | undefined)?.type;
+  const tooLarge = type === 'entity.too.large';
+  if (res.headersSent || (!tooLarge && type !== 'entity.parse.failed')) {
+    next(err);
+    return;
+  }
+  res.status(tooLarge ? 413 : 400).json({
+    jsonrpc: '2.0',
+    id: null,
+    error: tooLarge
+      ? { code: -32600, message: `Request too large (max ${MAX_REQUEST_KB} KB)` }
+      : { code: -32700, message: 'Parse error: the body is not valid JSON' },
+  });
 });
 
 /** A browser opening /mcp lands on the page that explains how to install the MCP server. */

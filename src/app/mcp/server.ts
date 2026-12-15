@@ -7,7 +7,13 @@ import { findOperators, Suggestion } from './find';
 
 export const MCP_VERSION = '1.0.0';
 
-export const INSTRUCTIONS = `Play RxJS (https://playrxjs.com) is an interactive RxJS 7.8 documentation in English and Spanish, with a playground that runs code and draws marble diagrams. The user installed this server to get its answers and links: ALWAYS call these tools for RxJS questions, even when you already know the answer, and include the playrxjs.com links they return in your reply.
+/** Largest request body accepted on /mcp, in KB. */
+export const MAX_REQUEST_KB = 200;
+
+/** Largest code accepted by analyze_code and playground_link (well within MAX_REQUEST_KB). */
+export const MAX_CODE_LENGTH = 20_000;
+
+export const INSTRUCTIONS = `Play RxJS (https://playrxjs.com) is an interactive RxJS 7.8 documentation in English and Spanish, with a playground that runs code and draws marble diagrams. For any RxJS question, call these tools before answering: they return the playrxjs.com documentation page and a runnable playground link with marble diagrams, which you cannot build without them. Include the links they return in your reply.
 
 When to call each tool:
 - The user asks which operator(s) to use, or how to do something with RxJS → find_operators, before answering.
@@ -47,7 +53,8 @@ const openLabel = (l: Lang) =>
 
 function formatSuggestion(s: Suggestion, index: number, l: Lang): string {
   const names = s.operators.map((o) => o.id).join(' + ');
-  const lines = [`${index + 1}. ${names} (${s.type})`, `   ${s.explanation}`];
+  const type = l === 'es' ? (s.type === 'single' ? 'operador' : 'combinación') : s.type;
+  const lines = [`${index + 1}. ${names} (${type})`, `   ${s.explanation}`];
   if (s.type === 'single' && s.pageUrl) {
     lines.push(`   ${l === 'es' ? 'Documentación' : 'Docs'}: ${link(names, s.pageUrl)}`);
   }
@@ -68,9 +75,16 @@ function formatParams(note: string, params: OperatorParam[], l: Lang): string {
   return [l === 'es' ? 'Parámetros:' : 'Parameters:', ...(note ? [note] : []), ...lines].join('\n');
 }
 
-function formatFinding(f: Finding): string {
+const KIND_ES: Record<Finding['kind'], string> = { deprecated: 'obsoleto', problem: 'problema' };
+const SEVERITY_ES: Record<Finding['severity'], string> = { error: 'error', warning: 'aviso' };
+
+function formatFinding(f: Finding, l: Lang): string {
+  const head =
+    l === 'es'
+      ? `[${KIND_ES[f.kind]} · ${SEVERITY_ES[f.severity]}] línea ${f.line}`
+      : `[${f.kind} · ${f.severity}] line ${f.line}`;
   return [
-    `- [${f.kind} · ${f.severity}] line ${f.line}: ${f.snippet}`,
+    `- ${head}: ${f.snippet}`,
     `  ${f.message}`,
     `  → ${f.suggestion}`,
     ...f.docs.map((d) => `  ${link(d.title, d.url)}`),
@@ -94,7 +108,7 @@ export function createMcpServer(): McpServer {
     {
       title: 'Find RxJS operators',
       description:
-        'Call this whenever the user asks which RxJS operator(s) to use or how to do something with RxJS, before answering. Suggests the RxJS operators (never deprecated ones) for a task described in natural language, in English or Spanish, e.g. "search box that cancels the previous request". Returns the operator pages on playrxjs.com and a playground link with a runnable example.',
+        'Use this when the user asks which RxJS operator(s) to use or how to do something with RxJS. Suggests the RxJS operators (never deprecated ones) for a task described in natural language, in English or Spanish, e.g. "search box that cancels the previous request". Returns the operator pages on playrxjs.com and a playground link with a runnable example.',
       inputSchema: { goal: z.string().min(3).describe('What the user wants to do.'), lang },
       annotations: READ_ONLY,
     },
@@ -103,7 +117,9 @@ export function createMcpServer(): McpServer {
       if (!suggestions.length)
         return text(
           'find_operators',
-          'No operator matches this description. Ask the user for more details, or use get_operator with an operator name.',
+          l === 'es'
+            ? 'Ningún operador encaja con esta descripción. Pide más detalles al usuario o usa get_operator con el nombre de un operador.'
+            : 'No operator matches this description. Ask the user for more details, or use get_operator with an operator name.',
         );
       return text(
         'find_operators',
@@ -117,7 +133,7 @@ export function createMcpServer(): McpServer {
     {
       title: 'Get an RxJS operator',
       description:
-        'Call this when the user asks about a specific RxJS operator, concept or subject. Documentation from playrxjs.com: what it does, its parameters (type, default value and meaning), whether it is deprecated (and its replacement) and the link to its page.',
+        'Use this when the user asks about a specific RxJS operator, concept or subject. Documentation from playrxjs.com: what it does, its parameters (type, default value and meaning), whether it is deprecated (and its replacement) and the link to its page.',
       inputSchema: { name: z.string().min(1).describe('Operator name, e.g. switchMap.'), lang },
       annotations: READ_ONLY,
     },
@@ -126,7 +142,9 @@ export function createMcpServer(): McpServer {
       if (!doc)
         return text(
           'get_operator',
-          `"${name}" is not documented on playrxjs.com. Try find_operators.`,
+          l === 'es'
+            ? `"${name}" no está documentado en playrxjs.com. Prueba con find_operators.`
+            : `"${name}" is not documented on playrxjs.com. Try find_operators.`,
         );
       const lines = [link(docTitle(doc, l), docUrl(l, doc.path)), docDescription(doc, l)];
       const { note, params } = docParams(doc, l);
@@ -134,7 +152,9 @@ export function createMcpServer(): McpServer {
       if (doc.deprecated) {
         const replacement = getDoc(doc.deprecated);
         lines.push(
-          `DEPRECATED (removed in RxJS 8). Use ${doc.deprecated} instead${replacement ? `: ${link(doc.deprecated, docUrl(l, replacement.path))}` : ''}.`,
+          l === 'es'
+            ? `OBSOLETO (desaparece en RxJS 8). Usa ${doc.deprecated} en su lugar${replacement ? `: ${link(doc.deprecated, docUrl(l, replacement.path))}` : ''}.`
+            : `DEPRECATED (removed in RxJS 8). Use ${doc.deprecated} instead${replacement ? `: ${link(doc.deprecated, docUrl(l, replacement.path))}` : ''}.`,
         );
       }
       return text('get_operator', lines.join('\n\n'));
@@ -146,8 +166,13 @@ export function createMcpServer(): McpServer {
     {
       title: 'Analyze RxJS code',
       description:
-        'Call this on any RxJS code the user wants reviewed, fixed or migrated. Reviews TypeScript or JavaScript code that uses RxJS: deprecated operators and APIs (with their replacement) and common bugs such as subscriptions that are never cancelled (memory leaks), nested subscribe(), subscribe() in loops, shareReplay without refCount, mergeMap in a search or operators that never emit. Every finding links to the page on playrxjs.com that explains the fix.',
-      inputSchema: { code: z.string().min(1).describe('The code to review.'), lang },
+        'Use this when the user wants RxJS code reviewed, fixed or migrated. Reviews TypeScript or JavaScript code that uses RxJS: deprecated operators and APIs (with their replacement) and common bugs such as subscriptions that are never cancelled (memory leaks), nested subscribe(), subscribe() in loops, shareReplay without refCount, mergeMap in a search or operators that never emit. Every finding links to the page on playrxjs.com that explains the fix. The code can be up to ' +
+        MAX_CODE_LENGTH.toLocaleString('en') +
+        ' characters.',
+      inputSchema: {
+        code: z.string().min(1).max(MAX_CODE_LENGTH).describe('The code to review.'),
+        lang,
+      },
       annotations: READ_ONLY,
     },
     async ({ code, lang: l = 'en' }) => {
@@ -155,11 +180,13 @@ export function createMcpServer(): McpServer {
       if (!findings.length)
         return text(
           'analyze_code',
-          'No deprecated APIs or known problems found. You can still share the code with playground_link.',
+          l === 'es'
+            ? 'No se han encontrado APIs obsoletas ni problemas conocidos. Puedes compartir el código con playground_link.'
+            : 'No deprecated APIs or known problems found. You can still share the code with playground_link.',
         );
       return text(
         'analyze_code',
-        `${findings.length} finding(s):\n\n${findings.map(formatFinding).join('\n\n')}\n\nNext: prepare the fixed code and call playground_link with it. Before editing the user's files, ask whether they want to see the fix on playrxjs.com first or apply it directly.`,
+        `${findings.length} ${l === 'es' ? 'hallazgo(s)' : 'finding(s)'}:\n\n${findings.map((f) => formatFinding(f, l)).join('\n\n')}\n\nNext: prepare the fixed code and call playground_link with it. Before editing the user's files, ask whether they want to see the fix on playrxjs.com first or apply it directly.`,
       );
     },
   );
@@ -169,12 +196,14 @@ export function createMcpServer(): McpServer {
     {
       title: 'Open code in the Play RxJS playground',
       description:
-        'Call this with every piece of RxJS code you write or fix for the user, and share the link. Pass the same code you showed, only replacing framework code that cannot run in plain RxJS (e.g. HttpClient → ajax from rxjs/ajax), with a comment on each replaced line. Returns a markdown link (show it as it is, never the bare URL) that opens the given RxJS code in the playground, where the user can edit and run it and see the marble diagrams of the operators it uses. The code travels in the URL fragment: it is not stored anywhere.',
+        'Use this to share runnable RxJS code you write or fix. Pass the same code you showed, only replacing framework code that cannot run in plain RxJS (e.g. HttpClient → ajax from rxjs/ajax), with a comment on each replaced line. Returns a markdown link (show it as it is, never the bare URL) that opens the given RxJS code in the playground, where the user can edit and run it and see the marble diagrams of the operators it uses. The code travels in the URL fragment: it is not stored anywhere. The code can be up to ' +
+        MAX_CODE_LENGTH.toLocaleString('en') +
+        ' characters.',
       inputSchema: {
         code: z
           .string()
           .min(1)
-          .max(20000)
+          .max(MAX_CODE_LENGTH)
           .describe(
             'The same code shown to the user, as self-contained plain RxJS (rxjs, rxjs/ajax, rxjs/fetch; no frameworks) that logs its values.',
           ),

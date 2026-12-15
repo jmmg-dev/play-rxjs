@@ -81,7 +81,7 @@ describe('analyzeCode', () => {
       expect(rules(code)).toEqual(['missing-unsubscribe']);
     });
 
-    it('accepts subscriptions that are limited, kept, added or http calls', () => {
+    it('accepts subscriptions that are limited, kept or added and cancelled, or http calls', () => {
       const code = `class Cmp {
   sub = new Subscription();
   ngOnInit() {
@@ -92,9 +92,138 @@ describe('analyzeCode', () => {
     this.sub.add(interval(1000).subscribe());
     this.http.get('/api').subscribe();
   }
+  ngOnDestroy() {
+    this.timer.unsubscribe();
+    this.sub.unsubscribe();
+  }
 }`;
       expect(rules(code)).toEqual([]);
+      // Outside a component (a plain script) nothing has to be cancelled
       expect(rules(`interval(1000).subscribe();`)).toEqual([]);
+    });
+
+    it('flags kept or added subscriptions that are never unsubscribed', () => {
+      expect(rules(`class C { ngOnInit() { this.t = interval(1).subscribe(); } }`)).toEqual([
+        'missing-unsubscribe',
+      ]);
+      expect(rules(`class C { ngOnInit() { this.sub.add(interval(1).subscribe()); } }`)).toEqual([
+        'missing-unsubscribe',
+      ]);
+    });
+
+    describe('subscriptions never cancelled, whatever is piped before subscribe()', () => {
+      it.each([
+        [
+          'route.params + switchMap',
+          'ngOnInit() { this.route.params.pipe(switchMap(p => this.api.get(p.id))).subscribe(d => this.d = d); }',
+          'route.params',
+        ],
+        [
+          'fromEvent + several operators',
+          "ngOnInit() { fromEvent(this.input, 'input').pipe(map(e => e), debounceTime(300), switchMap(q => this.http.get(q))).subscribe(r => this.r = r); }",
+          'fromEvent',
+        ],
+        ['interval', 'ngOnInit() { interval(1000).subscribe(n => this.n = n); }', 'interval'],
+        [
+          'router.events in the constructor',
+          'constructor(private router: Router) { this.router.events.pipe(filter(Boolean)).subscribe(); }',
+          'router.events',
+        ],
+        [
+          'a declared Subject',
+          'class C { s = new Subject<number>(); load() { this.s.asObservable().pipe(map((x) => x)).subscribe(); } }',
+          's',
+        ],
+        [
+          'store.select',
+          'class C { ngOnInit() { this.store.select(sel).subscribe(); } }',
+          'store.select',
+        ],
+        [
+          'store.pipe(select())',
+          'class C { ngOnInit() { this.store.pipe(select(sel)).subscribe(); } }',
+          'store.select',
+        ],
+        [
+          'valueChanges',
+          'class C { ngOnInit() { this.form.get("q")!.valueChanges.pipe(debounceTime(1)).subscribe(); } }',
+          'form.get("q").valueChanges',
+        ],
+        ['a property ending in $', 'class C { ngOnInit() { this.items$.subscribe(); } }', 'items$'],
+        ['timer with a period', 'class C { ngOnInit() { timer(0, 1000).subscribe(); } }', 'timer'],
+        ['new Subject()', 'class C { ngOnInit() { new Subject().subscribe(); } }', 'Subject'],
+      ])('%s → warning', (_, code, source) => {
+        const findings = analyzeCode(code, 'en');
+        expect(findings.map((f) => f.rule)).toEqual(['missing-unsubscribe']);
+        expect(findings[0].message).toContain(`its source (${source})`);
+        expect(findings[0].line).toBe(1);
+      });
+
+      it.each([
+        [
+          'takeUntilDestroyed',
+          'ngOnInit() { this.route.params.pipe(switchMap(p => this.api.get(p.id)), takeUntilDestroyed(this.destroyRef)).subscribe(d => this.d = d); }',
+        ],
+        ['HttpClient', 'ngOnInit() { this.http.get(url).subscribe(d => this.d = d); }'],
+        ['take(n)', 'ngOnInit() { interval(1000).pipe(take(5)).subscribe(n => this.n = n); }'],
+        [
+          'first()',
+          'class C { ngOnInit() { this.items$.pipe(map(x => x), first()).subscribe(); } }',
+        ],
+        [
+          'a later pipe',
+          'class C { ngOnInit() { this.a$.pipe(map(x => x)).pipe(takeWhile(Boolean)).subscribe(); } }',
+        ],
+        ['timer without a period', 'class C { ngOnInit() { timer(1000).subscribe(); } }'],
+        [
+          'route.snapshot',
+          'class C { ngOnInit() { of(this.route.snapshot.params).subscribe(); } }',
+        ],
+        ['an unknown service', 'class C { ngOnInit() { this.api.load().subscribe(); } }'],
+      ])('%s → no warning', (_, code) => {
+        expect(rules(code)).toEqual([]);
+      });
+
+      it('reports the outer subscription of a search with nested subscribe', () => {
+        const code = `import { Component } from '@angular/core';
+import { fromEvent } from 'rxjs';
+import { pluck, debounceTime, mergeMap } from 'rxjs/operators';
+
+@Component({ selector: 'app-search', template: '' })
+export class SearchComponent {
+  ngOnInit() {
+    fromEvent(this.input.nativeElement, 'keyup')
+      .pipe(
+        pluck('target', 'value'),
+        debounceTime(300),
+        mergeMap((q) => this.http.get('/api?q=' + q)),
+      )
+      .subscribe((results) => {
+        this.results = results;
+        this.http.post('/api/log', results).subscribe();
+      });
+  }
+}`;
+        expect(analyzeCode(code, 'en').map((f) => [f.rule, f.line])).toEqual([
+          ['missing-unsubscribe', 8],
+          ['deprecated-operator', 10],
+          ['search-merge-map', 12],
+          ['nested-subscribe', 16],
+        ]);
+      });
+
+      it('keeps the lines of a method pasted without its class', () => {
+        const findings = analyzeCode(
+          `ngOnInit() {\n  const x = 1;\n  interval(1000).subscribe();\n}`,
+          'es',
+        );
+        expect(findings.map((f) => [f.rule, f.line, f.snippet])).toEqual([
+          ['missing-unsubscribe', 3, 'interval(1000).subscribe();'],
+        ]);
+        expect(findings[0].message).toContain('nunca se cancela');
+        // Statements that look like a call followed by a block are not methods
+        expect(rules(`if (ok) { interval(1).subscribe(); }`)).toEqual([]);
+      });
     });
 
     it('flags shareReplay without refCount: true', () => {

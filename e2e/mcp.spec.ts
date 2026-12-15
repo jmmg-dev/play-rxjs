@@ -38,6 +38,31 @@ test('the MCP endpoint answers tool calls with links to the site', async ({ requ
   );
 });
 
+test('a request over the size limit gets a JSON-RPC error, not an HTML page', async ({
+  request,
+}) => {
+  const response = await request.post('/mcp', {
+    headers: HEADERS,
+    data: {
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'tools/call',
+      params: { name: 'analyze_code', arguments: { code: 'x'.repeat(250_000) } },
+    },
+  });
+  expect(response.status()).toBe(413);
+  expect(response.headers()['content-type']).toContain('application/json');
+  expect(await response.json()).toEqual({
+    jsonrpc: '2.0',
+    id: null,
+    error: { code: -32600, message: 'Request too large (max 200 KB)' },
+  });
+
+  const invalid = await request.post('/mcp', { headers: HEADERS, data: '{"jsonrpc":' });
+  expect(invalid.status()).toBe(400);
+  expect((await invalid.json()).error.code).toBe(-32700);
+});
+
 test('opening /mcp in a browser shows the MCP page', async ({ page }) => {
   await page.goto('/mcp');
   await expect(page).toHaveURL(/\/(en|es)\/mcp$/);

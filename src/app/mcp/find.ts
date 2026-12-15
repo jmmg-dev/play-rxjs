@@ -9,7 +9,7 @@ import {
   OPERATOR_DOCS,
   playgroundUrl,
 } from './docs';
-import { Recipe, RECIPES } from './recipes';
+import { Recipe, recipeCode, RECIPES } from './recipes';
 
 export interface OperatorRef {
   id: string;
@@ -79,7 +79,7 @@ async function fromRecipe(recipe: Recipe, lang: Lang): Promise<Suggestion> {
     type: 'combination',
     operators: docs.map((doc) => ref(doc, lang)),
     explanation: recipe.explanation[lang],
-    playgroundUrl: recipe.code ? await playgroundUrl(recipe.code, lang) : undefined,
+    playgroundUrl: recipe.code ? await playgroundUrl(recipeCode(recipe, lang)!, lang) : undefined,
   };
 }
 
