@@ -62,21 +62,40 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  app-icon {
+    flex: none;
+  }
+}
+
+.pg__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .pg__modified {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.3rem;
   color: var(--warning);
   font-size: 0.75rem;
 }
 
+/* Icon-only buttons (their name is in the tooltip): round, as wide as they are tall */
 .pg__actions {
   display: flex;
-  gap: 0.45rem;
+  flex: none;
+  gap: 0.4rem;
   margin-left: auto;
-}
-
-.pg__run {
-  padding-inline: 1rem;
+  .btn {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+  }
 }
 
 .pg__info-toggle--open {
@@ -145,9 +164,14 @@
 }
 
 .pg__gutter {
+  position: sticky;
+  left: 0;
+  z-index: 1;
   flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  background: #1a141b;
   padding-left: 8px !important;
-  color: rgba(245, 242, 240, 0.28);
+  color: rgba(245, 242, 240, 0.5);
   text-align: right;
   user-select: none;
   span {
@@ -438,8 +462,35 @@
 }
 
 @media (max-width: 600px) {
-  .pg__label,
   .pg__dots {
+    display: none;
+  }
+  .pg__bar {
+    gap: 0.6rem;
+    padding-left: 0.85rem;
+  }
+  /* The whole name, on two lines if it must (it wraps between its words), never cut */
+  .pg__file {
+    white-space: normal;
+    font-size: 0.78rem;
+    line-height: 1.25;
+  }
+  .pg__name {
+    overflow: visible;
+    white-space: normal;
+  }
+  /* The extension adds nothing on a small screen */
+  .pg__ext {
+    display: none;
+  }
+  /* A concept or a real case reads as words: observable observer subscription */
+  .pg__name--words {
+    text-transform: lowercase;
+    .pg__word:not(:first-child)::before {
+      content: " ";
+    }
+  }
+  .pg__file > app-icon {
     display: none;
   }
   .pg__editor,

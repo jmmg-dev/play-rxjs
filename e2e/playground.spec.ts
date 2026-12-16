@@ -41,7 +41,7 @@ test('edits the code, runs the edited version and restores it with Reset', async
   await focusEditor(page);
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.type("console.log('edited by e2e');");
-  await expect(playground.getByText('● modified')).toBeVisible();
+  await expect(playground.getByRole('img', { name: 'modified' })).toBeVisible();
 
   // Phones have no Ctrl key (and CodeMirror ignores it on Android): they use the Run button
   if (isMobile) await playground.getByRole('button', { name: 'Run' }).click();
@@ -49,7 +49,7 @@ test('edits the code, runs the edited version and restores it with Reset', async
   await expect(playground.getByRole('listitem').filter({ hasText: 'edited by e2e' })).toBeVisible();
 
   await playground.getByRole('button', { name: 'Reset' }).click();
-  await expect(playground.getByText('● modified')).toBeHidden();
+  await expect(playground.getByRole('img', { name: 'modified' })).toBeHidden();
   await expect(playground.getByRole('textbox', { name: /Editable code example/ })).toContainText(
     'userService',
   );

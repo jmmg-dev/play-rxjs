@@ -18,11 +18,20 @@ const obs$ = of('error', 'success').pipe(
 obs$.subscribe((resp: string) => console.log(resp));`,
   },
   dematerialize: {
-    code: `import { dematerialize, materialize, of } from 'rxjs';
+    code: `import { dematerialize, of } from 'rxjs';
 
-const obs$ = of(1, 2, 3).pipe(materialize(), dematerialize());
+// Notifications as plain objects: N = next, C = complete
+const notifications$ = of(
+  { kind: 'N' as const, value: 1 },
+  { kind: 'N' as const, value: 2 },
+  { kind: 'N' as const, value: 3 },
+  { kind: 'C' as const },
+);
 
-obs$.subscribe((n: number) => console.log(n));`,
+notifications$.pipe(dematerialize()).subscribe({
+  next: (n: number) => console.log(n),
+  complete: () => console.log('complete'),
+});`,
   },
   finalize: {
     code: `import { finalize, of } from 'rxjs';
@@ -32,11 +41,11 @@ const obs$ = of(1, 2, 3).pipe(finalize(() => console.log('finalize')));
 obs$.subscribe((n: number) => console.log(n));`,
   },
   firstValueFrom: {
-    code: `import { firstValueFrom, interval, map } from 'rxjs';
+    code: `import { firstValueFrom, interval } from 'rxjs';
 
 const run = async () => {
   console.log('Waiting for the first value...');
-  const value = await firstValueFrom(interval(1000).pipe(map((n: number) => 'value ' + n)));
+  const value = await firstValueFrom(interval(1000));
   console.log('Promise resolved with -> ' + value);
 };
 

@@ -9,8 +9,8 @@ describe('Playground', () => {
 
   const button = (selector: string) => el.querySelector<HTMLButtonElement>(selector)!;
   const resetButton = () =>
-    [...el.querySelectorAll<HTMLButtonElement>('.pg__actions button')].find((b) =>
-      b.textContent?.includes('Reset'),
+    [...el.querySelectorAll<HTMLButtonElement>('.pg__actions button')].find(
+      (b) => b.getAttribute('aria-label') === 'Reset',
     )!;
   const frame = () => el.querySelector('iframe');
   const fromFrame = async (data: unknown) => {
@@ -113,11 +113,33 @@ describe('Playground', () => {
     expect(el.querySelector('.pg__run')?.getAttribute('aria-keyshortcuts')).toBe('Control+Enter');
   });
 
+  it('shows the buttons as icons only, named for screen readers and in their tooltip', () => {
+    const buttons = [...el.querySelectorAll<HTMLButtonElement>('.pg__actions button')];
+    expect(buttons.map((b) => b.textContent?.trim())).toEqual(['', '']);
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['Reset', 'Run']);
+    expect(buttons.map((b) => b.getAttribute('title'))).toEqual(['Reset', 'Run (Ctrl + Enter)']);
+  });
+
+  it('splits the name into its words, read apart only when asked to', async () => {
+    fixture.componentRef.setInput('name', 'observableObserverSubscription');
+    await fixture.whenStable();
+    const words = () => [...el.querySelectorAll('.pg__word')].map((w) => w.textContent);
+    expect(words()).toEqual(['observable', 'Observer', 'Subscription']);
+    expect(el.querySelector('.pg__name--words')).toBeNull();
+    fixture.componentRef.setInput('plainName', true);
+    await fixture.whenStable();
+    expect(el.querySelector('.pg__name--words')).not.toBeNull();
+  });
+
   it('marks the example as modified after editing and restores it with Reset', async () => {
     const view = await loadEditor();
     view.dispatch({ changes: { from: 0, insert: '// edited\n' } });
     await fixture.whenStable();
-    expect(el.querySelector('.pg__modified')).not.toBeNull();
+    // A pencil says so; its name is for screen readers and the tooltip
+    const modified = el.querySelector('.pg__modified')!;
+    expect(modified.getAttribute('role')).toBe('img');
+    expect(modified.getAttribute('aria-label')).toBe(modified.getAttribute('title'));
+    expect(modified.querySelector('app-icon')).not.toBeNull();
     expect(resetButton().getAttribute('aria-disabled')).toBe('false');
     resetButton().click();
     await fixture.whenStable();

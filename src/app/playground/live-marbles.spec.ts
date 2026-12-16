@@ -52,7 +52,7 @@ describe('LiveMarbles', () => {
       lanes: [
         {
           label: 'of(1, "hello", [1, 2])',
-          events: [n('1', 0), n('hello', 0), { ...n('[…]', 0), obj: true as const }, end(0)],
+          events: [n('1', 0), n('hello', 0), { ...n('[…]', 0), obj: 'array' as const }, end(0)],
         },
         { label: 'a very long label for an operator lane', events: [end(0, 'e')] },
       ],
@@ -292,5 +292,75 @@ describe('LiveMarbles', () => {
     expect(drawn()).toBe(420);
     fixture.destroy();
     expect(disconnect).toHaveBeenCalled();
+  });
+
+  it('opens the whole value of a marble in a dialog, and gives the focus back when it closes', async () => {
+    // jsdom has no modal dialogs: the browser behaviour the component relies on
+    const proto = HTMLDialogElement.prototype;
+    const original = { showModal: proto.showModal, close: proto.close };
+    proto.showModal = function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    proto.close = function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+      this.dispatchEvent(new Event('close'));
+    };
+    onTestFinished(() => {
+      Object.assign(proto, original);
+    });
+    const long = '[0, 1, 2, 3, 4]';
+    const el = await render({
+      id: 1,
+      lanes: [
+        {
+          label: 'toArray()',
+          events: [
+            { ...n('[0, 1, 2, …]', 2500), full: long, obj: 'array' as const },
+            { ...n('{id: 1}', 2600), full: '{ id: 1 }', obj: 'object' as const },
+            end(2700, 'e'),
+          ],
+        },
+      ],
+    });
+    const dialog = el.querySelector('dialog.detail') as HTMLDialogElement;
+    const marbles = [...el.querySelectorAll<SVGGElement>('g.live__marble')];
+    expect(marbles[0].getAttribute('role')).toBe('button');
+    expect(marbles[0].getAttribute('aria-label')).toBe('See the details: ' + long + ' · 2500 ms');
+
+    marbles[0].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await new Promise((r) => setTimeout(r));
+    const text = (sel: string) => dialog.querySelector(sel)?.textContent?.trim();
+    expect(dialog.open).toBe(true);
+    expect(text('.detail__title')).toBe('Emitted value');
+    expect([...dialog.querySelectorAll('dd')].map((dd) => dd.textContent?.trim())).toEqual([
+      'toArray()',
+      '2.5s · 2500 ms',
+      'Array',
+    ]);
+    expect(text('.detail__value')).toBe(long);
+
+    // The close button gives the focus back to the marble
+    (dialog.querySelector('.detail__close') as HTMLButtonElement).click();
+    await new Promise((r) => setTimeout(r));
+    expect(dialog.open).toBe(false);
+    expect(document.activeElement).toBe(marbles[0]);
+
+    // An object says so, and Enter opens it too
+    marbles[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await new Promise((r) => setTimeout(r));
+    expect(dialog.querySelectorAll('dd')[2].textContent?.trim()).toBe('Object');
+    // A click on the backdrop (the dialog itself, not its box) closes it
+    dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await new Promise((r) => setTimeout(r));
+    expect(dialog.open).toBe(false);
+
+    // An error opens its details as well
+    el.querySelector<SVGGElement>('g.live__hit')!.dispatchEvent(
+      new MouseEvent('click', { bubbles: true }),
+    );
+    await new Promise((r) => setTimeout(r));
+    expect(text('.detail__title')).toBe('Emitted error');
+    expect(dialog.querySelectorAll('dd')[2].textContent?.trim()).toBe('Error');
+    expect(text('.detail__value')).toBe('Error: boom');
   });
 });

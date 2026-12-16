@@ -28,7 +28,7 @@
         xmlns="http://www.w3.org/2000/svg"
         [attr.viewBox]="gutter() + ' 0 ' + (drawWidth() - gutter()) + ' ' + height()"
         [style.width.px]="measured() || drawWidth() > width() ? drawWidth() - gutter() : null"
-        role="img"
+        role="group"
         [attr.aria-label]="summary()"
       >
         @for (tick of ticks(); track $index) {
@@ -91,18 +91,41 @@
                 </line>
               }
               @case ('e') {
-                <path
-                  class="live__end live__end--error"
+                <!-- An error opens its details, like a value -->
+                <g
+                  class="live__hit"
+                  role="button"
+                  tabindex="0"
+                  [attr.aria-label]="'ui.marble.detailOpen' | t: { value: m.tip }"
                   [style.transform]="'translateX(' + m.x + 'px)'"
-                  [attr.d]="'M-8 ' + (row.y - 8) + 'l16 16m0 -16l-16 16'"
+                  (click)="openDetail(row, m, $event)"
+                  (keydown.enter)="openDetail(row, m, $event)"
+                  (keydown.space)="openDetail(row, m, $event)"
                 >
                   <title>{{ m.tip }}</title>
-                </path>
+                  <rect
+                    class="live__hit-area"
+                    x="-14"
+                    [attr.y]="row.y - 14"
+                    width="28"
+                    height="28"
+                  />
+                  <path
+                    class="live__end live__end--error"
+                    [attr.d]="'M-8 ' + (row.y - 8) + 'l16 16m0 -16l-16 16'"
+                  />
+                </g>
               }
               @default {
                 <g
                   class="live__marble live__marble--{{ m.tone }}"
+                  role="button"
+                  tabindex="0"
+                  [attr.aria-label]="'ui.marble.detailOpen' | t: { value: m.tip }"
                   [style.transform]="'translateX(' + m.x + 'px)'"
+                  (click)="openDetail(row, m, $event)"
+                  (keydown.enter)="openDetail(row, m, $event)"
+                  (keydown.space)="openDetail(row, m, $event)"
                 >
                   <title>{{ m.tip }}</title>
                   <rect
@@ -130,6 +153,51 @@
       </svg>
     </div>
   </div>
+
+  <!-- The details of a marble: the backdrop or Esc close it too -->
+  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+  <dialog
+    #detail
+    class="detail"
+    [attr.aria-labelledby]="detailId"
+    (close)="onDetailClosed()"
+    (click)="onDetailClick($event)"
+  >
+    @if (selected(); as d) {
+      <div class="detail__box">
+        <header class="detail__head">
+          <span class="detail__dot detail__dot--{{ d.type === 'e' ? 'error' : d.tone }}"></span>
+          <h2 class="detail__title" [id]="detailId">
+            {{ (d.type === 'e' ? 'ui.marble.detailErrorTitle' : 'ui.marble.detailValue') | t }}
+          </h2>
+          <button
+            type="button"
+            class="detail__close"
+            (click)="closeDetail()"
+            [attr.aria-label]="'ui.marble.detailClose' | t"
+          >
+            <app-icon name="close" [size]="18" />
+          </button>
+        </header>
+        <dl class="detail__meta">
+          <div>
+            <dt>{{ 'ui.marble.detailLane' | t }}</dt>
+            <dd class="detail__mono">{{ d.lane }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'ui.marble.detailAt' | t }}</dt>
+            <dd class="detail__mono">{{ timeLabel(d.t) }} · {{ d.t }} ms</dd>
+          </div>
+          <div>
+            <dt>{{ 'ui.marble.detailKind' | t }}</dt>
+            <dd>{{ kindOf(d) }}</dd>
+          </div>
+        </dl>
+        <!-- prettier-ignore -->
+        <pre class="detail__value" tabindex="0">{{ d.full }}</pre>
+      </div>
+    }
+  </dialog>
 
   <ul class="live__legend">
     <li>

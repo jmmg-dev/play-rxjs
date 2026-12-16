@@ -88,12 +88,9 @@ const users$ = ${users}.pipe(elementAt(3));
 users$.subscribe((user) => console.log(user));`,
   },
   filter: {
-    code: `import { distinctUntilKeyChanged, filter, of } from 'rxjs';
+    code: `import { filter, of } from 'rxjs';
 
-const users$ = ${users}.pipe(
-  distinctUntilKeyChanged('name'),
-  filter((user) => user.age > 3),
-);
+const users$ = ${users}.pipe(filter((user) => user.age > 3));
 
 users$.subscribe((user) => console.log(user));`,
   },

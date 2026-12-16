@@ -70,7 +70,9 @@ export const readMarbles = (diagram: Locator): Promise<Diagram> =>
       );
     for (const path of host.querySelectorAll('path.live__end--error')) {
       const [, y] = /^M-?[\d.]+ (-?[\d.]+)/.exec(path.getAttribute('d') ?? '') ?? [];
-      add(path, 'e', left(path), Number(y) + 8);
+      // The cross sits in the button that opens its details: it holds its place and its tooltip
+      const hit = path.closest('.live__hit') ?? path;
+      add(hit, 'e', left(hit), Number(y) + 8);
     }
     for (const lane of lanes) lane.marks.sort((a, b) => a.x - b.x);
     const ticks = [...host.querySelectorAll('.live__axis')].map((text) => ({
@@ -164,9 +166,9 @@ export function expectNoOverlap(diagram: Diagram, where = ''): void {
  */
 /**
  * A marble shows the value itself: a number or a text whole (only a huge one is cut, with an
- * ellipsis). An array is only marked as one, [ … ], and an object (an observable too) as { … }:
- * never a summary like [2], which would read as an array with a 2 in it. What they hold is in
- * the tooltip, whole.
+ * ellipsis). An array or an object shows only the start of what it holds ([0, 1, 2, …],
+ * {name: 'John…}), or is just marked as one ([…], {…}): never a summary like [2], which would
+ * read as an array with a 2 in it. What they hold is in the tooltip, whole.
  */
 export function expectRealValues(diagram: Diagram, where = ''): void {
   for (const lane of diagram.lanes)
@@ -175,11 +177,23 @@ export function expectRealValues(diagram: Diagram, where = ''): void {
       if (/^\[\w*Event \w+\]$/.test(m.full) || /^\w*Error: /.test(m.full)) continue;
       const whole = m.full.replace(/\s*\n\s*/g, ' ').trim();
       const what = `${where} ${lane.label}: the marble of ${whole.slice(0, 80)} reads "${m.text}"`;
-      if (m.obj) expect(m.text, what).toBe(whole.startsWith('[') ? '[…]' : '{…}');
+      if (m.obj) expectShortened(m.text, whole, what);
       else if (m.text.endsWith('…') && whole.length > 60)
         expect(whole.startsWith(m.text.slice(0, -1)), what).toBe(true);
       else expect(m.text, what).toBe(whole);
     }
+}
+
+/** The marble of an array or an object reads as the start of its whole value. */
+function expectShortened(text: string, whole: string, what: string): void {
+  if (text === '[…]' || text === '{…}') return;
+  // An instance shows no class name in its marble: Notification { kind: 'N' } → {kind: 'N', …}
+  whole = whole.replace(/^\w+ (?=[[{])/, '');
+  expect(text[0], what).toBe(whole[0]);
+  // What the marble holds, without its brackets and the ellipsis that ends a cut one
+  const start = text.slice(1, -1).replace(/(, )?…$/, '');
+  const inside = whole.replace(/^[[{] ?/, '').replace(/ ?[\]}]$/, '');
+  expect(inside.startsWith(start), what).toBe(true);
 }
 
 export function expectSoundDiagram(diagram: Diagram, where = ''): void {

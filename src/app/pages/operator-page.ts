@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FLAT_ITEMS, getCategory } from '../content/catalog';
 import { CategoryKey, ExampleDef, OperatorParam } from '../content/model';
@@ -62,7 +72,16 @@ export class OperatorPage {
     ];
   });
 
+  /** The parameters table: the same element is reused from one operator to the next. */
+  private readonly paramsBox = viewChild<ElementRef<HTMLDetailsElement>>('paramsBox');
+
   constructor() {
+    // Every operator starts with its parameters collapsed, even if the previous one had them open
+    effect(() => {
+      this.key();
+      const box = untracked(this.paramsBox)?.nativeElement;
+      if (box) box.open = false;
+    });
     effect(() => {
       const cat = this.cat();
       const lang = this.i18n.lang();

@@ -2,13 +2,13 @@ import { ExampleMap } from '../model';
 
 export default {
   combineLatest: {
-    code: `import { combineLatest, interval, map, take } from 'rxjs';
+    code: `import { combineLatest, interval, take } from 'rxjs';
 
-const letters$ = interval(1000).pipe(take(3), map((n: number) => ['a', 'b', 'c'][n]));
-const numbers$ = interval(1700).pipe(take(3));
+const a$ = interval(1000).pipe(take(3));
+const b$ = interval(1700).pipe(take(3));
 
 // Waits until both have emitted, then emits every time either of them emits
-combineLatest([letters$, numbers$]).subscribe(([letter, n]) => console.log(letter + n));`,
+combineLatest([a$, b$]).subscribe((values) => console.log(values));`,
   },
   combineLatestAll: {
     code: `import { combineLatestAll, interval, map, of, take } from 'rxjs';
@@ -22,15 +22,15 @@ const source$ = of(1000, 1500).pipe(
 source$.pipe(combineLatestAll()).subscribe((data: string[]) => console.log(data));`,
   },
   combineLatestWith: {
-    code: `import { combineLatestWith, interval, map, take } from 'rxjs';
+    code: `import { combineLatestWith, interval, take } from 'rxjs';
 
-const temperature$ = interval(1000).pipe(take(4), map((n: number) => 20 + n));
-const humidity$ = interval(1500).pipe(take(3), map((n: number) => 50 + n * 5));
+const temperature$ = interval(1000).pipe(take(4)); // Readings 0, 1, 2, 3
+const humidity$ = interval(1500).pipe(take(3)); // Readings 0, 1, 2
 
 temperature$
   .pipe(combineLatestWith(humidity$))
   .subscribe(([temp, humidity]: [number, number]) =>
-    console.log('Temp: ' + temp + 'ºC | Humidity: ' + humidity + '%'),
+    console.log('Temp: ' + (20 + temp) + 'ºC | Humidity: ' + (50 + humidity * 5) + '%'),
   );`,
   },
   concat: {
@@ -67,11 +67,9 @@ const obs3$ = of(3, 4, 5);
 obs1$.pipe(concatWith(obs2$, obs3$)).subscribe((data) => console.log(data));`,
   },
   endWith: {
-    code: `import { concatMap, delay, endWith, of } from 'rxjs';
+    code: `import { endWith, of } from 'rxjs';
 
-const steps$ = of('Loading', 'Processing', 'Saving').pipe(
-  concatMap((step: string) => of(step).pipe(delay(700))),
-);
+const steps$ = of('Loading', 'Processing', 'Saving');
 
 steps$.pipe(endWith('Done!')).subscribe((data: string) => console.log(data));`,
   },
@@ -147,11 +145,11 @@ const obs3$ = of(3, 4, 5);
 race(obs1$, obs2$, obs3$).subscribe((data) => console.log(data));`,
   },
   raceWith: {
-    code: `import { delay, map, of, raceWith, timer } from 'rxjs';
+    code: `import { delay, of, raceWith } from 'rxjs';
 
 // Change 1500 to 500 and run again: the API wins the race
 const api$ = of('Fresh data from the API').pipe(delay(1500));
-const fallback$ = timer(800).pipe(map(() => 'Cached data: the API took too long'));
+const fallback$ = of('Cached data: the API took too long').pipe(delay(800));
 
 // raceWith goes inside pipe(), so the request itself takes part in the race
 api$.pipe(raceWith(fallback$)).subscribe((data: string) => console.log(data));`,
@@ -179,17 +177,12 @@ rounds$
   .subscribe((data: string) => console.log(data));`,
   },
   withLatestFrom: {
-    code: `import { interval, map, take, withLatestFrom } from 'rxjs';
+    code: `import { interval, take, withLatestFrom } from 'rxjs';
 
 const seconds$ = interval(1000).pipe(take(5)); // The source: it sets the pace
-const color$ = interval(1300).pipe(map((n: number) => ['red', 'green', 'blue'][n % 3]));
+const latest$ = interval(1300); // Only its latest value is used
 
-seconds$
-  .pipe(
-    withLatestFrom(color$),
-    map(([second, color]) => 'second ' + second + ' -> ' + color),
-  )
-  .subscribe((data: string) => console.log(data));`,
+seconds$.pipe(withLatestFrom(latest$)).subscribe((values) => console.log(values));`,
   },
   zip: {
     code: `import { of, zip } from 'rxjs';
@@ -199,16 +192,14 @@ const ages$ = of(40, 36, 28);
 const jobs$ = of('Front end developer', 'Quality Manager', 'Content creator');
 
 // Pairs the values by index: 1st with 1st, 2nd with 2nd...
-zip(names$, ages$, jobs$).subscribe(([name, age, job]) =>
-  console.log(name + ' (' + age + ') -> ' + job),
-);`,
+zip(names$, ages$, jobs$).subscribe((user) => console.log(user));`,
   },
   zipAll: {
-    code: `import { interval, map, of, take, zipAll } from 'rxjs';
+    code: `import { interval, of, take, zipAll } from 'rxjs';
 
 const numbers$ = interval(1000).pipe(take(3));
 const letters$ = of('a', 'b', 'c');
-const emojis$ = interval(500).pipe(take(3), map((n: number) => ['🔥', '⚡', '🚀'][n]));
+const emojis$ = of('🔥', '⚡', '🚀');
 
 of(numbers$, letters$, emojis$)
   .pipe(zipAll())
@@ -220,8 +211,6 @@ of(numbers$, letters$, emojis$)
 const ids$ = of(1, 2, 3);
 const fruits$ = of('orange', 'lemon', 'melon', 'strawberry'); // 'strawberry' has no pair
 
-ids$.pipe(zipWith(fruits$)).subscribe(([id, fruit]: [number, string]) =>
-  console.log(id + ' -> ' + fruit),
-);`,
+ids$.pipe(zipWith(fruits$)).subscribe((pair) => console.log(pair));`,
   },
 } satisfies ExampleMap;

@@ -126,7 +126,7 @@ setTimeout(() => s$.complete(), 1200);`,
     expect(diagram.lanes.map((l) => l.label)).toEqual(['Subject']);
   });
 
-  test('an array is drawn as the array, even when the subscriber prints something else', async ({
+  test('an array of letters or numbers shows its items, even when the subscriber prints something else', async ({
     page,
   }) => {
     await run(
@@ -140,8 +140,8 @@ combineLatest([letters$, numbers$]).subscribe(([letter, n]) => console.log(lette
     const output = diagram.lanes.at(-1)!;
     expect(output.label).toBe('combineLatest(…)');
     const values = output.marks.filter((m) => m.type === 'n');
-    // An array, marked as such ([2] would read as an array with a 2 in it), whole in its tooltip
-    expect(values.map((m) => m.text)).toEqual(['[…]', '[…]', '[…]', '[…]']);
+    // An array of single letters and numbers shows them (up to three), whole in its tooltip
+    expect(values.map((m) => m.text)).toEqual(["['a', 0]", "['b', 0]", "['c', 0]", "['c', 1]"]);
     expect(values.map((m) => m.full)).toEqual(["['a', 0]", "['b', 0]", "['c', 0]", "['c', 1]"]);
     expectRealValues(diagram);
     // And the subscriber prints its own text from each one, at the same time
@@ -151,7 +151,7 @@ combineLatest([letters$, numbers$]).subscribe(([letter, n]) => console.log(lette
     expectAtTheirTime(diagram);
   });
 
-  test('objects and arrays are marked as such, and show what they hold in their tooltip', async ({
+  test('objects and arrays show a short version of what they hold, whole in their tooltip', async ({
     page,
   }) => {
     await run(
@@ -161,8 +161,58 @@ of({ id: 1, name: 'Ann' }, [1, 2, 3]).subscribe((v: unknown) => console.log(v));
     );
     const diagram = await expectMatchingMarbles(page);
     const values = diagram.lanes[0].marks.filter((m) => m.type === 'n');
-    expect(values.map((m) => m.text)).toEqual(['{…}', '[…]']);
+    expect(values.map((m) => m.text)).toEqual(['{id: 1, …}', '[1, 2, 3]']);
     expect(values.map((m) => m.full)).toEqual(["{ id: 1, name: 'Ann' }", '[1, 2, 3]']);
+  });
+
+  test('every kind of array and object has its short version in the marble', async ({ page }) => {
+    await run(
+      page,
+      `import { of } from 'rxjs';
+of(
+  [0, 1, 2, 3, 4],
+  [],
+  ['John', 40],
+  { kind: 'C' },
+  { name: 'John', age: 2 },
+  { numeroDeIdentificacionFiscal: 'X123' },
+  { user: { id: 1 }, role: 'admin' },
+  {},
+).subscribe((v: unknown) => console.log(v));`,
+    );
+    const diagram = await readDiagram(page);
+    const values = diagram.lanes[0].marks.filter((m) => m.type === 'n');
+    expect(values.map((m) => m.text)).toEqual([
+      '[0, 1, 2, …]',
+      '[]',
+      '[…]',
+      "{kind: 'C'}",
+      "{name: 'John…}",
+      '{numeroDeIde…}',
+      '{user: {…}, …}',
+      '{}',
+    ]);
+  });
+
+  test('a marble opens its whole value, laid out as code, in a dialog', async ({ page }) => {
+    await run(
+      page,
+      `import { of } from 'rxjs';
+of({ id: 1, title: 'first line\\nsecond line' }, [1, 2]).subscribe((v: unknown) => console.log(v));`,
+    );
+    const marbles = page.locator('.pgp__marbles');
+    await marbles.locator('g.live__marble').first().click();
+    const dialog = page.getByRole('dialog', { name: 'Emitted value' });
+    await expect(dialog).toBeVisible();
+    // A line break inside a text is written as code, so each field keeps one line
+    await expect(dialog.locator('pre')).toHaveText("{ id: 1, title: 'first line\\nsecond line' }");
+    await expect(dialog.getByText('Object', { exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await marbles.locator('g.live__marble').nth(1).click();
+    await expect(dialog.getByText('Array', { exact: true })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Close the details' }).click();
+    await expect(dialog).toBeHidden();
   });
 
   test('an unsubscription is drawn when it happens', async ({ page }) => {

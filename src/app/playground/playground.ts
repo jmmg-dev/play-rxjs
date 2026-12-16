@@ -41,6 +41,13 @@ export class Playground {
   readonly code = input.required<string>();
   readonly ui = input<UiControl[]>([]);
   readonly name = input.required<string>();
+  /**
+   * The name is not an RxJS API (a concept, a subject or a real case): on a narrow screen it is
+   * shown as separate words (observable observer subscription), never as a name that does not exist.
+   */
+  readonly plainName = input(false);
+  /** The words of the name (distinct|Until|Key|Changed): on a narrow screen it wraps between them. */
+  protected readonly nameParts = computed(() => this.name().split(/(?=[A-Z])/));
   /** HTML that explains what the example does, shown in a collapsible panel. */
   readonly info = input('');
   /** Emits the code every time the user edits it. */

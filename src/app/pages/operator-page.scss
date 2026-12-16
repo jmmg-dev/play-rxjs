@@ -161,6 +161,59 @@
   }
 }
 
+/*
+ * On a small screen every parameter is a card: its name, type and default on top and what it
+ * does below, across the whole width (no sideways scroll, no narrow column)
+ */
+@media (max-width: 600px) {
+  .doc__params-table {
+    min-width: 0;
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    tbody,
+    tr,
+    th,
+    td {
+      display: block;
+    }
+    tbody tr {
+      padding: 0.75rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+    tbody tr:last-child {
+      border-bottom: 0;
+    }
+    th,
+    td {
+      padding: 0;
+      border-bottom: 0;
+    }
+    td[data-label] {
+      margin-top: 0.3rem;
+      font-size: 0.85rem;
+      &::before {
+        content: attr(data-label) ": ";
+        font: 600 0.7rem/1.4 var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+    }
+    code {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    td.prose {
+      margin-top: 0.5rem;
+    }
+  }
+}
+
 .doc__split {
   margin-top: 2.5rem;
   container-type: inline-size;

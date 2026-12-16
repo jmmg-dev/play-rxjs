@@ -102,6 +102,36 @@ describe('OperatorPage', () => {
     expect(params.querySelector('tbody td.prose')?.textContent).toContain('resubscribes');
   });
 
+  it('folds the parameters again when it moves to another operator', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    await TestBed.inject(I18n).use('en');
+    const fixture = TestBed.createComponent(OperatorPage);
+    fixture.componentRef.setInput('category', 'combination');
+    fixture.componentRef.setInput('id', 'combineLatest');
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const params = () => el.querySelector('details.doc__params') as HTMLDetailsElement;
+    params().open = true;
+
+    fixture.componentRef.setInput('id', 'forkJoin');
+    await fixture.whenStable();
+    expect(params().open).toBe(false);
+  });
+
+  it('labels each cell of the parameters, for the cards they become on a phone', async () => {
+    const el = await render('error', 'retry');
+    const cells = [...el.querySelectorAll('details.doc__params tbody tr:first-child td')];
+    expect(cells.map((td) => td.getAttribute('data-label'))).toEqual(['Type', 'Default', null]);
+  });
+
+  it('names the example as words only outside the operators', async () => {
+    let el = await render('transformation', 'map', { example: { code: 'of(1)' } });
+    expect(el.querySelector('.pg__name--words')).toBeNull();
+    TestBed.resetTestingModule();
+    el = await render('basicConcepts', 'coldVsHot', { example: { code: 'of(1)' } });
+    expect(el.querySelector('.pg__name--words')).not.toBeNull();
+  });
+
   it('has no parameters section for operators that take none', async () => {
     const el = await render('utility', 'toArray');
     expect(el.querySelector('.doc__params')).toBeNull();

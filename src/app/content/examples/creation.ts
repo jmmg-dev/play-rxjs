@@ -131,16 +131,11 @@ clicks$.pipe(take(3)).subscribe({
     ui: [{ kind: 'button', id: 'btn-pattern', label: 'make3Clicks' }],
   },
   fromFetch: {
-    code: `import { catchError, of, switchMap } from 'rxjs';
+    code: `import { switchMap } from 'rxjs';
 import { fromFetch } from 'rxjs/fetch';
 
 fromFetch('https://jsonplaceholder.typicode.com/users/1')
-  .pipe(
-    switchMap((response) =>
-      response.ok ? response.json() : of({ error: true, status: response.status }),
-    ),
-    catchError((err: Error) => of({ error: true, message: err.message })),
-  )
+  .pipe(switchMap((response) => response.json())) // response.json() returns a promise
   .subscribe((user) => console.log(user));`,
   },
   generate: {
@@ -175,18 +170,14 @@ const obs$ = interval(2000); // Emits an incremental number every 2 seconds.
 obs$.subscribe((data: number) => console.log(data));`,
   },
   NEVER: {
-    code: `import { catchError, NEVER, of, startWith, timeout } from 'rxjs';
+    code: `import { NEVER } from 'rxjs';
 
-NEVER.pipe(startWith('I emit once and then... silence')).subscribe({
-  next: (data: string) => console.log(data),
+console.log('Subscribed to NEVER: no value, error or completion will ever arrive');
+
+NEVER.subscribe({
+  next: () => console.log('It never runs'),
   complete: () => console.log('This will never be printed'),
-});
-
-// NEVER is handy to test timeouts
-NEVER.pipe(
-  timeout(2000),
-  catchError(() => of('NEVER timed out after 2 seconds')),
-).subscribe((data) => console.log(data));`,
+});`,
   },
   of: {
     code: `import { of } from 'rxjs';
@@ -227,11 +218,11 @@ error$.subscribe({
 });`,
   },
   timer: {
-    code: `import { timer } from 'rxjs';
+    code: `import { take, timer } from 'rxjs';
 
-const obs$ = timer(2000); // Emits after 2 seconds.
+const obs$ = timer(2000, 3000); // Starts after 2 seconds, then emits every 3
 
-obs$.subscribe(() => console.log('Hello world!!!'));`,
+obs$.pipe(take(5)).subscribe((n) => console.log(n));`,
   },
   webSocket: {
     code: `import { take } from 'rxjs';

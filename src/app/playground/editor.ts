@@ -71,10 +71,12 @@ const theme = EditorView.theme(
     '.cm-scroller': { fontFamily: 'var(--mono)', lineHeight: '1.65' },
     '.cm-content': { padding: '16px 0', caretColor: 'var(--pink)' },
     '.cm-line': { padding: '0 16px 0 8px' },
+    // Solid, so the code scrolled sideways does not show through the line numbers
     '.cm-gutters': {
-      backgroundColor: 'transparent',
-      color: 'rgba(245,242,240,0.28)',
+      backgroundColor: '#1a141b',
+      color: 'rgba(245,242,240,0.5)',
       border: 'none',
+      borderRight: '1px solid var(--border)',
       paddingLeft: '8px',
     },
     '.cm-lineNumbers .cm-gutterElement': { minWidth: '2.2ch', padding: '0 6px 0 4px' },

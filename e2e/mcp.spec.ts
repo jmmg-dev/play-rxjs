@@ -92,7 +92,7 @@ test('the shared code draws its live marbles, at their real time, and ends compl
   const marbles = page.getByRole('region', { name: 'Your code’s marbles' });
   // Code from a link waits for the user: the marbles have their own Run button
   await pressRun(page, marbles.getByRole('button', { name: 'Run' }));
-  const diagram = marbles.getByRole('img');
+  const diagram = marbles.getByRole('group', { name: /interval\(300\)/ });
   await expect(diagram).toHaveAttribute(
     'aria-label',
     /interval\(300\): 3 values.*take\(3\): 3 values, completes/,

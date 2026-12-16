@@ -70,7 +70,9 @@ const RUNTIME = `
     if (v === null) return 'null';
     var t = typeof v;
     if (t === 'undefined') return 'undefined';
-    if (t === 'string') return depth ? "'" + v + "'" : v;
+    // Inside an object or array a string is shown as code, with its line breaks escaped, so
+    // each field stays on one line
+    if (t === 'string') return depth ? "'" + v.replace(/\\r/g, '\\\\r').replace(/\\n/g, '\\\\n').replace(/\\t/g, '\\\\t') + "'" : v;
     if (t === 'number' || t === 'boolean' || t === 'bigint') return String(v);
     if (t === 'symbol') return v.toString();
     if (t === 'function') return '[Function' + (v.name ? ': ' + v.name : '') + ']';
@@ -189,9 +191,34 @@ const RUNTIME = `
       if (target && typeof target.value === 'string' && !isClick(v)) return shortValue(target.value);
       return v.type;
     }
-    // An array or an object (an observable too) is only marked as such: what it holds is in
-    // its tooltip ([3] would read as an array with a 3 in it)
-    return Array.isArray(v) ? '[…]' : '{…}';
+    if (Array.isArray(v)) return shortArray(v);
+    // An observable is only marked as such: what it is goes in its tooltip
+    if (typeof rxjs !== 'undefined' && rxjs.isObservable(v)) return '{…}';
+    return shortObject(v);
+  }
+  /**
+   * An object shows its first field ({userId: 1, …}). Key and value share 12 characters, so a
+   * long key or value is cut and the marble stays small; the details show it whole.
+   */
+  function shortObject(v) {
+    var keys = Object.keys(v).filter(function (k) { return k.indexOf('__pg') !== 0; });
+    // Empty only if it is a plain object: an instance (a fetch Response) keeps its data elsewhere
+    if (!keys.length) return Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null ? '{}' : '{…}';
+    var first = v[keys[0]];
+    var value = isObject(first) ? (Array.isArray(first) ? '[…]' : '{…}') : fmt(first, 1);
+    var text = keys[0] + ': ' + value + (keys.length > 1 ? ', …' : '');
+    return '{' + (text.length > 12 ? text.slice(0, 11) + '…' : text) + '}';
+  }
+  /**
+   * An array of numbers or single letters shows its first three items ([1, 2, 3, …]); any
+   * other array is only marked as such, and the details show it whole.
+   */
+  function shortArray(v) {
+    if (!v.length) return '[]';
+    var simple = v.every(function (x) { return typeof x === 'number' || (typeof x === 'string' && x.length === 1); });
+    if (!simple) return '[…]';
+    var items = v.slice(0, 3).map(function (x) { return typeof x === 'string' ? "'" + x + "'" : String(x); });
+    return '[' + items.join(', ') + (v.length > 3 ? ', …' : '') + ']';
   }
   function cut(text, most) {
     most = most || 60;
@@ -263,12 +290,12 @@ const RUNTIME = `
         k: 'ev', chain: chain, lane: lane, type: type, seq: ++seq,
         t: Math.round(performance.now() - t0),
         v: type === 'n' ? shortValue(v) : '',
-        // The value for the tooltip: browsers show a title whole, however long, so a big one
-        // (a list of users) is cut
-        full: type === 'n' || type === 'e' ? cut(fmt(v), 300) : ''
+        // The whole value, for the details of the marble (very long ones are still cut, so a
+        // huge response does not flood the page)
+        full: type === 'n' || type === 'e' ? cut(fmt(v), 20000) : ''
       };
       if (type === 'n' && isClick(v)) item.icon = 'click';
-      if (type === 'n' && isObject(v)) item.obj = true;
+      if (type === 'n' && isObject(v)) item.obj = Array.isArray(v) ? 'array' : 'object';
       emit(item);
     }
     var observer = {

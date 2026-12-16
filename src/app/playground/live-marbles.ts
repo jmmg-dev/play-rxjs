@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { I18n } from '../core/i18n/i18n.service';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
+import { Icon } from '../shared/icon';
 import { TraceChain, TraceEvent, TraceEventType } from './trace';
 
 /** Width drawn before the real one is measured (and on the server). */
@@ -63,7 +64,28 @@ interface Mark {
   v: string;
   tone: Tone;
   tip: string;
+  /** Milliseconds since the code started. */
+  t: number;
+  /** An array or an object, for the details. */
+  obj?: 'array' | 'object';
+  /** The whole value (values and errors), shown in the details of the marble. */
+  full: string;
 }
+
+/** What the details dialog of a marble shows. */
+interface MarbleDetail {
+  lane: string;
+  type: TraceEventType;
+  tone: Tone;
+  t: number;
+  full: string;
+  obj?: 'array' | 'object';
+}
+
+/** The tooltip keeps a short value: the details dialog shows it whole. */
+const TIP_MAX = 300;
+const shorten = (text: string) => (text.length > TIP_MAX ? text.slice(0, TIP_MAX - 1) + '…' : text);
+let nextId = 0;
 
 interface Row {
   y: number;
@@ -86,7 +108,7 @@ const widthOf = (e: TraceEvent): number =>
 @Component({
   selector: 'app-live-marbles',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe],
+  imports: [Icon, TranslatePipe],
   templateUrl: './live-marbles.html',
   styleUrl: './live-marbles.scss',
 })
@@ -122,6 +144,14 @@ export class LiveMarbles {
   });
 
   private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
+  private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('detail');
+  /** The marble whose details are open (a value or an error), or null. */
+  protected readonly selected = signal<MarbleDetail | null>(null);
+  /** Unique per diagram: a page can show several. */
+  protected readonly detailId = `marble-detail-${nextId++}`;
+  protected readonly timeLabel = timeLabel;
+  /** The marble that opened the details gets the focus back when they close. */
+  private opener: Element | null = null;
   /** The view is at the right end: new marbles keep it there. */
   private atEnd = true;
 
@@ -147,6 +177,47 @@ export class LiveMarbles {
       measure();
       destroyRef.onDestroy(() => observer.disconnect());
     });
+  }
+
+  /** Opens the details of a value or an error: its lane, its time and the whole value. */
+  protected openDetail(row: Row, m: Mark, event: Event): void {
+    event.preventDefault();
+    this.opener = event.currentTarget as Element;
+    this.selected.set({
+      lane: row.label,
+      type: m.type,
+      tone: m.tone,
+      t: m.t,
+      full: m.full,
+      obj: m.obj,
+    });
+    const dialog = this.dialog()?.nativeElement;
+    if (dialog && !dialog.open) dialog.showModal();
+  }
+
+  protected closeDetail(): void {
+    this.dialog()?.nativeElement.close();
+  }
+
+  /** The dialog closed (the button, Esc or the backdrop). */
+  protected onDetailClosed(): void {
+    this.selected.set(null);
+    (this.opener as HTMLElement | SVGElement | null)?.focus?.();
+    this.opener = null;
+  }
+
+  /** A click on the backdrop (outside the box) closes the dialog. */
+  protected onDetailClick(event: MouseEvent): void {
+    if (event.target === event.currentTarget) this.closeDetail();
+  }
+
+  /** The kind of value, as the legend names it. */
+  protected kindOf(detail: MarbleDetail): string {
+    if (detail.type === 'e') return this.i18n.t('ui.marble.error');
+    // The legend groups arrays and objects in one colour: the details say which one it is
+    const grad = detail.obj === 'array' ? 'array' : 'plainObject';
+    const key = { cyan: 'number', pink: 'text', grad, click: 'click' }[detail.tone];
+    return this.i18n.t(`ui.marble.${key}`);
   }
 
   protected onScroll(box: HTMLElement): void {
@@ -310,7 +381,10 @@ export class LiveMarbles {
         width: widthOf(e),
         v: e.v,
         tone: toneOf(e),
-        tip: `${this.tipText(e)} · ${e.t} ms`,
+        tip: `${shorten(this.tipText(e))} · ${e.t} ms`,
+        t: e.t,
+        full: e.full,
+        obj: e.obj,
       })),
     }));
   });

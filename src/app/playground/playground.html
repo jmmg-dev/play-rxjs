@@ -3,9 +3,18 @@
     <span class="pg__dots" aria-hidden="true"><i></i><i></i><i></i></span>
     <span class="pg__file">
       <app-icon name="code" [size]="14" />
-      {{ name() }}.ts
+      <!-- prettier-ignore -->
+      <span class="pg__name" [class.pg__name--words]="plainName()">@for (part of nameParts(); track $index) {<span class="pg__word">{{ part }}</span><wbr />}<span class="pg__ext">.ts</span></span>
       @if (modified()) {
-        <span class="pg__modified">● {{ 'ui.modified' | t }}</span>
+        <!-- An icon says the code was edited (its name is for screen readers and the tooltip) -->
+        <span
+          class="pg__modified"
+          role="img"
+          [attr.title]="'ui.modified' | t"
+          [attr.aria-label]="'ui.modified' | t"
+        >
+          <app-icon name="pencil" [size]="13" />
+        </span>
       }
     </span>
     <div class="pg__actions">
@@ -18,9 +27,9 @@
           [attr.aria-expanded]="infoOpen()"
           [attr.aria-controls]="'pg-info-' + name()"
           [attr.aria-label]="('ui.info' | t) + ': ' + ('ui.infoTitle' | t)"
+          [attr.title]="('ui.info' | t) + ': ' + ('ui.infoTitle' | t)"
         >
           <app-icon name="info" [size]="15" />
-          <span class="pg__label">{{ 'ui.info' | t }}</span>
         </button>
       }
       <button
@@ -29,9 +38,9 @@
         (click)="reset()"
         [attr.aria-disabled]="!modified() && !running() && !logs().length"
         [attr.aria-label]="'ui.reset' | t"
+        [attr.title]="'ui.reset' | t"
       >
         <app-icon name="reset" [size]="15" />
-        <span class="pg__label">{{ 'ui.reset' | t }}</span>
       </button>
       @if (running()) {
         <button
@@ -39,20 +48,20 @@
           class="btn btn--secondary btn--sm"
           (click)="halt()"
           [attr.aria-label]="'ui.stop' | t"
+          [attr.title]="'ui.stop' | t"
         >
           <app-icon name="stop" [size]="15" />
-          <span class="pg__label">{{ 'ui.stop' | t }}</span>
         </button>
       }
       <button
         type="button"
         class="btn btn--primary btn--sm pg__run"
         (click)="run()"
-        title="Ctrl + Enter"
+        [attr.title]="('ui.run' | t) + ' (Ctrl + Enter)'"
         aria-keyshortcuts="Control+Enter"
+        [attr.aria-label]="'ui.run' | t"
       >
         <app-icon name="play" [size]="15" />
-        {{ 'ui.run' | t }}
       </button>
     </div>
   </div>

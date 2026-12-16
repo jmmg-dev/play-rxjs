@@ -91,7 +91,7 @@
           "description": "Optional, array form only: turns the latest values into one. Without it the array is emitted."
         }
       ],
-      "example": "<p>In this example, the first combination (a0) appears once both observables have emitted. From then on, every new letter or number produces a new output.</p>"
+      "example": "<p>In this example, the first combination ([0, 0]) appears once both observables have emitted. From then on, every new value from either of them produces a new output.</p>"
     },
     "concat": {
       "title": "concat",
@@ -216,7 +216,7 @@
           "description": "Optional, as the last argument: combines the source value and the others into one. Without it an array is emitted."
         }
       ],
-      "example": "<p>In this example, second 0 is discarded because no color has been emitted yet. Blue appears twice because no new color arrives between seconds 3 and 4, so withLatestFrom repeats the latest one.</p>"
+      "example": "<p>In this example, the 0 from <code>seconds$</code> is discarded because <code>latest$</code> has not emitted yet (its first value arrives at 1.3 s). The 2 from <code>latest$</code> appears twice, in [3, 2] and [4, 2], because no new value arrives between seconds 4 and 5, so withLatestFrom repeats the latest one.</p>"
     },
     "combineLatestAll": {
       "title": "combineLatestAll",
@@ -318,7 +318,7 @@
           "description": "Optional, as the last argument: turns each group into one value. Without it an array is emitted."
         }
       ],
-      "example": "<p>In this example, we join names, ages and jobs to build a user description.</p>"
+      "example": "<p>In this example, we join names, ages and jobs: each array holds the data of one user.</p>"
     },
     "zipAll": {
       "title": "zipAll",
@@ -708,7 +708,7 @@
           "description": "The clock it measures time with. Changed in tests with virtual time."
         }
       ],
-      "example": "<p>timer(2000) waits 2 seconds, emits a single value and completes.</p>"
+      "example": "<p>timer(2000, 3000) waits 2 seconds to emit 0 and then emits every 3 seconds (1, 2, 3…). <code>take(5)</code> stops it after the fifth value; with a single argument, timer(2000) would emit one value and complete.</p>"
     },
     "animationFrames": {
       "title": "animationFrames",
@@ -808,12 +808,12 @@
           "description": "Optional: the <code>fetch</code> options (method, headers, body…). With <code>selector</code> the response is read (<code>r => r.json()</code>) and cancels properly. Unsubscribing aborts the request."
         }
       ],
-      "example": "<p>We request user 1 from a public test API. If the response is correct we read its JSON; otherwise, or if the network fails, we return an object that describes the error.</p>"
+      "example": "<p>We request user 1 from a public test API and read its JSON with switchMap, because response.json() returns a promise.</p>"
     },
     "NEVER": {
       "title": "NEVER",
       "description": "<p><b>NEVER</b> is a constant observable that <b>never emits</b> any value, <b>never errors</b> and <b>never completes</b>. It is useful for testing, for keeping a stream alive or for combining it with operators like <b>timeout</b>.</p>",
-      "example": "<p>The first NEVER only emits the value added with startWith and never completes. The second one shows a typical use: timeout fails after 2 seconds because NEVER emits nothing, and catchError turns that error into a message.</p>"
+      "example": "<p>NEVER emits no value or error and never completes: the subscription waits forever, so only the message logged before subscribing is printed.</p>"
     },
     "scheduled": {
       "title": "scheduled",
@@ -1129,7 +1129,7 @@
           "description": "The condition checked against each value (and its position). Only the ones that meet it go through."
         }
       ],
-      "example": "<p>In this example, we drop the users with the same name as the previous one and keep those older than 3.</p>"
+      "example": "<p>In this example, we keep the users older than 3.</p>"
     },
     "first": {
       "title": "first",
@@ -2144,7 +2144,7 @@
     "dematerialize": {
       "title": "dematerialize",
       "description": "<p>The <b>dematerialize</b> operator in RxJS converts the <b>'notifications'</b> of an Observable <b>(which are encapsulated as special objects)</b> <b>back into normal values or events</b>.</p>",
-      "example": "<p>materialize turns the values into notifications and dematerialize turns them back into normal values, so 1, 2 and 3 are printed as usual.</p>"
+      "example": "<p>dematerialize turns the notifications (objects with kind N, E or C) into normal emissions: 1, 2 and 3 are printed and then it completes.</p>"
     },
     "finalize": {
       "title": "finalize",
@@ -2570,12 +2570,21 @@
       "number": "Number",
       "text": "Text",
       "object": "Array or object",
+      "array": "Array",
+      "plainObject": "Object",
       "complete": "Completes",
       "error": "Error",
       "time": "Time",
       "click": "Click",
       "cancel": "Unsubscribed",
-      "waitButtons": "Press Run and use the buttons of the example: its marbles will show here."
+      "waitButtons": "Press Run and use the buttons of the example: its marbles will show here.",
+      "detailOpen": "See the details: {value}",
+      "detailValue": "Emitted value",
+      "detailErrorTitle": "Emitted error",
+      "detailLane": "Observable",
+      "detailKind": "Type",
+      "detailAt": "Time",
+      "detailClose": "Close the details"
     },
     "isNewHint": "New in RxJS 7",
     "tools": {

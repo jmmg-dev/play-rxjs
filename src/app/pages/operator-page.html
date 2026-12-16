@@ -35,7 +35,7 @@
       }
 
       @if (params().length) {
-        <details class="doc__params">
+        <details class="doc__params" #paramsBox>
           <summary>
             <h2>{{ 'ui.params.title' | t }}</h2>
             <app-icon name="chevron" [size]="18" />
@@ -59,10 +59,10 @@
                     <th scope="row">
                       <code>{{ param.name }}</code>
                     </th>
-                    <td>
+                    <td [attr.data-label]="'ui.params.type' | t">
                       <code>{{ param.type }}</code>
                     </td>
-                    <td>
+                    <td [attr.data-label]="'ui.params.default' | t">
                       <code>{{ param.default }}</code>
                     </td>
                     <td class="prose" [innerHTML]="param.description"></td>
@@ -95,6 +95,7 @@
                 [code]="current.code"
                 [ui]="current.ui ?? []"
                 [name]="id()"
+                [plainName]="cat().group !== 'operators'"
                 [info]="key() + '.example' | t"
                 [trace]="true"
                 [autoRun]="autoRuns()"
