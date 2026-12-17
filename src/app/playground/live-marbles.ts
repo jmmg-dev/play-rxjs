@@ -84,6 +84,13 @@ interface MarbleDetail {
 
 /** The tooltip keeps a short value: the details dialog shows it whole. */
 const TIP_MAX = 300;
+/** A label that fits in `max` characters; its tag (#2, the run) is never cut. */
+export function shortLabel(label: string, tag: string | undefined, max: number): string {
+  if (label.length <= max) return label;
+  if (!tag || tag.length + 3 > max) return `${label.slice(0, max - 1)}…`;
+  const name = label.slice(0, label.length - tag.length - 1);
+  return `${name.slice(0, max - tag.length - 2)}… ${tag}`;
+}
 const shorten = (text: string) => (text.length > TIP_MAX ? text.slice(0, TIP_MAX - 1) + '…' : text);
 let nextId = 0;
 
@@ -372,7 +379,7 @@ export class LiveMarbles {
     return lanes.map((lane, i) => ({
       y: TOP + LANE_H * i + LANE_H / 2,
       label: lane.label,
-      short: lane.label.length > max ? `${lane.label.slice(0, max - 1)}…` : lane.label,
+      short: shortLabel(lane.label, lane.tag, max),
       separated: i > 0 && lane.group !== lanes[i - 1].group,
       marks: lane.events.map((e) => ({
         type: e.type,

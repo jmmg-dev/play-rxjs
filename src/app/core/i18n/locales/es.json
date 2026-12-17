@@ -638,7 +638,7 @@
           "description": "El reloj con el que mide el tiempo. Se cambia en tests con tiempo virtual."
         }
       ],
-      "example": "<p>interval emite 0, 1, 2… cada 2 segundos y nunca se completa: pulsa Detener para terminarlo.</p>"
+      "example": "<p>interval emite 0, 1, 2… cada 2 segundos y nunca se completa por sí solo. Aquí <code>take(5)</code> se queda con los 5 primeros valores (del 0 al 4): se completa y cancela la suscripción a interval, que deja de emitir.</p>"
     },
     "of": {
       "title": "of",
@@ -1185,7 +1185,7 @@
           "description": "Cada vez que emite, deja pasar el último valor de la fuente (si hay uno nuevo desde la vez anterior)."
         }
       ],
-      "example": "<p>El origen emite un número por segundo y, cada 5 segundos, sample toma el último emitido hasta ese momento: 4, 9, 14… El origen empieza a los 0,5 segundos para que ningún valor coincida justo con el muestreo.</p>"
+      "example": "<p>El origen emite un número por segundo y, cada 5 segundos, sample toma el último emitido hasta ese momento: 4, 9 y 14. <code>take(3)</code> se queda con esas tres muestras y termina. El origen empieza a los 0,5 segundos para que ningún valor coincida justo con el muestreo.</p>"
     },
     "sampleTime": {
       "title": "sampleTime",
@@ -1204,7 +1204,7 @@
           "description": "El reloj con el que mide el tiempo. Se cambia en tests con tiempo virtual."
         }
       ],
-      "example": "<p>Cada 3 segundos, sampleTime toma el último valor emitido por el origen: 2, 5, 8… El origen empieza a los 0,5 segundos para que ningún valor coincida justo con el muestreo.</p>"
+      "example": "<p>Cada 3 segundos, sampleTime toma el último valor emitido por el origen: 2, 5 y 8. <code>take(3)</code> se queda con esas tres muestras y termina. El origen empieza a los 0,5 segundos para que ningún valor coincida justo con el muestreo.</p>"
     },
     "single": {
       "title": "single",
@@ -1256,7 +1256,7 @@
           "description": "Descarta los valores hasta que este observable emite; desde entonces los deja pasar todos."
         }
       ],
-      "example": "<p>Los valores del intervalo se ignoran hasta que el segundo intervalo emite por primera vez, a los 3 segundos. A partir de ahí se emiten todos: 2, 3, 4…</p>"
+      "example": "<p>Los valores del intervalo se ignoran hasta que el segundo intervalo emite por primera vez, a los 3 segundos. A partir de ahí pasan todos, y <code>take(3)</code> se queda con los tres primeros (2, 3 y 4) y termina.</p>"
     },
     "skipWhile": {
       "title": "skipWhile",
@@ -1269,7 +1269,7 @@
           "description": "Descarta valores mientras se cumpla. Al primero que no la cumple, deja pasar ese y todos los siguientes."
         }
       ],
-      "example": "<p>Los valores se ignoran mientras sean menores que 5. A partir de 5 se emiten todos.</p>"
+      "example": "<p>Los valores se ignoran mientras sean menores que 5. A partir de 5 pasan todos, y <code>take(3)</code> se queda con los tres primeros (5, 6 y 7) y termina.</p>"
     },
     "take": {
       "title": "take",
@@ -1695,7 +1695,7 @@
           "description": "El reloj con el que mide el tiempo. Se cambia en tests con tiempo virtual."
         }
       ],
-      "example": "<p>En este ejemplo mostramos cada 3 segundos el array con los valores que ha emitido el origen en ese tiempo: [0, 1, 2], [3, 4, 5]…</p>"
+      "example": "<p>En este ejemplo mostramos cada 3 segundos el array con los valores que ha emitido el origen en ese tiempo: [0, 1, 2], [3, 4, 5] y [6, 7, 8]. <code>take(3)</code> se queda con esos tres arrays y termina.</p>"
     },
     "bufferWhen": {
       "title": "bufferWhen",
@@ -1956,7 +1956,7 @@
           "description": "Cada vez que emite, cierra la ventana actual y abre otra."
         }
       ],
-      "example": "<p>En este ejemplo agrupamos los números en ventanas de 3 segundos: [0, 1, 2], [3, 4, 5]… El origen empieza a los 0,5 segundos para que ningún valor coincida justo con el cierre de una ventana.</p>"
+      "example": "<p>En este ejemplo agrupamos los números en ventanas de 3 segundos: [0, 1, 2], [3, 4, 5] y [6, 7, 8]. <code>take(3)</code> se queda con esas tres ventanas y termina. El origen empieza a los 0,5 segundos para que ningún valor coincida justo con el cierre de una ventana.</p>"
     },
     "windowCount": {
       "title": "windowCount",
@@ -2006,7 +2006,7 @@
           "description": "El reloj con el que mide el tiempo. Se cambia en tests con tiempo virtual."
         }
       ],
-      "example": "<p>En este ejemplo agrupamos los valores emitidos por el intervalo en ventanas de 3 segundos: [0, 1, 2], [3, 4, 5]…</p>"
+      "example": "<p>En este ejemplo agrupamos los valores emitidos por el intervalo en ventanas de 3 segundos: [0, 1, 2], [3, 4, 5] y [6, 7, 8]. <code>take(3)</code> se queda con esas tres ventanas y termina.</p>"
     },
     "windowWhen": {
       "title": "windowWhen",
@@ -2019,7 +2019,7 @@
           "description": "Se llama al abrir cada ventana; cuando el observable que devuelve emite, la ventana se cierra y se abre otra."
         }
       ],
-      "example": "<p>En este ejemplo cada ventana se cierra a los 3 segundos de abrirse y enseguida se abre la siguiente, así que se agrupan los valores de 3 en 3: [0, 1, 2], [3, 4, 5]…</p>"
+      "example": "<p>En este ejemplo cada ventana se cierra a los 3 segundos de abrirse y enseguida se abre la siguiente, así que se agrupan los valores de 3 en 3: [0, 1, 2], [3, 4, 5] y [6, 7, 8]. <code>take(3)</code> se queda con esas tres ventanas y termina.</p>"
     },
     "bufferToggle": {
       "title": "bufferToggle",
@@ -2057,7 +2057,7 @@
           "description": "Recibe el valor que la abrió; cuando el observable que devuelve emite, esa ventana se cierra."
         }
       ],
-      "example": "<p>En este ejemplo emitimos los valores del intervalo abriendo una nueva ventana cada 3 segundos y cerrándola a los 2 segundos.</p>"
+      "example": "<p>En este ejemplo emitimos los valores del intervalo abriendo una nueva ventana cada 3 segundos y cerrándola a los 2 segundos: [4, 5, 6], [8, 9, 10] y [12, 13, 14]. <code>take(3)</code> se queda con esas tres ventanas y termina.</p>"
     },
     "concatMapTo": {
       "title": "concatMapTo",
@@ -2239,7 +2239,7 @@
           "description": "El reloj con el que mide el tiempo entre valores. Emite <code>{ value, interval }</code>."
         }
       ],
-      "example": "<p>Cada valor llega con los milisegundos transcurridos desde el anterior, unos 1000.</p>"
+      "example": "<p>Cada valor llega con los milisegundos transcurridos desde el anterior, unos 1000. <code>take(3)</code> se queda con los tres primeros y termina.</p>"
     },
     "timeout": {
       "title": "timeout",
@@ -2290,7 +2290,7 @@
           "description": "De dónde saca la hora de cada valor. Emite <code>{ value, timestamp }</code>."
         }
       ],
-      "example": "<p>Cada valor llega con el momento en que se emitió, en milisegundos desde 1970.</p>"
+      "example": "<p>Cada valor llega con el momento en que se emitió, en milisegundos desde 1970. <code>take(3)</code> se queda con los tres primeros y termina.</p>"
     },
     "toArray": {
       "title": "toArray",

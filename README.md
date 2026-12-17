@@ -19,7 +19,7 @@ It also ships an **[MCP server](#mcp-server)** (`https://playrxjs.com/mcp`) that
 
 ## How it works
 
-For a walkthrough of the code, from the URL to the running example, see the app flow guide: [English](doc/app-flow.en.md) · [Español](doc/app-flow.es.md).
+For a walkthrough of the code, from the URL to the running example, see the app flow guide: [English](doc-app/app-flow.en.md) · [Español](doc-app/app-flow.es.md).
 
 | Piece                                                       | Where                                                          |
 | ----------------------------------------------------------- | -------------------------------------------------------------- |

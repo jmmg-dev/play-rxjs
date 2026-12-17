@@ -1,9 +1,11 @@
 import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { CATEGORIES, FLAT_ITEMS } from '../content/catalog';
 import { CategoryKey, ExampleDef } from '../content/model';
 import { I18n } from '../core/i18n/i18n.service';
+import { Playground } from '../playground/playground';
 import { OperatorPage } from './operator-page';
 
 class NoopObserver {
@@ -130,6 +132,41 @@ describe('OperatorPage', () => {
     TestBed.resetTestingModule();
     el = await render('basicConcepts', 'coldVsHot', { example: { code: 'of(1)' } });
     expect(el.querySelector('.pg__name--words')).not.toBeNull();
+  });
+
+  it('forgets the marbles of the previous operator when it moves to another one', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    await TestBed.inject(I18n).use('en');
+    const fixture = TestBed.createComponent(OperatorPage);
+    fixture.componentRef.setInput('category', 'creation');
+    fixture.componentRef.setInput('id', 'of');
+    // With a button, so it waits: no run of its own resets the marbles sent below
+    fixture.componentRef.setInput('example', {
+      code: 'of(1)',
+      ui: [{ kind: 'button', id: 'go', label: 'start' }],
+    });
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    // The example ran (edited or not) and drew its marbles
+    const playground = fixture.debugElement.query(By.directive(Playground))
+      .componentInstance as Playground;
+    playground.traceReset.emit();
+    playground.traceData.emit([
+      { k: 'chain', chain: 1, lanes: [{ label: 'of(1)' }] },
+      { k: 'ev', chain: 1, lane: 0, type: 'n', t: 0, seq: 1, v: '1', full: '1' },
+    ]);
+    await fixture.whenStable();
+    expect(el.querySelector('app-live-marbles')).not.toBeNull();
+
+    // An example that waits for its buttons never resets them by itself
+    fixture.componentRef.setInput('id', 'fromEvent');
+    fixture.componentRef.setInput('example', {
+      code: 'fromEvent(document, "keydown")',
+      ui: [{ kind: 'input', id: 'keys', placeholder: 'typeHere' }],
+    });
+    await fixture.whenStable();
+    expect(el.querySelector('app-live-marbles')).toBeNull();
+    expect(el.querySelector('.doc__marbles-empty')?.textContent).toContain('buttons');
   });
 
   it('has no parameters section for operators that take none', async () => {

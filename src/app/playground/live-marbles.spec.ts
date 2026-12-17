@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { I18n } from '../core/i18n/i18n.service';
-import { LiveMarbles } from './live-marbles';
+import { LiveMarbles, shortLabel } from './live-marbles';
 import { TraceChain, TraceEvent } from './trace';
 
 let seq = 0;
@@ -362,5 +362,17 @@ describe('LiveMarbles', () => {
     expect(text('.detail__title')).toBe('Emitted error');
     expect(dialog.querySelectorAll('dd')[2].textContent?.trim()).toBe('Error');
     expect(text('.detail__value')).toBe('Error: boom');
+  });
+});
+
+describe('shortLabel', () => {
+  it('cuts a long label but never its tag, the run of the lane', () => {
+    expect(shortLabel('take(3)', undefined, 20)).toBe('take(3)');
+    expect(shortLabel("ajax('https://fake.url.test')", undefined, 20)).toBe("ajax('https://fake.…");
+    expect(shortLabel("ajax('https://fake.url.test') #2", '#2', 20)).toBe("ajax('https://fa… #2");
+    expect(shortLabel("ajax('https://fake.url.test') #2", '#2', 20)).toHaveLength(20);
+    expect(shortLabel('delay(1500) #4 (+3)', '#4 (+3)', 18)).toBe('delay(150… #4 (+3)');
+    // A tag that leaves no room for the name is cut like any other text
+    expect(shortLabel('x #4 (+3)', '#4 (+3)', 8)).toBe('x #4 (+…');
   });
 });

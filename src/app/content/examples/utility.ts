@@ -103,9 +103,9 @@ const obs$ = of(1, 2, 3).pipe(tap((n: number) => console.log('tap -> ' + n)));
 obs$.subscribe((n: number) => console.log(n));`,
   },
   timeInterval: {
-    code: `import { interval, timeInterval } from 'rxjs';
+    code: `import { interval, take, timeInterval } from 'rxjs';
 
-const obs$ = interval(1000).pipe(timeInterval());
+const obs$ = interval(1000).pipe(timeInterval(), take(3));
 
 obs$.subscribe((resp) => console.log(resp));`,
   },
@@ -119,9 +119,9 @@ obs$.subscribe({
 });`,
   },
   timestamp: {
-    code: `import { interval, timestamp } from 'rxjs';
+    code: `import { interval, take, timestamp } from 'rxjs';
 
-const obs$ = interval(1000).pipe(timestamp());
+const obs$ = interval(1000).pipe(timestamp(), take(3));
 
 obs$.subscribe((resp) => console.log(resp));`,
   },

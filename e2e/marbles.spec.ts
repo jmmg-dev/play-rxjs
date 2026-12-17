@@ -10,6 +10,7 @@ import {
   pressRun,
   readConsole,
   readDiagram,
+  readMarbles,
   timeLabel,
 } from './marbles-helpers';
 
@@ -126,6 +127,111 @@ setTimeout(() => s$.complete(), 1200);`,
     expect(diagram.lanes.map((l) => l.label)).toEqual(['Subject']);
   });
 
+  test('every run of a pipe in a row of its own: a repeat draws each turn apart', async ({
+    page,
+  }) => {
+    await run(
+      page,
+      `import { of, repeat } from 'rxjs';
+of(1, 2).pipe(repeat(2)).subscribe((v: number) => console.log(v));`,
+    );
+    const diagram = await expectMatchingMarbles(page);
+    expect(diagram.lanes.map((l) => l.label)).toEqual(['of(1, 2)', 'of(1, 2) #2', 'repeat(2)']);
+    const values = (i: number) =>
+      diagram.lanes[i].marks.filter((m) => m.type === 'n').map((m) => m.full);
+    expect([values(0), values(1), values(2)]).toEqual([
+      ['1', '2'],
+      ['1', '2'],
+      ['1', '2', '1', '2'],
+    ]);
+    for (const lane of diagram.lanes)
+      expect(lane.marks.filter((m) => m.type === 'c')).toHaveLength(1);
+  });
+
+  test('a pipe subscribed twice runs twice: one block of rows for each run', async ({ page }) => {
+    await run(
+      page,
+      `import { map, of } from 'rxjs';
+const cold$ = of(1).pipe(map((x: number) => x * 10));
+cold$.subscribe((v: number) => console.log('a', v));
+cold$.subscribe((v: number) => console.log('b', v));`,
+    );
+    const diagram = await readDiagram(page);
+    expect(diagram.lanes.map((l) => l.label)).toEqual(['of(1)', 'map(…)', 'of(1) #2', 'map(…) #2']);
+  });
+
+  test('the first runs are drawn and the last row tells how many more there were', async ({
+    page,
+  }) => {
+    await run(
+      page,
+      `import { map, mergeMap, of, range } from 'rxjs';
+const same$ = of('x').pipe(map((x: string) => x));
+range(1, 6).pipe(mergeMap(() => same$)).subscribe((v: string) => console.log(v));`,
+    );
+    const runs = await readMarbles(page.locator('app-live-marbles').nth(1));
+    expect(runs.lanes.map((l) => l.label)).toEqual([
+      "of('x')",
+      'map(…)',
+      "of('x') #2",
+      'map(…) #2',
+      "of('x') #3",
+      'map(…) #3',
+      "of('x') #4 (+2)",
+      'map(…) #4 (+2)',
+    ]);
+  });
+
+  test('a flattening operator draws the observables it gets just above it, in one diagram', async ({
+    page,
+  }) => {
+    await run(
+      page,
+      `import { combineLatestAll, interval, of, take } from 'rxjs';
+const a$ = interval(100).pipe(take(2));
+const b$ = interval(310).pipe(take(2));
+of(a$, b$).pipe(combineLatestAll()).subscribe((v: number[]) => console.log(v));`,
+    );
+    await expect(page.locator('app-live-marbles')).toHaveCount(1);
+    const diagram = await expectMatchingMarbles(page);
+    expect(diagram.lanes.map((l) => l.label)).toEqual([
+      'of(obs$, obs$)',
+      'interval(100)',
+      'take(2)',
+      'interval(310)',
+      'take(2)',
+      'combineLatestAll()',
+    ]);
+  });
+
+  test('the diagram the code subscribes to goes first, even with fewer rows', async ({ page }) => {
+    await run(
+      page,
+      `import { map, mergeMap, of } from 'rxjs';
+const long$ = of(1).pipe(map((x: number) => x), map((x: number) => x), map((x: number) => x));
+of(0).pipe(mergeMap(() => long$)).subscribe((v: number) => console.log(v));`,
+    );
+    const diagram = await expectMatchingMarbles(page);
+    expect(diagram.lanes.map((l) => l.label)).toEqual(['of(0)', 'mergeMap(…)']);
+  });
+
+  test('each group of groupBy has a diagram of its own, named by its key', async ({ page }) => {
+    await run(
+      page,
+      `import { from, groupBy, mergeMap, toArray } from 'rxjs';
+from([1, 2, 3])
+  .pipe(
+    groupBy((n: number) => (n % 2 ? 'odd' : 'even')),
+    mergeMap((group$) => group$.pipe(toArray())),
+  )
+  .subscribe((v: number[]) => console.log(v));`,
+    );
+    const diagrams = page.locator('app-live-marbles');
+    await expect(diagrams).toHaveCount(3);
+    const first = async (i: number) => (await readMarbles(diagrams.nth(i))).lanes[0].label;
+    expect([await first(1), await first(2)]).toEqual(["group 'odd'", "group 'even'"]);
+  });
+
   test('an array of letters or numbers shows its items, even when the subscriber prints something else', async ({
     page,
   }) => {
@@ -165,7 +271,7 @@ of({ id: 1, name: 'Ann' }, [1, 2, 3]).subscribe((v: unknown) => console.log(v));
     expect(values.map((m) => m.full)).toEqual(["{ id: 1, name: 'Ann' }", '[1, 2, 3]']);
   });
 
-  test('every kind of array and object has its short version in the marble', async ({ page }) => {
+  test('every kind of array and object shows what fits whole in its marble', async ({ page }) => {
     await run(
       page,
       `import { of } from 'rxjs';
@@ -183,11 +289,11 @@ of(
     const diagram = await readDiagram(page);
     const values = diagram.lanes[0].marks.filter((m) => m.type === 'n');
     expect(values.map((m) => m.text)).toEqual([
-      '[0, 1, 2, …]',
+      '[0, 1, 2, 3, …]',
       '[]',
-      '[…]',
+      "['John', 40]",
       "{kind: 'C'}",
-      "{name: 'John…}",
+      "{name: 'John', …}",
       '{numeroDeIde…}',
       '{user: {…}, …}',
       '{}',
@@ -342,10 +448,14 @@ test.describe('operator pages', () => {
     expect(delayed.every((m) => Math.abs(m.t - 2000) < 400)).toBe(true);
   });
 
-  test('let an example that never ends go on, the diagram growing sideways', async ({ page }) => {
-    await page.goto('/en/operators/creation/interval');
-    const marbles = page.locator('.doc__marbles app-live-marbles').first().locator('.live__marble');
-    await expect(marbles.nth(2)).toBeVisible({ timeout: 10_000 });
+  test('let code that never ends go on, the diagram growing sideways', async ({ page }) => {
+    // No example runs forever any more: code that does, opened in the playground
+    const code =
+      "import { interval } from 'rxjs';\ninterval(500).subscribe((n) => console.log(n));";
+    await page.goto(`/en/playground#${await codeFragment(code)}`);
+    await pressRun(page, page.locator('.pgp__marbles').getByRole('button', { name: 'Run' }));
+    const marbles = page.locator('.pgp__marbles app-live-marbles').locator('.live__marble');
+    await expect(marbles.nth(4)).toBeVisible({ timeout: 10_000 });
     await expect(page.locator('.pg__state')).toHaveText('running');
   });
 

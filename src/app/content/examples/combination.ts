@@ -11,15 +11,16 @@ const b$ = interval(1700).pipe(take(3));
 combineLatest([a$, b$]).subscribe((values) => console.log(values));`,
   },
   combineLatestAll: {
-    code: `import { combineLatestAll, interval, map, of, take } from 'rxjs';
+    code: `import { combineLatestAll, interval, of, take } from 'rxjs';
+
+const a$ = interval(1000).pipe(take(3));
+const b$ = interval(1700).pipe(take(3));
 
 // A higher-order observable: it emits two inner observables
-const source$ = of(1000, 1500).pipe(
-  map((ms: number) => interval(ms).pipe(take(3), map((n: number) => ms + 'ms -> ' + n))),
-);
+const source$ = of(a$, b$);
 
 // Waits for every inner observable to emit and then combines their latest values
-source$.pipe(combineLatestAll()).subscribe((data: string[]) => console.log(data));`,
+source$.pipe(combineLatestAll()).subscribe((data: number[]) => console.log(data));`,
   },
   combineLatestWith: {
     code: `import { combineLatestWith, interval, take } from 'rxjs';

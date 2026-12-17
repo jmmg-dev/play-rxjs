@@ -163,11 +163,11 @@ const obs$ = iif(
 obs$.subscribe((data: string) => console.log(data));`,
   },
   interval: {
-    code: `import { interval } from 'rxjs';
+    code: `import { interval, take } from 'rxjs';
 
 const obs$ = interval(2000); // Emits an incremental number every 2 seconds.
 
-obs$.subscribe((data: number) => console.log(data));`,
+obs$.pipe(take(5)).subscribe((data: number) => console.log(data));`,
   },
   NEVER: {
     code: `import { NEVER } from 'rxjs';

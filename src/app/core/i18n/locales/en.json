@@ -638,7 +638,7 @@
           "description": "The clock it measures time with. Changed in tests with virtual time."
         }
       ],
-      "example": "<p>interval emits 0, 1, 2… every 2 seconds and never completes: press Stop to end it.</p>"
+      "example": "<p>interval emits 0, 1, 2… every 2 seconds and never completes on its own. Here <code>take(5)</code> keeps the first 5 values (0 to 4): it completes and unsubscribes from interval, which stops emitting.</p>"
     },
     "of": {
       "title": "of",
@@ -1185,7 +1185,7 @@
           "description": "Each time it emits, the latest source value goes through (if there is a new one since last time)."
         }
       ],
-      "example": "<p>The source emits one number per second and, every 5 seconds, sample takes the last one emitted so far: 4, 9, 14… The source starts at 0.5 seconds so that no value matches the exact moment of a sample.</p>"
+      "example": "<p>The source emits one number per second and, every 5 seconds, sample takes the last one emitted so far: 4, 9 and 14. <code>take(3)</code> keeps those three samples and completes. The source starts at 0.5 seconds so that no value matches the exact moment of a sample.</p>"
     },
     "sampleTime": {
       "title": "sampleTime",
@@ -1204,7 +1204,7 @@
           "description": "The clock it measures time with. Changed in tests with virtual time."
         }
       ],
-      "example": "<p>Every 3 seconds, sampleTime takes the last value emitted by the source: 2, 5, 8… The source starts at 0.5 seconds so that no value matches the exact moment of a sample.</p>"
+      "example": "<p>Every 3 seconds, sampleTime takes the last value emitted by the source: 2, 5 and 8. <code>take(3)</code> keeps those three samples and completes. The source starts at 0.5 seconds so that no value matches the exact moment of a sample.</p>"
     },
     "single": {
       "title": "single",
@@ -1256,7 +1256,7 @@
           "description": "Values are dropped until this observable emits; from then on all of them go through."
         }
       ],
-      "example": "<p>The values of the interval are ignored until the second interval emits for the first time, after 3 seconds. From then on all of them are emitted: 2, 3, 4…</p>"
+      "example": "<p>The values of the interval are ignored until the second interval emits for the first time, after 3 seconds. From then on all of them pass, and <code>take(3)</code> keeps the first three (2, 3 and 4) and completes.</p>"
     },
     "skipWhile": {
       "title": "skipWhile",
@@ -1269,7 +1269,7 @@
           "description": "Values are dropped while it holds. From the first one that does not, that one and all the following go through."
         }
       ],
-      "example": "<p>Values are ignored while they are less than 5. From 5 onwards, all of them are emitted.</p>"
+      "example": "<p>Values are ignored while they are less than 5. From 5 onwards all of them pass, and <code>take(3)</code> keeps the first three (5, 6 and 7) and completes.</p>"
     },
     "take": {
       "title": "take",
@@ -1695,7 +1695,7 @@
           "description": "The clock it measures time with. Changed in tests with virtual time."
         }
       ],
-      "example": "<p>In this example, every 3 seconds we display the array with the values the source emitted in that time: [0, 1, 2], [3, 4, 5]…</p>"
+      "example": "<p>In this example, every 3 seconds we display the array with the values the source emitted in that time: [0, 1, 2], [3, 4, 5] and [6, 7, 8]. <code>take(3)</code> keeps those three arrays and completes.</p>"
     },
     "bufferWhen": {
       "title": "bufferWhen",
@@ -1956,7 +1956,7 @@
           "description": "Each time it emits, the current window closes and another opens."
         }
       ],
-      "example": "<p>In this example, we group the numbers into 3-second windows: [0, 1, 2], [3, 4, 5]… The source starts at 0.5 seconds so that no value matches the exact moment a window closes.</p>"
+      "example": "<p>In this example, we group the numbers into 3-second windows: [0, 1, 2], [3, 4, 5] and [6, 7, 8]. <code>take(3)</code> keeps those three windows and completes. The source starts at 0.5 seconds so that no value matches the exact moment a window closes.</p>"
     },
     "windowCount": {
       "title": "windowCount",
@@ -2006,7 +2006,7 @@
           "description": "The clock it measures time with. Changed in tests with virtual time."
         }
       ],
-      "example": "<p>In this example, we group the values emitted by the interval into 3-second windows: [0, 1, 2], [3, 4, 5]…</p>"
+      "example": "<p>In this example, we group the values emitted by the interval into 3-second windows: [0, 1, 2], [3, 4, 5] and [6, 7, 8]. <code>take(3)</code> keeps those three windows and completes.</p>"
     },
     "windowWhen": {
       "title": "windowWhen",
@@ -2019,7 +2019,7 @@
           "description": "Called when each window opens; when the observable it returns emits, the window closes and another opens."
         }
       ],
-      "example": "<p>In this example, each window closes 3 seconds after it opens and the next one opens straight away, so the values are grouped 3 by 3: [0, 1, 2], [3, 4, 5]…</p>"
+      "example": "<p>In this example, each window closes 3 seconds after it opens and the next one opens straight away, so the values are grouped 3 by 3: [0, 1, 2], [3, 4, 5] and [6, 7, 8]. <code>take(3)</code> keeps those three windows and completes.</p>"
     },
     "bufferToggle": {
       "title": "bufferToggle",
@@ -2057,7 +2057,7 @@
           "description": "Receives the value that opened it; when the observable it returns emits, that window closes."
         }
       ],
-      "example": "<p>In this example, we emit the values from the interval, opening a new window every 3 seconds and closing it after 2 seconds.</p>"
+      "example": "<p>In this example, we emit the values from the interval, opening a new window every 3 seconds and closing it after 2 seconds: [4, 5, 6], [8, 9, 10] and [12, 13, 14]. <code>take(3)</code> keeps those three windows and completes.</p>"
     },
     "concatMapTo": {
       "title": "concatMapTo",
@@ -2239,7 +2239,7 @@
           "description": "The clock it measures the time between values with. It emits <code>{ value, interval }</code>."
         }
       ],
-      "example": "<p>Each value comes with the milliseconds elapsed since the previous one, around 1000.</p>"
+      "example": "<p>Each value comes with the milliseconds elapsed since the previous one, around 1000. <code>take(3)</code> keeps the first three and completes.</p>"
     },
     "timeout": {
       "title": "timeout",
@@ -2290,7 +2290,7 @@
           "description": "Where it reads the time of each value from. It emits <code>{ value, timestamp }</code>."
         }
       ],
-      "example": "<p>Each value comes with the moment it was emitted, in milliseconds since 1970.</p>"
+      "example": "<p>Each value comes with the moment it was emitted, in milliseconds since 1970. <code>take(3)</code> keeps the first three and completes.</p>"
     },
     "toArray": {
       "title": "toArray",

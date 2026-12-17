@@ -166,9 +166,10 @@ export function expectNoOverlap(diagram: Diagram, where = ''): void {
  */
 /**
  * A marble shows the value itself: a number or a text whole (only a huge one is cut, with an
- * ellipsis). An array or an object shows only the start of what it holds ([0, 1, 2, …],
- * {name: 'John…}), or is just marked as one ([…], {…}): never a summary like [2], which would
- * read as an array with a 2 in it. What they hold is in the tooltip, whole.
+ * ellipsis). An array or an object shows the items or fields that fit whole in 12 characters
+ * ([0, 1, 2, 3, …], {name: 'John', …}), or is just marked as one ([…], {…}): never a summary like [2], which would
+ * read as an array with a 2 in it. What they hold is in the tooltip, whole. A text of only
+ * spaces goes in quotes.
  */
 export function expectRealValues(diagram: Diagram, where = ''): void {
   for (const lane of diagram.lanes)
@@ -178,6 +179,8 @@ export function expectRealValues(diagram: Diagram, where = ''): void {
       const whole = m.full.replace(/\s*\n\s*/g, ' ').trim();
       const what = `${where} ${lane.label}: the marble of ${whole.slice(0, 80)} reads "${m.text}"`;
       if (m.obj) expectShortened(m.text, whole, what);
+      // A text of only spaces is shown in quotes, so its marble does not look empty
+      else if (!whole) expect(m.text, what).toBe("'" + m.full + "'");
       else if (m.text.endsWith('…') && whole.length > 60)
         expect(whole.startsWith(m.text.slice(0, -1)), what).toBe(true);
       else expect(m.text, what).toBe(whole);
@@ -191,13 +194,23 @@ function expectShortened(text: string, whole: string, what: string): void {
   whole = whole.replace(/^\w+ (?=[[{])/, '');
   expect(text[0], what).toBe(whole[0]);
   // What the marble holds, without its brackets and the ellipsis that ends a cut one
-  const start = text.slice(1, -1).replace(/(, )?…$/, '');
+  // (an array or an object inside is only marked as such: compared up to there)
+  const start = text
+    .slice(1, -1)
+    .replace(/(, )?…$/, '')
+    .split(/[[{]…[\]}]/)[0];
   const inside = whole.replace(/^[[{] ?/, '').replace(/ ?[\]}]$/, '');
   expect(inside.startsWith(start), what).toBe(true);
 }
 
 export function expectSoundDiagram(diagram: Diagram, where = ''): void {
   expectRealValues(diagram, where);
+  // Each run of a pipe is drawn in a row of its own: a row ends once at most
+  for (const lane of diagram.lanes)
+    expect(
+      lane.marks.filter((m) => m.type === 'c' || m.type === 'e').length,
+      `${where} ${lane.label}: ends more than once`,
+    ).toBeLessThanOrEqual(1);
   for (const lane of diagram.lanes)
     for (let i = 1; i < lane.marks.length; i++) {
       const [a, b] = [lane.marks[i - 1], lane.marks[i]];

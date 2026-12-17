@@ -36,8 +36,14 @@ export class OperatorPage {
   readonly id = input.required<string>();
   readonly example = input<ExampleDef>();
 
-  /** Marbles of the example's last run. */
-  protected readonly trace = new LiveTrace();
+  /**
+   * Marbles of the example's last run. A new state for every operator: the page is reused when
+   * moving to another one, and an example that waits for its buttons never resets it
+   */
+  protected readonly trace = computed(() => {
+    this.key();
+    return new LiveTrace();
+  });
   /** The example runs as the page loads, unless it needs its buttons. */
   protected readonly autoRuns = computed(() => !!this.example() && !this.example()?.ui?.length);
 

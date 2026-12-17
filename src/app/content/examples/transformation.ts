@@ -29,12 +29,12 @@ click$
     ui: [{ kind: 'button', id: 'btn-click-buffer-count', label: 'make5Clicks' }],
   },
   bufferTime: {
-    code: `import { bufferTime, timer } from 'rxjs';
+    code: `import { bufferTime, take, timer } from 'rxjs';
 
 const source$ = timer(500, 1000); // 0, 1, 2... every second, from 0.5 s: no value ties with the buffers
 
 source$
-  .pipe(bufferTime(3000))
+  .pipe(bufferTime(3000), take(3))
   .subscribe((n: number[]) => console.log(n));`,
   },
   bufferToggle: {
@@ -280,7 +280,7 @@ interval(400)
   .subscribe((total: number) => console.log('total -> ' + total));`,
   },
   window: {
-    code: `import { interval, mergeMap, timer, toArray, window } from 'rxjs';
+    code: `import { interval, mergeMap, take, timer, toArray, window } from 'rxjs';
 
 const source$ = timer(500, 1000); // 0, 1, 2... every second, from 0.5 s: no value ties with the windows
 const closingNotifier$ = interval(3000);
@@ -289,6 +289,7 @@ source$
   .pipe(
     window(closingNotifier$),
     mergeMap((window$) => window$.pipe(toArray())),
+    take(3),
   )
   .subscribe((data: number[]) => console.log(data));`,
   },
@@ -305,7 +306,7 @@ source$
   .subscribe((data: number[]) => console.log(data));`,
   },
   windowTime: {
-    code: `import { mergeMap, timer, toArray, windowTime } from 'rxjs';
+    code: `import { mergeMap, take, timer, toArray, windowTime } from 'rxjs';
 
 const source$ = timer(500, 1000); // 0, 1, 2... every second, from 0.5 s: no value ties with the windows
 
@@ -313,11 +314,12 @@ source$
   .pipe(
     windowTime(3000),
     mergeMap((window$) => window$.pipe(toArray())),
+    take(3),
   )
   .subscribe((data: number[]) => console.log(data));`,
   },
   windowToggle: {
-    code: `import { interval, mergeMap, toArray, windowToggle } from 'rxjs';
+    code: `import { interval, mergeMap, take, toArray, windowToggle } from 'rxjs';
 
 const source$ = interval(700);
 const openings$ = interval(3000);
@@ -327,11 +329,12 @@ source$
   .pipe(
     windowToggle(openings$, closings),
     mergeMap((window$) => window$.pipe(toArray())),
+    take(3),
   )
   .subscribe((data: number[]) => console.log(data));`,
   },
   windowWhen: {
-    code: `import { interval, mergeMap, timer, toArray, windowWhen } from 'rxjs';
+    code: `import { interval, mergeMap, take, timer, toArray, windowWhen } from 'rxjs';
 
 const source$ = timer(500, 1000); // 0, 1, 2... every second, from 0.5 s: no value ties with the windows
 
@@ -339,6 +342,7 @@ source$
   .pipe(
     windowWhen(() => interval(3000)),
     mergeMap((window$) => window$.pipe(toArray())),
+    take(3),
   )
   .subscribe((data: number[]) => console.log(data));`,
   },

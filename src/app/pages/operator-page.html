@@ -99,10 +99,10 @@
                 [info]="key() + '.example' | t"
                 [trace]="true"
                 [autoRun]="autoRuns()"
-                (traceReset)="trace.reset()"
-                (traceData)="trace.add($event)"
-                (runEnd)="trace.end()"
-                (cleared)="trace.clear()"
+                (traceReset)="trace().reset()"
+                (traceData)="trace().add($event)"
+                (runEnd)="trace().end()"
+                (cleared)="trace().clear()"
               />
             }
           </section>
@@ -114,16 +114,16 @@
             <div class="doc__marbles-body">
               <!-- The example runs as the page loads (one with buttons, when they are used):
                      its marbles arrive with its console -->
-              @if (trace.main(); as chain) {
-                <app-live-marbles [chain]="chain" [running]="trace.live()" />
-                @for (other of trace.others(); track other.id) {
+              @if (trace().main(); as chain) {
+                <app-live-marbles [chain]="chain" [running]="trace().live()" />
+                @for (other of trace().others(); track other.id) {
                   <app-live-marbles
                     class="doc__more-marbles"
                     [chain]="other"
-                    [running]="trace.live()"
+                    [running]="trace().live()"
                   />
                 }
-              } @else if (trace.ran() && !trace.live()) {
+              } @else if (trace().ran() && !trace().live()) {
                 <p class="doc__marbles-empty">{{ 'playgroundPage.marbles.noPipe' | t }}</p>
               } @else if (!autoRuns()) {
                 <!-- An example with buttons: nothing is drawn until it runs and they are used -->

@@ -162,14 +162,19 @@ const RUNTIME = `
   // Only the operators and sources the user calls are labelled (through wrapped modules), so
   // the pipes RxJS uses internally are left alone. Everything is sent in small batches.
   var tracing = false, t0 = 0, seq = 0, chainSeq = 0, innerDepth = 0;
-  var chainKeys = {}, chainLanes = {}, laneCounts = {};
-  var outbox = [], flushTimer = 0, MAX_EVENTS = 200, MAX_CHAINS = 12;
+  var chainKeys = {}, chainLanes = {}, laneCounts = {}, innerSeen = {}, laneRuns = {};
+  // MAX_INNER: inner observables of the same shape drawn each in a diagram of its own; the
+  // next ones share one, so a hundred clicks do not flood the page. MAX_RUNS: runs of a lane
+  // drawn (the next ones are only counted)
+  var outbox = [], flushTimer = 0, MAX_EVENTS = 200, MAX_CHAINS = 12, MAX_INNER = 4, MAX_RUNS = 4;
   var origPipe = rxjs.Observable.prototype.pipe, origTap = rxjs.tap;
   var origSubscribe = rxjs.Observable.prototype.subscribe;
   var _setTimeout = window.setTimeout.bind(window), _clearTimeout = window.clearTimeout.bind(window);
   var _setInterval = window.setInterval.bind(window), _clearInterval = window.clearInterval.bind(window);
   // Functions that combine several observables: drawn as one diagram with their inputs
   var COMBINATORS = { merge: 1, concat: 1, race: 1, zip: 1, combineLatest: 1, forkJoin: 1 };
+  // Operators that flatten the observables they receive: those are drawn above, as inputs
+  var FLATTENERS = { mergeAll: 1, concatAll: 1, switchAll: 1, exhaust: 1, exhaustAll: 1, zipAll: 1, combineLatestAll: 1, combineAll: 1 };
 
   function flush() { if (flushTimer) _clearTimeout(flushTimer); flushTimer = 0; if (outbox.length) { send('trace', outbox); outbox = []; } }
   function emit(item) { outbox.push(item); if (!flushTimer) flushTimer = _setTimeout(flush, 60); }
@@ -182,11 +187,13 @@ const RUNTIME = `
     if (t === 'number' || t === 'bigint') return String(v);
     if (t === 'boolean') return String(v);
     // Whole (the diagram scrolls sideways); only a huge text is cut, so one pill stays readable
-    if (t === 'string') return cut(v);
+    // A text of only spaces goes in quotes, or its marble would look empty
+    if (t === 'string') return v.trim() ? cut(v) : "'" + v + "'";
     if (v instanceof Error) return 'Error';
     if (typeof Event !== 'undefined' && v instanceof Event) {
-      // The key pressed, or what was typed, is more telling than the name of the event
-      if (typeof v.key === 'string' && v.type.indexOf('key') === 0) return shortValue(v.key);
+      // The key pressed, or what was typed, is more telling than the name of the event; the
+      // space bar by its name, like Enter or Shift
+      if (typeof v.key === 'string' && v.type.indexOf('key') === 0) return v.key === ' ' ? 'Space' : shortValue(v.key);
       var target = v.target;
       if (target && typeof target.value === 'string' && !isClick(v)) return shortValue(target.value);
       return v.type;
@@ -197,28 +204,37 @@ const RUNTIME = `
     return shortObject(v);
   }
   /**
-   * An object shows its first field ({userId: 1, …}). Key and value share 12 characters, so a
-   * long key or value is cut and the marble stays small; the details show it whole.
+   * An object shows the fields that fit whole in 12 characters ({name: 'John', …}): never half
+   * a value, unless the first one alone does not fit ({numeroDeIde…}). The details show it whole.
    */
   function shortObject(v) {
     var keys = Object.keys(v).filter(function (k) { return k.indexOf('__pg') !== 0; });
     // Empty only if it is a plain object: an instance (a fetch Response) keeps its data elsewhere
     if (!keys.length) return Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null ? '{}' : '{…}';
-    var first = v[keys[0]];
-    var value = isObject(first) ? (Array.isArray(first) ? '[…]' : '{…}') : fmt(first, 1);
-    var text = keys[0] + ': ' + value + (keys.length > 1 ? ', …' : '');
-    return '{' + (text.length > 12 ? text.slice(0, 11) + '…' : text) + '}';
+    return shortList(keys.map(function (k) {
+      return (/^[A-Za-z_$][\\w$]*$/.test(k) ? k : "'" + k + "'") + ': ' + shortItem(v[k]);
+    }), '{', '}');
   }
-  /**
-   * An array of numbers or single letters shows its first three items ([1, 2, 3, …]); any
-   * other array is only marked as such, and the details show it whole.
-   */
+  /** An array, by the same rule: the items that fit whole ([0, 1, 2, 3, …], ['John', 40, …]). */
   function shortArray(v) {
-    if (!v.length) return '[]';
-    var simple = v.every(function (x) { return typeof x === 'number' || (typeof x === 'string' && x.length === 1); });
-    if (!simple) return '[…]';
-    var items = v.slice(0, 3).map(function (x) { return typeof x === 'string' ? "'" + x + "'" : String(x); });
-    return '[' + items.join(', ') + (v.length > 3 ? ', …' : '') + ']';
+    return shortList(v.map(shortItem), '[', ']');
+  }
+  /** One item or field value: an array or an object inside is only marked as such. */
+  function shortItem(x) {
+    if (isObject(x)) return Array.isArray(x) ? '[…]' : '{…}';
+    return fmt(x, 1);
+  }
+  /** The parts that fit whole in 12 characters, and an ellipsis when some are left out. */
+  function shortList(parts, open, close) {
+    if (!parts.length) return open + close;
+    var text = '', i = 0;
+    for (; i < parts.length; i++) {
+      var next = text ? text + ', ' + parts[i] : parts[i];
+      if (next.length > 12) break;
+      text = next;
+    }
+    if (!text) return open + parts[0].slice(0, 11) + '…' + close;
+    return open + text + (i < parts.length ? ', …' : '') + close;
   }
   function cut(text, most) {
     most = most || 60;
@@ -275,7 +291,35 @@ const RUNTIME = `
     if (obs instanceof rxjs.BehaviorSubject) return 'BehaviorSubject';
     if (obs instanceof rxjs.ReplaySubject) return 'ReplaySubject';
     if (obs instanceof rxjs.Subject) return 'Subject';
+    // asObservable() hides a Subject behind a plain Observable (window gives its first window
+    // like that): it is still that Subject, not the source$ of the code
+    if (!obs.operator && obs.source instanceof rxjs.Subject) return sourceLabel(obs.source);
+    // A group of groupBy, by its key
+    if (!obs.operator && !obs.source && 'key' in obs) return 'group ' + cut(fmt(obs.key, 1), 24);
     return 'source$';
+  }
+  /**
+   * Goes just before a flattening operator: every observable it receives becomes an input of
+   * the diagram, with its own lanes (its pipe, or a lane of its own if it has none).
+   */
+  function feeder(chain, lane) {
+    var linked = [];
+    return rxjs.map(function (v) {
+      if (!tracing || !rxjs.isObservable(v)) return v;
+      if (v.__pgChain) {
+        if (linked.indexOf(v.__pgChain.chain) < 0) {
+          linked.push(v.__pgChain.chain);
+          emit({ k: 'feed', chain: chain, lane: lane, ref: v.__pgChain.chain });
+        }
+        return v;
+      }
+      if (chainSeq >= MAX_CHAINS) return v;
+      var id = ++chainSeq;
+      chainLanes[id] = 1;
+      emit({ k: 'chain', chain: id, lanes: [{ label: observableLabel(v) }] });
+      emit({ k: 'feed', chain: chain, lane: lane, ref: id });
+      return origPipe.call(v, probe(id, 0, true));
+    });
   }
   /**
    * Records what goes through one lane. With cancel, the lane also shows when its
@@ -283,6 +327,17 @@ const RUNTIME = `
    */
   function probe(chain, lane, cancel) {
     var key = chain + ':' + lane;
+    // Every subscription that reaches this lane is a run of its own (a second subscriber, a
+    // retry, a repeat…): it is drawn in a row of its own, never on top of another run
+    return function (source) {
+      return new rxjs.Observable(function (subscriber) {
+        var run = laneRuns[key] = (laneRuns[key] || 0) + 1;
+        if (run > 1) emit({ k: 'run', chain: chain, lane: lane, run: run });
+        if (run > MAX_RUNS) return source.subscribe(subscriber);
+        return origPipe.call(source, origTap(observerFor(run))).subscribe(subscriber);
+      });
+    };
+    function observerFor(run) {
     function record(type, v) {
       laneCounts[key] = (laneCounts[key] || 0) + 1;
       if (laneCounts[key] > MAX_EVENTS) return;
@@ -296,6 +351,7 @@ const RUNTIME = `
       };
       if (type === 'n' && isClick(v)) item.icon = 'click';
       if (type === 'n' && isObject(v)) item.obj = Array.isArray(v) ? 'array' : 'object';
+      if (run > 1) item.run = run;
       emit(item);
     }
     var observer = {
@@ -304,7 +360,8 @@ const RUNTIME = `
       complete: function () { record('c'); }
     };
     if (cancel) observer.unsubscribe = function () { record('u'); };
-    return origTap(observer);
+    return observer;
+    }
   }
   /**
    * Finds or creates the chain for a set of lanes. Inner observables with the same shape
@@ -352,6 +409,12 @@ const RUNTIME = `
     var inner = innerDepth > 0;
     var shape = function (l) { return inner ? generic(l) : l; };
     var key = (inner ? 'inner:' : '') + (parent ? parent.chain + '>' + parent.lane : shape(source)) + '|' + labels.map(shape).join('|');
+    // Each inner observable (a request of mergeMap, a window of window…) is a diagram of its
+    // own: sharing one, a line would seem to complete once per inner observable
+    if (inner && !parent) {
+      innerSeen[key] = (innerSeen[key] || 0) + 1;
+      key += innerSeen[key] <= MAX_INNER ? '#' + innerSeen[key] : '#more';
+    }
     var info = chainFor(key, parent ? labels : [source].concat(labels), function () {
       if (parent) {
         var first = chainLanes[parent.chain];
@@ -368,7 +431,10 @@ const RUNTIME = `
     if (!info) return origPipe.apply(this, ops);
     var firstOp = info.first + info.opsFrom;
     var piped = parent ? [] : [probe(info.chain, info.first, true)];
-    ops.forEach(function (op, i) { piped.push(op, probe(info.chain, firstOp + i, true)); });
+    ops.forEach(function (op, i) {
+      if (FLATTENERS[op.__pgLabel.split('(')[0]]) piped.push(feeder(info.chain, firstOp + i));
+      piped.push(op, probe(info.chain, firstOp + i, true));
+    });
     var out = origPipe.apply(this, piped);
     out.__pgChain = { chain: info.chain, lane: firstOp + ops.length - 1 };
     return out;
@@ -428,6 +494,9 @@ const RUNTIME = `
    * subscriptions written by the user are drawn.
    */
   rxjs.Observable.prototype.subscribe = function (observer) {
+    // The user subscribes to a traced pipe (RxJS subscribes with Subscriber objects): its
+    // diagram holds the result, so it goes first
+    if (tracing && this.__pgChain && !(observer instanceof rxjs.Subscriber)) emit({ k: 'sub', chain: this.__pgChain.chain });
     var own = tracing && !this.__pgChain && !this.__pgNoTrace && !(observer instanceof rxjs.Subscriber);
     var known = own && (this.__pgLabel || this instanceof rxjs.Subject || this.constructor === rxjs.Observable);
     if (!known) return origSubscribe.apply(this, arguments);
@@ -438,6 +507,7 @@ const RUNTIME = `
       direct = this.__pgDirect = { chain: ++chainSeq, lanes: 1 };
       chainLanes[direct.chain] = 1;
       emit({ k: 'chain', chain: direct.chain, lanes: [{ label: label }] });
+      emit({ k: 'sub', chain: direct.chain });
     } else {
       // Every subscription is a lane of its own: cold sources start again, Subjects share
       direct.lanes++;

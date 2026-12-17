@@ -63,6 +63,41 @@ describe('applyTrace', () => {
     expect(chains[1].inputs).toBe(2);
     expect(chains[1].lanes[0].ref).toBe(1);
   });
+
+  it('marks the chain the user subscribes to and stores what its flattening operator receives', () => {
+    const chains = applyTrace(
+      [],
+      [
+        { k: 'chain', chain: 1, lanes: [{ label: 'of(obs$)' }, { label: 'mergeAll()' }] },
+        { k: 'chain', chain: 2, lanes: [{ label: 'interval(100)' }] },
+        { k: 'feed', chain: 1, lane: 1, ref: 2 },
+        { k: 'feed', chain: 1, lane: 1, ref: 2 },
+        { k: 'sub', chain: 1 },
+        { k: 'sub', chain: 9 },
+        { k: 'feed', chain: 9, lane: 0, ref: 2 },
+      ],
+    );
+    expect(chains[0].subscribed).toBe(true);
+    expect(chains[0].feeds).toEqual([{ lane: 1, ref: 2 }]);
+    expect(chains[1].subscribed).toBeUndefined();
+  });
+
+  it('counts the runs of a lane and keeps the run of every event', () => {
+    const chains = applyTrace(
+      [],
+      [
+        { k: 'chain', chain: 1, lanes: [{ label: 'of(1)' }] },
+        ev(1, 0, 1, '1'),
+        { k: 'run', chain: 1, lane: 0, run: 2 },
+        { ...ev(1, 0, 2, '1'), run: 2 } as TraceItem,
+        { k: 'run', chain: 1, lane: 0, run: 6 },
+        { k: 'run', chain: 1, lane: 0, run: 3 },
+        { k: 'run', chain: 1, lane: 7, run: 2 },
+      ],
+    );
+    expect(chains[0].lanes[0].runs).toBe(6);
+    expect(chains[0].lanes[0].events.map((e) => e.run ?? 1)).toEqual([1, 2]);
+  });
 });
 
 describe('traceViews', () => {
@@ -101,6 +136,80 @@ describe('traceViews', () => {
     const [view] = traceViews([{ id: 1, lanes: [lane('', 7), lane('race(…)')], inputs: 1 }]);
     expect(view.lanes.map((l) => l.label)).toEqual(['race(…)']);
   });
+
+  it('draws what a flattening operator receives just above it, each in its own group', () => {
+    const views = traceViews([
+      {
+        id: 1,
+        lanes: [lane('of(obs$, obs$)'), lane('combineLatestAll()')],
+        feeds: [
+          { lane: 1, ref: 2 },
+          { lane: 1, ref: 3 },
+        ],
+        subscribed: true,
+      },
+      { id: 2, lanes: [lane('interval(1000)'), lane('take(3)')] },
+      { id: 3, lanes: [lane('of(1)')] },
+    ]);
+    expect(views).toHaveLength(1);
+    expect(views[0].subscribed).toBe(true);
+    expect(views[0].lanes.map((l) => l.label)).toEqual([
+      'of(obs$, obs$)',
+      'interval(1000)',
+      'take(3)',
+      'of(1)',
+      'combineLatestAll()',
+    ]);
+    const groups = views[0].lanes.map((l) => l.group);
+    expect(groups[1]).toBe(groups[2]);
+    expect(groups[0]).toBe(groups[4]);
+    expect(new Set([groups[0], groups[1], groups[3]]).size).toBe(3);
+  });
+
+  it('draws every run in its own block of rows, each row with only the events of its run', () => {
+    const run = (v: string, r: number) => ({
+      type: 'n' as const,
+      t: 0,
+      seq: 0,
+      v,
+      full: v,
+      ...(r > 1 ? { run: r } : {}),
+    });
+    const [view] = traceViews([
+      {
+        id: 1,
+        lanes: [
+          { label: 'of(1, 2, 3)', events: [run('1', 1), run('1', 2)], runs: 2 },
+          { label: 'take(3)', events: [run('1', 1), run('1', 2)], runs: 2 },
+          { label: 'repeat(2)', events: [run('1', 1), run('1', 1)] },
+        ],
+      },
+    ]);
+    expect(view.lanes.map((l) => l.label)).toEqual([
+      'of(1, 2, 3)',
+      'take(3)',
+      'of(1, 2, 3) #2',
+      'take(3) #2',
+      'repeat(2)',
+    ]);
+    expect(view.lanes.map((l) => l.events.length)).toEqual([1, 1, 1, 1, 2]);
+    expect(view.lanes[2].tag).toBe('#2');
+    const groups = view.lanes.map((l) => l.group);
+    expect(groups[0]).toBe(groups[1]);
+    expect(groups[2]).toBe(groups[3]);
+    expect(new Set([groups[0], groups[2], groups[4]]).size).toBe(3);
+  });
+
+  it('draws only the first runs and tells on the last row how many more there were', () => {
+    const [view] = traceViews([{ id: 1, lanes: [{ label: 'of(…)', events: [], runs: 7 }] }]);
+    expect(view.lanes.map((l) => l.label)).toEqual([
+      'of(…)',
+      'of(…) #2',
+      'of(…) #3',
+      'of(…) #4 (+3)',
+    ]);
+    expect(view.lanes[3].tag).toBe('#4 (+3)');
+  });
 });
 
 describe('mainChain', () => {
@@ -122,5 +231,17 @@ describe('mainChain', () => {
     };
     expect(mainChain([a, b, c])).toBe(b);
     expect(mainChain([])).toBeUndefined();
+  });
+
+  it('prefers the view the user subscribes to, where the result is', () => {
+    const a = {
+      id: 1,
+      lanes: [
+        { label: 'a', events: [] },
+        { label: 'b', events: [] },
+      ],
+    };
+    const b = { id: 2, lanes: [{ label: 'c', events: [] }], subscribed: true };
+    expect(mainChain([a, b])).toBe(b);
   });
 });

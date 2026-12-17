@@ -120,18 +120,18 @@ const users$ = ${users}.pipe(last((user) => user.age > 5, 'No user was found'));
 users$.subscribe((user) => console.log(user));`,
   },
   sample: {
-    code: `import { interval, sample, timer } from 'rxjs';
+    code: `import { interval, sample, take, timer } from 'rxjs';
 
 const source$ = timer(500, 1000); // 0, 1, 2... every second, from 0.5 s: no value ties with the sampler
-const obs$ = source$.pipe(sample(interval(5000)));
+const obs$ = source$.pipe(sample(interval(5000)), take(3));
 
 obs$.subscribe((n: number) => console.log(n));`,
   },
   sampleTime: {
-    code: `import { sampleTime, timer } from 'rxjs';
+    code: `import { sampleTime, take, timer } from 'rxjs';
 
 const source$ = timer(500, 1000); // 0, 1, 2... every second, from 0.5 s: no value ties with the sampler
-const obs$ = source$.pipe(sampleTime(3000));
+const obs$ = source$.pipe(sampleTime(3000), take(3));
 
 obs$.subscribe((n: number) => console.log(n));`,
   },
@@ -164,18 +164,18 @@ const obs$ = numbers$.pipe(skipLast(2));
 obs$.subscribe((number: number) => console.log(number));`,
   },
   skipUntil: {
-    code: `import { interval, skipUntil } from 'rxjs';
+    code: `import { interval, skipUntil, take } from 'rxjs';
 
 const interval$ = interval(1000);
-const obs$ = interval$.pipe(skipUntil(interval(3000)));
+const obs$ = interval$.pipe(skipUntil(interval(3000)), take(3));
 
 obs$.subscribe((number: number) => console.log(number));`,
   },
   skipWhile: {
-    code: `import { interval, skipWhile } from 'rxjs';
+    code: `import { interval, skipWhile, take } from 'rxjs';
 
 const interval$ = interval(1000);
-const obs$ = interval$.pipe(skipWhile((n: number) => n < 5));
+const obs$ = interval$.pipe(skipWhile((n: number) => n < 5), take(3));
 
 obs$.subscribe((number: number) => console.log(number));`,
   },
