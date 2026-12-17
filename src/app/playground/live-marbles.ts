@@ -19,8 +19,11 @@ import { TraceChain, TraceEvent, TraceEventType } from './trace';
 
 /** Width drawn before the real one is measured (and on the server). */
 const DEFAULT_WIDTH = 820;
-/** Narrower than this, the drawing keeps this width and scrolls sideways. */
-const MIN_WIDTH = 420;
+/**
+ * The drawing takes the width of its box, so on a phone it does not scroll when its marbles
+ * fit (when they do not, it gets wider and scrolls). Only a box narrower than this keeps it.
+ */
+const MIN_WIDTH = 240;
 const RIGHT = 26;
 const LANE_H = 50;
 const TOP = 12;

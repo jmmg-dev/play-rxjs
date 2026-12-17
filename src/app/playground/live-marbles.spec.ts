@@ -289,7 +289,7 @@ describe('LiveMarbles', () => {
     Object.defineProperty(host, 'clientWidth', { configurable: true, value: 200 });
     notify();
     await fixture.whenStable();
-    expect(drawn()).toBe(420);
+    expect(drawn()).toBe(240);
     fixture.destroy();
     expect(disconnect).toHaveBeenCalled();
   });

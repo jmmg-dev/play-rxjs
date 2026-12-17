@@ -60,8 +60,8 @@ export class McpPage {
   protected readonly tools = MCP_TOOLS;
   protected readonly features = [
     { key: 'find', icon: 'search' },
-    { key: 'review', icon: 'shield' },
-    { key: 'playground', icon: 'bolt' },
+    { key: 'review', icon: 'review' },
+    { key: 'playground', icon: 'plug' },
   ];
   protected readonly examples = [0, 1, 2];
   /** Id of the snippet that was just copied (for the button label). */

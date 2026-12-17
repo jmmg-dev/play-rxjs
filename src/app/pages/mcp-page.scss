@@ -179,14 +179,12 @@
   }
 }
 
+// Same layout as the feature cards: the icon on top, then the title and the text
 .mcp__privacy {
-  display: flex;
-  gap: 1.25rem;
-  align-items: flex-start;
   padding: 1.5rem;
   border-radius: 22px;
   h2 {
-    margin: 0 0 0.4rem;
+    margin: 1rem 0 0.5rem;
     font-size: 1.2rem;
   }
   p {
