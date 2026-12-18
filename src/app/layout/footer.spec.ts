@@ -28,10 +28,11 @@ describe('Footer', () => {
     expect(el.textContent).not.toContain('Author');
   });
 
-  it('links every operator category', () => {
+  it('links every operator category and the FAQ', () => {
     const links = el.querySelectorAll('.footer__links a');
-    expect(links).toHaveLength(OPERATOR_CATEGORIES.length);
+    expect(links).toHaveLength(OPERATOR_CATEGORIES.length + 1);
     expect(links[0].getAttribute('href')).toBe(`/en/${OPERATOR_CATEGORIES[0].path}`);
+    expect(links[links.length - 1].getAttribute('href')).toBe('/en/faq');
   });
 
   it('links LinkedIn, the GitHub repository and jmmg.dev in that order', () => {

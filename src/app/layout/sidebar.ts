@@ -153,6 +153,20 @@ import { Icon } from '../shared/icon';
             </a>
           }
         </div>
+        <div class="group">
+          <p class="group__title">{{ 'ui.help.title' | t }}</p>
+          <a
+            class="cat__link tool-link"
+            [routerLink]="nav.link('faq')"
+            routerLinkActive="is-active"
+            ariaCurrentWhenActive="page"
+            [attr.data-tip]="'ui.help.faq' | t"
+            (click)="nav.drawerOpen.set(false)"
+          >
+            <app-icon name="info" [size]="16" />
+            <span class="label">{{ 'ui.help.faq' | t }}</span>
+          </a>
+        </div>
         <a
           class="support-link"
           [routerLink]="nav.link()"

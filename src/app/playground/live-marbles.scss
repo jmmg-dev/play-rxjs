@@ -179,16 +179,73 @@
   transition: transform 0.4s ease-out;
 }
 
-/* Each marble fades in as it arrives */
-.live__marble,
-.live__hit,
-.live__end {
+/*
+ * Previous effect, kept to go back to it: each marble only faded in as it arrived.
+ *
+ * .live__marble,
+ * .live__hit,
+ * .live__end {
+ *   animation: live-fade 0.45s ease-out both;
+ * }
+ */
+
+/* The area that opens the details of a marble just fades in */
+.live__hit {
   animation: live-fade 0.45s ease-out both;
 }
 
 @keyframes live-fade {
   from {
     opacity: 0;
+  }
+}
+
+/*
+ * Each marble lights up as it arrives: a flash of brightness, saturation and a halo of its own
+ * colour that fade out. It uses filter, not transform, so it never touches the transform that
+ * places the marble (and slides it when the scale changes).
+ */
+.live__marble {
+  --glow: var(--pink);
+  animation: live-glow 0.55s ease-out backwards;
+  &--cyan {
+    --glow: var(--cyan);
+  }
+  &--grad {
+    --glow: #c9b6ff;
+  }
+  &--click {
+    --glow: #ffd479;
+  }
+}
+
+/* The end marks (complete, error, cancelled) light up too, more softly */
+.live__end {
+  --glow: var(--clear);
+  animation: live-glow-soft 0.55s ease-out backwards;
+}
+
+@keyframes live-glow {
+  from {
+    opacity: 0;
+    filter: brightness(1.35) saturate(1.25) drop-shadow(0 0 4px var(--glow));
+  }
+  35% {
+    opacity: 1;
+    filter: brightness(1.2) saturate(1.15) drop-shadow(0 0 3px var(--glow));
+  }
+  to {
+    filter: brightness(1) saturate(1) drop-shadow(0 0 0 transparent);
+  }
+}
+
+@keyframes live-glow-soft {
+  from {
+    opacity: 0;
+    filter: brightness(1.2) drop-shadow(0 0 2px var(--glow));
+  }
+  to {
+    filter: brightness(1) drop-shadow(0 0 0 transparent);
   }
 }
 

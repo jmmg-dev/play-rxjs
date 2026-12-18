@@ -1,4 +1,4 @@
-import { CATEGORIES } from '../content/catalog';
+import { CATEGORIES, TOOL_PAGES } from '../content/catalog';
 import { LANGS } from '../content/model';
 import { buildSitemap } from './sitemap';
 
@@ -12,10 +12,13 @@ describe('buildSitemap', () => {
 
   it('lists every page once per language', () => {
     const xml = buildSitemap();
-    const pages = 2 + CATEGORIES.reduce((n, c) => n + 1 + c.items.length, 0);
+    // Home + indexable tool pages + every category and item.
+    const tools = TOOL_PAGES.filter((p) => p.indexable).length;
+    const pages = 1 + tools + CATEGORIES.reduce((n, c) => n + 1 + c.items.length, 0);
     expect(xml.match(/<loc>/g)).toHaveLength(pages * LANGS.length);
     expect(xml).toContain('<loc>https://playrxjs.com/en</loc>');
     expect(xml).toContain('<loc>https://playrxjs.com/es/mcp</loc>');
+    expect(xml).toContain('<loc>https://playrxjs.com/en/faq</loc>');
     expect(xml).not.toContain('/playground');
     expect(xml).toContain('<loc>https://playrxjs.com/es/operators/transformation/switchMap</loc>');
   });

@@ -37,6 +37,7 @@ import { Icon } from '../shared/icon';
           @for (c of categories; track c.key) {
             <a [routerLink]="nav.link(c.path)">{{ c.key + '.title' | t }}</a>
           }
+          <a [routerLink]="nav.link('faq')">{{ 'ui.help.faq' | t }}</a>
         </nav>
         <div class="footer__social">
           <a [href]="author.linkedin" target="_blank" rel="noopener" aria-label="LinkedIn"

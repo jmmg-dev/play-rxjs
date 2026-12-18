@@ -1,0 +1,29 @@
+<div class="page faq">
+  <header class="faq__hero">
+    <p class="eyebrow">{{ 'faqPage.eyebrow' | t }}</p>
+    <h1 class="faq__title">{{ 'faqPage.title' | t }}</h1>
+    <p class="prose faq__lead">{{ 'faqPage.lead' | t }}</p>
+    <nav class="faq__toc" [attr.aria-label]="'faqPage.title' | t">
+      @for (section of sections; track section.id) {
+        <a class="chip" [routerLink]="[]" [fragment]="section.id">{{
+          'faqPage.sections.' + section.id | t
+        }}</a>
+      }
+    </nav>
+  </header>
+
+  @for (section of sections; track section.id) {
+    <section class="faq__section" [id]="section.id" [attr.aria-labelledby]="section.id + '-title'">
+      <h2 [id]="section.id + '-title'">{{ 'faqPage.sections.' + section.id | t }}</h2>
+      @for (item of section.items; track item) {
+        <details class="faq__item glass" [id]="item">
+          <summary>{{ 'faqPage.items.' + item + '.q' | t }}</summary>
+          <div
+            class="prose faq__answer"
+            [innerHTML]="'faqPage.items.' + item + '.a' | t: params"
+          ></div>
+        </details>
+      }
+    </section>
+  }
+</div>

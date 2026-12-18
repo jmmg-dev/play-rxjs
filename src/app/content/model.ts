@@ -26,6 +26,11 @@ export interface CatalogItem {
   id: string;
   /** Present when the API is deprecated: name of the recommended replacement. */
   deprecated?: string;
+  /**
+   * Deprecated APIs: the RxJS versions their typings say they will be removed in (`[9, 10]`:
+   * "v9 or v10"). Missing when the typings give no version.
+   */
+  removedIn?: number[];
   /** Introduced in RxJS 7 (not available in RxJS 6). */
   isNew?: boolean;
 }

@@ -19,6 +19,8 @@ export interface DocEntry {
   path: string;
   /** Recommended replacement when the API is deprecated. */
   deprecated?: string;
+  /** RxJS versions it will be removed in, when the typings say it. */
+  removedIn?: number[];
   isNew?: boolean;
 }
 
@@ -29,8 +31,14 @@ export const DOCS: DocEntry[] = FLAT_ITEMS.map(({ category, item }) => ({
   group: category.group,
   path: `${category.path}/${item.id}`,
   deprecated: item.deprecated,
+  removedIn: item.removedIn,
   isNew: item.isNew,
 }));
+
+/** "RxJS 9" / "RxJS 9 or 10" ("o" in Spanish): when a deprecated API will be removed. */
+export function removedInText(versions: number[], lang: Lang): string {
+  return 'RxJS ' + versions.join(lang === 'es' ? ' o ' : ' or ');
+}
 
 const byId = new Map(DOCS.map((doc) => [doc.id.toLowerCase(), doc]));
 

@@ -1,7 +1,7 @@
 import { parser } from '@lezer/javascript';
 import type { SyntaxNode } from '@lezer/common';
 import { Lang } from '../content/model';
-import { DOCS, docTitle, docUrl, getDoc } from './docs';
+import { DOCS, docTitle, docUrl, getDoc, removedInText } from './docs';
 
 const tsParser = parser.configure({ dialect: 'ts' });
 
@@ -14,7 +14,7 @@ export interface DocLink {
 
 export interface Finding {
   rule: string;
-  /** `deprecated`: API removed in RxJS 8. `problem`: a bug or a leak in the code. */
+  /** `deprecated`: API to be removed in a later major version. `problem`: a bug or a leak in the code. */
   kind: 'deprecated' | 'problem';
   severity: 'error' | 'warning';
   /** 1-based line where the problem is. */
@@ -27,8 +27,8 @@ export interface Finding {
   docs: DocLink[];
 }
 
-/** Deprecated catalog entries: id -> recommended replacement. */
-const DEPRECATED = new Map(DOCS.filter((d) => d.deprecated).map((d) => [d.id, d.deprecated!]));
+/** Deprecated catalog entries: id -> entry (replacement in `deprecated`, removal version in `removedIn`). */
+const DEPRECATED = new Map(DOCS.filter((d) => d.deprecated).map((d) => [d.id, d]));
 
 /** Operators that end the subscription by themselves. */
 const LIMITING =
@@ -197,16 +197,23 @@ export function analyzeCode(code: string, lang: Lang): Finding[] {
 
     // --- Deprecated APIs ---------------------------------------------------------------
     if (!isMethod(call) && DEPRECATED.has(name) && fromRxjs(name)) {
-      const replacement = DEPRECATED.get(name)!;
+      const doc = DEPRECATED.get(name)!;
+      const replacement = doc.deprecated!;
+      const removed = doc.removedIn;
       add(
         call,
         'deprecated-operator',
         'deprecated',
         'warning',
-        {
-          en: `${name} is deprecated since RxJS 7 and will be removed in RxJS 8.`,
-          es: `${name} está obsoleto desde RxJS 7 y desaparecerá en RxJS 8.`,
-        },
+        removed
+          ? {
+              en: `${name} is deprecated since RxJS 7 and will be removed in ${removedInText(removed, 'en')}.`,
+              es: `${name} está obsoleto desde RxJS 7 y desaparecerá en ${removedInText(removed, 'es')}.`,
+            }
+          : {
+              en: `${name} is deprecated since RxJS 7.`,
+              es: `${name} está obsoleto desde RxJS 7.`,
+            },
         {
           en: `Use ${replacement} instead.`,
           es: `Usa ${replacement} en su lugar.`,
@@ -226,8 +233,8 @@ export function analyzeCode(code: string, lang: Lang): Finding[] {
           es: 'toPromise() está obsoleto desde RxJS 7 y desaparecerá en RxJS 8.',
         },
         {
-          en: 'Use lastValueFrom(source$) (same behaviour) or firstValueFrom(source$) if you only need the first value.',
-          es: 'Usa lastValueFrom(source$) (mismo comportamiento) o firstValueFrom(source$) si solo necesitas el primer valor.',
+          en: 'Use lastValueFrom(source$, { defaultValue: undefined }), the exact equivalent: without defaultValue, lastValueFrom rejects with EmptyError if the source completes without emitting, while toPromise() resolved undefined. Use firstValueFrom(source$) if you only need the first value.',
+          es: 'Usa lastValueFrom(source$, { defaultValue: undefined }), el equivalente exacto: sin defaultValue, lastValueFrom rechaza con EmptyError si la fuente completa sin emitir, mientras que toPromise() resolvía undefined. Usa firstValueFrom(source$) si solo necesitas el primer valor.',
         },
         ['lastValueFrom', 'firstValueFrom'],
       );

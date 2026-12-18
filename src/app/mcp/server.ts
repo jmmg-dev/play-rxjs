@@ -2,7 +2,15 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { Lang, OperatorParam } from '../content/model';
 import { analyzeCode, Finding } from './analyze';
-import { docDescription, docParams, docTitle, docUrl, getDoc, playgroundUrl } from './docs';
+import {
+  docDescription,
+  docParams,
+  docTitle,
+  docUrl,
+  getDoc,
+  playgroundUrl,
+  removedInText,
+} from './docs';
 import { findOperators, Suggestion } from './find';
 
 export const MCP_VERSION = '1.0.0';
@@ -151,10 +159,15 @@ export function createMcpServer(): McpServer {
       if (params.length) lines.push(formatParams(note, params, l));
       if (doc.deprecated) {
         const replacement = getDoc(doc.deprecated);
+        const removed = doc.removedIn
+          ? l === 'es'
+            ? ` (desaparece en ${removedInText(doc.removedIn, l)})`
+            : ` (removed in ${removedInText(doc.removedIn, l)})`
+          : '';
         lines.push(
           l === 'es'
-            ? `OBSOLETO (desaparece en RxJS 8). Usa ${doc.deprecated} en su lugar${replacement ? `: ${link(doc.deprecated, docUrl(l, replacement.path))}` : ''}.`
-            : `DEPRECATED (removed in RxJS 8). Use ${doc.deprecated} instead${replacement ? `: ${link(doc.deprecated, docUrl(l, replacement.path))}` : ''}.`,
+            ? `OBSOLETO${removed}. Usa ${doc.deprecated} en su lugar${replacement ? `: ${link(doc.deprecated, docUrl(l, replacement.path))}` : ''}.`
+            : `DEPRECATED${removed}. Use ${doc.deprecated} instead${replacement ? `: ${link(doc.deprecated, docUrl(l, replacement.path))}` : ''}.`,
         );
       }
       return text('get_operator', lines.join('\n\n'));

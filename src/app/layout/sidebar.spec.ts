@@ -101,10 +101,14 @@ describe('Sidebar', () => {
     expect(nav.drawerOpen()).toBe(false);
   });
 
-  it('links the playground and the MCP server in the tools group', async () => {
+  it('links the playground, the MCP server and the FAQ', async () => {
     const { el, nav, fixture } = await setup('/es/mcp');
     const tools = [...el.querySelectorAll<HTMLAnchorElement>('a.tool-link')];
-    expect(tools.map((a) => a.getAttribute('href'))).toEqual(['/es/playground', '/es/mcp']);
+    expect(tools.map((a) => a.getAttribute('href'))).toEqual([
+      '/es/playground',
+      '/es/mcp',
+      '/es/faq',
+    ]);
     expect(tools[1].classList).toContain('is-active');
     expect(tools[0].classList).not.toContain('is-active');
     nav.drawerOpen.set(true);

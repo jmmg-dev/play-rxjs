@@ -1,0 +1,82 @@
+@use "page";
+
+.faq__hero {
+  max-width: 820px;
+}
+
+.faq__title {
+  margin: 0.6rem 0;
+  font-size: clamp(2.2rem, 6vw, 3.6rem);
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.faq__lead {
+  margin: 0 0 1.5rem;
+}
+
+.faq__toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.faq__section {
+  margin-top: 3rem;
+  // Clear of the sticky header when a link jumps to it
+  scroll-margin-top: 5rem;
+  > h2 {
+    margin: 0 0 1rem;
+  }
+}
+
+.faq__item {
+  margin-bottom: 0.75rem;
+  border-radius: 16px;
+  scroll-margin-top: 5rem;
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+    &::-webkit-details-marker {
+      display: none;
+    }
+    // Chevron that turns when the answer is open
+    &::after {
+      content: "";
+      flex: none;
+      width: 0.55rem;
+      height: 0.55rem;
+      border-right: 2px solid var(--pink);
+      border-bottom: 2px solid var(--pink);
+      transform: rotate(45deg);
+      transition: transform 0.2s ease;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--pink);
+      outline-offset: 2px;
+      border-radius: 16px;
+    }
+  }
+  &[open] summary::after {
+    transform: rotate(-135deg);
+  }
+}
+
+.faq__answer {
+  padding: 0 1.25rem 1.1rem;
+  color: var(--muted);
+  :first-child {
+    margin-top: 0;
+  }
+  :last-child {
+    margin-bottom: 0;
+  }
+}

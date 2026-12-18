@@ -41,6 +41,7 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/playground-page').then((m) => m.PlaygroundPage),
       },
       { path: 'mcp', loadComponent: () => import('./pages/mcp-page').then((m) => m.McpPage) },
+      { path: 'faq', loadComponent: () => import('./pages/faq-page').then((m) => m.FaqPage) },
       ...CATEGORIES.flatMap((category) => [
         { path: category.path, loadComponent: categoryPage, data: { category: category.key } },
         {

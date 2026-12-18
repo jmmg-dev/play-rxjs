@@ -170,7 +170,7 @@
     },
     "race": {
       "title": "race",
-      "description": "<p>El operador <b>race</b> en RxJS se utiliza para <b>competir</b> entre varios observables y emitir los valores del <b>primer observable que emita algo</b>. Es decir, el operador se suscribe a todos los observables que se le pasen, se queda con el que primero emita un valor y <b>cancela la suscripción</b> a los demás.</p>",
+      "description": "<p>El operador <b>race</b> en RxJS se utiliza para <b>competir</b> entre varios observables y reflejar el <b>primer observable que notifique algo</b>: un valor, la finalización o un error. Es decir, el operador se suscribe a los observables que se le pasen, se queda con el primero que envíe cualquier notificación y <b>cancela la suscripción</b> a los demás. Si el ganador completa sin emitir o falla, eso es lo que recibe el suscriptor.</p>",
       "params": [
         {
           "name": "...inputs",
@@ -179,7 +179,7 @@
           "description": "Los observables que compiten (sueltos o en un array): se queda con el primero que emite y cancela el resto."
         }
       ],
-      "example": "<p>obs2$ y obs3$ emiten al momento, pero obs2$ se suscribe primero y gana la carrera: solo se imprimen a y b, y se cancela la suscripción a los demás observables.</p>"
+      "example": "<p>race se suscribe a los observables en orden. obs1$ emite con 2 segundos de retraso; obs2$ emite al momento al suscribirse y gana la carrera: se cancela la suscripción a obs1$ y obs3$ ni siquiera llega a suscribirse. Solo se imprimen a y b.</p>"
     },
     "startWith": {
       "title": "startWith",
@@ -1802,7 +1802,7 @@
     },
     "mapTo": {
       "title": "mapTo",
-      "description": "<p>El operador <b>mapTo</b> sustituye <b>cada valor</b> emitido por el origen por el <b>mismo valor constante</b>. No mira el valor que llega: solo le importa <b>cuándo</b> emite el origen, por eso es útil para convertir eventos (clics, ticks, mensajes) en una señal fija como <b>1</b>, <b>true</b> o el nombre de una acción.</p><p>La diferencia clave con <b>map</b> es que el argumento de mapTo se <b>evalúa una sola vez</b>, al crear el pipe. <b>mapTo(new Date())</b> emite siempre la misma fecha, mientras que <b>map(() =&gt; new Date())</b> crea una nueva con cada valor. Lo mismo ocurre con los objetos: todas las emisiones comparten la misma referencia.</p><p>mapTo está <b>obsoleto</b> desde RxJS 7 y desaparecerá en la versión 8. Sustituye <b>mapTo(x)</b> por <b>map(() =&gt; x)</b>: se comporta igual con constantes y deja claro cuándo hay que recalcular el valor.</p>",
+      "description": "<p>El operador <b>mapTo</b> sustituye <b>cada valor</b> emitido por el origen por el <b>mismo valor constante</b>. No mira el valor que llega: solo le importa <b>cuándo</b> emite el origen, por eso es útil para convertir eventos (clics, ticks, mensajes) en una señal fija como <b>1</b>, <b>true</b> o el nombre de una acción.</p><p>La diferencia clave con <b>map</b> es que el argumento de mapTo se <b>evalúa una sola vez</b>, al crear el pipe. <b>mapTo(new Date())</b> emite siempre la misma fecha, mientras que <b>map(() =&gt; new Date())</b> crea una nueva con cada valor. Lo mismo ocurre con los objetos: todas las emisiones comparten la misma referencia.</p><p>mapTo está <b>obsoleto</b> desde RxJS 7 y desaparecerá en la versión 9. Sustituye <b>mapTo(x)</b> por <b>map(() =&gt; x)</b>: se comporta igual con constantes y deja claro cuándo hay que recalcular el valor.</p>",
       "params": [
         {
           "name": "value",
@@ -2598,6 +2598,10 @@
       "type": "Tipo",
       "default": "Por defecto",
       "meaning": "Qué hace"
+    },
+    "help": {
+      "title": "Ayuda",
+      "faq": "Preguntas frecuentes"
     }
   },
   "seo": {
@@ -2718,5 +2722,121 @@
     "privacyTitle": "Privacidad",
     "privacyText": "El código que envías se analiza en memoria y se descarta: no se guarda ni se ejecuta en el servidor. Los enlaces al playground llevan el código en la parte de la URL que va tras el #, que los navegadores nunca envían al servidor.",
     "ctaPlayground": "Abrir el playground"
+  },
+  "faqPage": {
+    "seoTitle": "Preguntas frecuentes sobre Play RxJS",
+    "seoDescription": "Cómo funciona Play RxJS: los diagramas de canicas, la seguridad del playground, la privacidad y el servidor MCP para tu asistente de IA.",
+    "eyebrow": "Ayuda",
+    "title": "Preguntas frecuentes",
+    "lead": "Cómo funciona la web, cómo se generan e interpretan los diagramas de canicas, cómo se protege tu código y qué hace el servidor MCP.",
+    "sections": {
+      "site": "La web",
+      "marbles": "Diagramas de canicas",
+      "security": "Seguridad y privacidad",
+      "mcp": "Servidor MCP",
+      "project": "El proyecto"
+    },
+    "items": {
+      "what": {
+        "q": "¿Qué es Play RxJS?",
+        "a": "<p>Play RxJS es una documentación interactiva de RxJS, en español e inglés. Cada operador se explica con un ejemplo que puedes modificar y ejecutar en la propia página, y el resultado se muestra en una consola y en diagramas de canicas. La web reúne {examples} ejemplos sobre operadores, subjects, conceptos básicos y casos de uso reales.</p>"
+      },
+      "official": {
+        "q": "¿En qué se diferencia de la documentación oficial?",
+        "a": "<p>La documentación oficial (<a href=\"https://rxjs.dev\" target=\"_blank\" rel=\"noopener\">rxjs.dev</a>) es la referencia completa de la API. Play RxJS tiene un objetivo didáctico: explica cada operador de forma progresiva y permite comprobar su comportamiento experimentando con el código.</p>"
+      },
+      "version": {
+        "q": "¿Qué versión de RxJS se utiliza?",
+        "a": "<p>RxJS 7.8.2. Los ejemplos importan desde <code>rxjs</code>, <code>rxjs/ajax</code>, <code>rxjs/fetch</code> y <code>rxjs/webSocket</code>, del mismo modo que en un proyecto real.</p>"
+      },
+      "deprecated": {
+        "q": "¿Por qué se documentan operadores obsoletos?",
+        "a": "<p>Porque siguen formando parte de RxJS 7 y es habitual encontrarlos en código existente. Su página explica cómo funcionan e indica qué operador debe utilizarse en su lugar; por ejemplo, <code>retryWhen</code> se sustituye por <code>retry</code>. Se eliminarán en una versión mayor posterior (cada operador tiene la suya: <code>retryWhen</code>, por ejemplo, en RxJS 9 o 10), por lo que no se recomienda usarlos en código nuevo. El MCP indica la versión de cada uno al revisar código.</p>"
+      },
+      "ownCode": {
+        "q": "¿Puedo ejecutar mi propio código?",
+        "a": "<p>Sí. En el <a href=\"/es/playground\">playground</a> puedes escribir o pegar tu código y ejecutarlo: verás su salida en la consola y sus diagramas de canicas. La opción «Copiar enlace» genera una URL para compartirlo.</p>"
+      },
+      "read": {
+        "q": "¿Cómo se lee un diagrama de canicas?",
+        "a": "<p>Cada línea horizontal representa un observable, y el tiempo avanza de izquierda a derecha. Cada canica es un valor emitido, y su color indica el tipo de valor: número, texto, array u objeto, o clic. Una barra vertical <code>|</code> indica que el observable se completa; una <code>✕</code>, que termina con un error; y una barra discontinua, que la suscripción se canceló antes de terminar. La página <a href=\"/es/basic-concepts/marbleDiagrams\">Cómo leer un diagrama de canicas</a> lo explica paso a paso.</p>"
+      },
+      "generated": {
+        "q": "¿Cómo se generan los diagramas?",
+        "a": "<p>Se generan a partir del código mientras se ejecuta; no son dibujos estáticos. Cada <code>pipe()</code> se representa como un diagrama cuyas líneas son el observable de origen y la salida de cada operador. Por eso, si modificas el código, los diagramas reflejan el nuevo comportamiento.</p>"
+      },
+      "several": {
+        "q": "¿Por qué algunos ejemplos tienen varios diagramas?",
+        "a": "<p>Todos los operadores siguen las mismas reglas:</p><ol><li><b>El primer diagrama es aquel al que se suscribe el código</b>, porque contiene el resultado final.</li><li><b>Los operadores que reciben observables como valores</b> (<code>mergeAll</code>, <code>concatAll</code>, <code>combineLatestAll</code>…) muestran esos observables dentro de su propio diagrama, justo encima de la línea del operador.</li><li><b>Cada observable interno se representa en un diagrama independiente</b>: cada petición de un <code>mergeMap</code>, cada ventana de un <code>window</code> o cada grupo de un <code>groupBy</code>. De este modo, ninguna línea muestra varias finalizaciones. Se representan hasta 4 observables internos del mismo tipo.</li></ol>"
+      },
+      "runs": {
+        "q": "¿Qué significa #2 al final del nombre de una línea?",
+        "a": "<p>Indica que esa parte del código se ha ejecutado por segunda vez, por ejemplo por un segundo suscriptor, un <code>retry</code> o un <code>repeat</code>. Cada ejecución se representa en su propia fila, de modo que una fila nunca muestra más de una finalización.</p>"
+      },
+      "more": {
+        "q": "¿Qué significa (+2)?",
+        "a": "<p>Indica que hubo más ejecuciones de las que se representan. El diagrama muestra hasta 4 ejecuciones; la etiqueta <code>#4 (+2)</code> significa que se produjeron 2 más que no aparecen en el diagrama. La consola sí las registra todas.</p>"
+      },
+      "sameInstant": {
+        "q": "¿Por qué algunas canicas simultáneas aparecen una junto a otra?",
+        "a": "<p>El código síncrono, como <code>of(1, 2, 3)</code>, emite todos sus valores en el mismo milisegundo. Si se representaran en su posición temporal exacta, las canicas quedarían superpuestas. Por eso se colocan de forma consecutiva dentro de ese mismo instante.</p>"
+      },
+      "scroll": {
+        "q": "¿Por qué algunos diagramas tienen desplazamiento horizontal?",
+        "a": "<p>Cuando las canicas no caben en el espacio disponible sin superponerse, el diagrama se amplía y permite el desplazamiento horizontal. Durante la ejecución, la vista sigue a las canicas más recientes, salvo que hayas desplazado el diagrama manualmente. Si las canicas caben, el diagrama se ajusta al ancho disponible, también en dispositivos móviles.</p>"
+      },
+      "limits": {
+        "q": "¿Existen límites en la representación?",
+        "a": "<p>Sí, para mantener la fluidez de la página: se representan hasta 200 eventos por línea y hasta 12 diagramas por ejemplo. La consola no tiene estas limitaciones.</p>"
+      },
+      "details": {
+        "q": "¿Qué ocurre al seleccionar una canica?",
+        "a": "<p>Se muestran sus detalles: el valor completo y el instante en que se emitió.</p>"
+      },
+      "where": {
+        "q": "¿Dónde se ejecuta el código?",
+        "a": "<p>Exclusivamente en tu navegador, dentro de un entorno aislado (sandbox): un <code>iframe</code> separado del resto de la página, sin acceso a las cookies, a los datos almacenados ni al contenido de la web, y sin permiso para abrir ventanas ni navegar a otras páginas. El código nunca se envía al servidor.</p>"
+      },
+      "links": {
+        "q": "¿Los enlaces del playground envían el código a algún servidor?",
+        "a": "<p>No. El código se incluye en la parte de la URL posterior al símbolo <code>#</code>, que los navegadores no envían nunca al servidor. Solo puede verlo quien abre el enlace.</p>"
+      },
+      "warning": {
+        "q": "¿Por qué aparece a veces un aviso antes de ejecutar un enlace?",
+        "a": "<p>Antes de ejecutar código procedente de un enlace, la web lo analiza y avisa si realiza acciones poco habituales en un ejemplo de RxJS:</p><ul><li>peticiones a sitios desconocidos;</li><li>ejecución de texto como código;</li><li>apertura de conexiones o envío de datos por su cuenta;</li><li>lectura de datos almacenados en el navegador;</li><li>texto codificado u oculto;</li><li>bucles que no terminan.</li></ul><p>El aviso es informativo y no garantiza que el código sea seguro; la protección real la proporciona el entorno aislado. Si no conoces el origen del enlace, se recomienda no ejecutarlo.</p>"
+      },
+      "cookies": {
+        "q": "¿Qué cookies utiliza la web?",
+        "a": "<p>Únicamente dos, para recordar tus preferencias: el idioma y el estado del menú lateral (plegado o desplegado). La web no utiliza cookies publicitarias ni de seguimiento.</p>"
+      },
+      "mcpWhat": {
+        "q": "¿Qué es el servidor MCP de Play RxJS?",
+        "a": "<p>Es un servidor basado en el protocolo MCP (Model Context Protocol) que conecta tu asistente de IA con la documentación de Play RxJS. Permite al asistente:</p><ul><li>recomendar los operadores adecuados para una tarea, sin proponer nunca operadores obsoletos;</li><li>consultar la documentación de un operador: parámetros, valores por defecto y sustituto, si está obsoleto;</li><li>revisar código RxJS para detectar APIs obsoletas y errores habituales, como suscripciones que nunca se cancelan;</li><li>abrir el código en el playground con sus diagramas de canicas.</li></ul>"
+      },
+      "mcpClients": {
+        "q": "¿Con qué asistentes es compatible?",
+        "a": "<p>Con Claude Code, Claude (escritorio y web), Cursor, VS Code con GitHub Copilot y cualquier cliente MCP que admita servidores HTTP. La dirección del servidor es <code>https://playrxjs.com/mcp</code>, y la <a href=\"/es/mcp\">página del MCP</a> incluye la configuración de cada cliente.</p>"
+      },
+      "mcpFree": {
+        "q": "¿Es gratuito? ¿Requiere una cuenta?",
+        "a": "<p>Es gratuito y no requiere cuenta ni clave de acceso.</p>"
+      },
+      "mcpCode": {
+        "q": "¿Qué ocurre con el código que se envía al servidor?",
+        "a": "<p>Se analiza en memoria y se descarta inmediatamente: no se almacena ni se ejecuta en el servidor. Cada análisis admite hasta 20.000 caracteres de código.</p>"
+      },
+      "mcpFiles": {
+        "q": "¿Puede el asistente modificar mis archivos sin confirmación?",
+        "a": "<p>No. Antes de aplicar cualquier cambio, el asistente pregunta si prefieres revisarlo primero en playrxjs.com o aplicarlo directamente.</p>"
+      },
+      "who": {
+        "q": "¿Quién mantiene Play RxJS?",
+        "a": "<p><a href=\"https://jmmg.dev\" target=\"_blank\" rel=\"noopener\">JMMG.dev</a>. Es un proyecto con fines didácticos y no incluye publicidad.</p>"
+      },
+      "support": {
+        "q": "¿Cómo puedo apoyar el proyecto?",
+        "a": "<p>Mediante una donación en <a href=\"https://ko-fi.com/jmmgdev\" target=\"_blank\" rel=\"noopener\">Ko-fi</a>. Las aportaciones contribuyen a mantener la web y el servidor MCP sin publicidad.</p>"
+      }
+    }
   }
 }

@@ -170,7 +170,7 @@
     },
     "race": {
       "title": "race",
-      "description": "<p>The <b>race</b> operator in RxJS is used to <b>race</b> between multiple observables and emit the values of the <b>first observable that emits something</b>. In other words, the operator subscribes to all the observables passed to it, keeps the one that emits a value first and <b>unsubscribes</b> from the others.</p>",
+      "description": "<p>The <b>race</b> operator in RxJS is used to <b>race</b> between multiple observables and mirror the <b>first observable to send any notification</b>: a value, completion or an error. In other words, the operator subscribes to the observables passed to it, keeps the first one to send any notification and <b>unsubscribes</b> from the others. If the winner completes without emitting or errors, that is what the subscriber receives.</p>",
       "params": [
         {
           "name": "...inputs",
@@ -179,7 +179,7 @@
           "description": "The competing observables (separate or in an array): it keeps the first one to emit and cancels the rest."
         }
       ],
-      "example": "<p>obs2$ and obs3$ emit straight away, but obs2$ is subscribed first and wins the race: only a and b are printed, and the other observables are unsubscribed.</p>"
+      "example": "<p>race subscribes to the observables in order. obs1$ emits after a 2-second delay; obs2$ emits as soon as it is subscribed and wins the race: obs1$ is unsubscribed and obs3$ never gets subscribed. Only a and b are printed.</p>"
     },
     "startWith": {
       "title": "startWith",
@@ -1802,7 +1802,7 @@
     },
     "mapTo": {
       "title": "mapTo",
-      "description": "<p>The <b>mapTo</b> operator replaces <b>every value</b> emitted by the source with the <b>same constant value</b>. It does not look at the incoming value: it only cares about <b>when</b> the source emits, which makes it handy to turn events (clicks, ticks, messages) into a fixed signal such as <b>1</b>, <b>true</b> or an action name.</p><p>The key difference with <b>map</b> is that the argument of mapTo is <b>evaluated only once</b>, when the pipe is created. <b>mapTo(new Date())</b> emits the very same date forever, whereas <b>map(() =&gt; new Date())</b> creates a new one for each value. The same happens with objects: every emission shares the same reference.</p><p>mapTo is <b>deprecated</b> since RxJS 7 and will be removed in version 8. Replace <b>mapTo(x)</b> with <b>map(() =&gt; x)</b>: it behaves the same for constants and makes it explicit when the value has to be recalculated.</p>",
+      "description": "<p>The <b>mapTo</b> operator replaces <b>every value</b> emitted by the source with the <b>same constant value</b>. It does not look at the incoming value: it only cares about <b>when</b> the source emits, which makes it handy to turn events (clicks, ticks, messages) into a fixed signal such as <b>1</b>, <b>true</b> or an action name.</p><p>The key difference with <b>map</b> is that the argument of mapTo is <b>evaluated only once</b>, when the pipe is created. <b>mapTo(new Date())</b> emits the very same date forever, whereas <b>map(() =&gt; new Date())</b> creates a new one for each value. The same happens with objects: every emission shares the same reference.</p><p>mapTo is <b>deprecated</b> since RxJS 7 and will be removed in version 9. Replace <b>mapTo(x)</b> with <b>map(() =&gt; x)</b>: it behaves the same for constants and makes it explicit when the value has to be recalculated.</p>",
       "params": [
         {
           "name": "value",
@@ -2598,6 +2598,10 @@
       "type": "Type",
       "default": "Default",
       "meaning": "What it does"
+    },
+    "help": {
+      "title": "Help",
+      "faq": "FAQ"
     }
   },
   "seo": {
@@ -2718,5 +2722,121 @@
     "privacyTitle": "Privacy",
     "privacyText": "The code you send is analyzed in memory and discarded: it is neither stored nor executed on the server. Playground links carry the code in the part of the URL after #, which browsers never send to the server.",
     "ctaPlayground": "Open the playground"
+  },
+  "faqPage": {
+    "seoTitle": "Play RxJS frequently asked questions",
+    "seoDescription": "How Play RxJS works: the marble diagrams, the security of the playground, privacy and the MCP server for your AI assistant.",
+    "eyebrow": "Help",
+    "title": "Frequently asked questions",
+    "lead": "How the site works, how the marble diagrams are generated and read, how your code is protected and what the MCP server does.",
+    "sections": {
+      "site": "The site",
+      "marbles": "Marble diagrams",
+      "security": "Security and privacy",
+      "mcp": "MCP server",
+      "project": "The project"
+    },
+    "items": {
+      "what": {
+        "q": "What is Play RxJS?",
+        "a": "<p>Play RxJS is an interactive RxJS documentation, in English and Spanish. Each operator is explained with an example you can edit and run on the page itself, and the result is shown in a console and in marble diagrams. The site brings together {examples} examples covering operators, subjects, basic concepts and real-world use cases.</p>"
+      },
+      "official": {
+        "q": "How does it differ from the official documentation?",
+        "a": "<p>The official documentation (<a href=\"https://rxjs.dev\" target=\"_blank\" rel=\"noopener\">rxjs.dev</a>) is the complete API reference. Play RxJS has a teaching purpose: it explains each operator step by step and lets you verify its behaviour by experimenting with the code.</p>"
+      },
+      "version": {
+        "q": "Which version of RxJS is used?",
+        "a": "<p>RxJS 7.8.2. The examples import from <code>rxjs</code>, <code>rxjs/ajax</code>, <code>rxjs/fetch</code> and <code>rxjs/webSocket</code>, just as in a real project.</p>"
+      },
+      "deprecated": {
+        "q": "Why are deprecated operators documented?",
+        "a": "<p>Because they are still part of RxJS 7 and are common in existing code. Their page explains how they work and which operator should be used instead; for example, <code>retryWhen</code> is replaced by <code>retry</code>. They will be removed in a later major version (each operator has its own: <code>retryWhen</code>, for example, in RxJS 9 or 10), so using them in new code is not recommended. The MCP gives the version of each one when it reviews code.</p>"
+      },
+      "ownCode": {
+        "q": "Can I run my own code?",
+        "a": "<p>Yes. In the <a href=\"/en/playground\">playground</a> you can write or paste your code and run it: you will see its output in the console and its marble diagrams. The “Copy link” option creates a URL to share it.</p>"
+      },
+      "read": {
+        "q": "How do you read a marble diagram?",
+        "a": "<p>Each horizontal line represents an observable, and time flows from left to right. Each marble is an emitted value, and its colour shows the type of value: number, text, array or object, or click. A vertical bar <code>|</code> means the observable completes; an <code>✕</code>, that it ends with an error; and a dashed bar, that the subscription was cancelled before it ended. The page <a href=\"/en/basic-concepts/marbleDiagrams\">Reading marble diagrams</a> explains it step by step.</p>"
+      },
+      "generated": {
+        "q": "How are the diagrams generated?",
+        "a": "<p>They are generated from the code while it runs; they are not static drawings. Each <code>pipe()</code> is shown as a diagram whose lines are the source observable and the output of each operator. That is why, if you change the code, the diagrams reflect the new behaviour.</p>"
+      },
+      "several": {
+        "q": "Why do some examples have several diagrams?",
+        "a": "<p>Every operator follows the same rules:</p><ol><li><b>The first diagram is the one the code subscribes to</b>, because it holds the final result.</li><li><b>Operators that receive observables as values</b> (<code>mergeAll</code>, <code>concatAll</code>, <code>combineLatestAll</code>…) show those observables inside their own diagram, just above the operator’s line.</li><li><b>Each inner observable is shown in a separate diagram</b>: each request of a <code>mergeMap</code>, each window of a <code>window</code> or each group of a <code>groupBy</code>. This way, no line shows more than one completion. Up to 4 inner observables of the same kind are shown.</li></ol>"
+      },
+      "runs": {
+        "q": "What does #2 at the end of a line’s name mean?",
+        "a": "<p>It means that part of the code ran for the second time, for example because of a second subscriber, a <code>retry</code> or a <code>repeat</code>. Each run is shown in its own row, so a row never shows more than one completion.</p>"
+      },
+      "more": {
+        "q": "What does (+2) mean?",
+        "a": "<p>It means there were more runs than are shown. The diagram shows up to 4 runs; the label <code>#4 (+2)</code> means 2 more took place that do not appear in the diagram. The console does log all of them.</p>"
+      },
+      "sameInstant": {
+        "q": "Why are some simultaneous marbles drawn side by side?",
+        "a": "<p>Synchronous code, such as <code>of(1, 2, 3)</code>, emits all its values in the same millisecond. If they were drawn at their exact time, the marbles would overlap. That is why they are placed one after another within that same instant.</p>"
+      },
+      "scroll": {
+        "q": "Why do some diagrams scroll horizontally?",
+        "a": "<p>When the marbles do not fit in the available space without overlapping, the diagram widens and can be scrolled horizontally. While the code runs, the view follows the newest marbles, unless you have scrolled the diagram yourself. If the marbles fit, the diagram takes the available width, on mobile devices too.</p>"
+      },
+      "limits": {
+        "q": "Are there any limits to what is drawn?",
+        "a": "<p>Yes, to keep the page smooth: up to 200 events per line and up to 12 diagrams per example are drawn. The console has no such limits.</p>"
+      },
+      "details": {
+        "q": "What happens when I select a marble?",
+        "a": "<p>Its details are shown: the full value and the moment it was emitted.</p>"
+      },
+      "where": {
+        "q": "Where does the code run?",
+        "a": "<p>Only in your browser, inside an isolated environment (sandbox): an <code>iframe</code> kept apart from the rest of the page, with no access to the cookies, the stored data or the content of the site, and with no permission to open windows or navigate to other pages. The code is never sent to the server.</p>"
+      },
+      "links": {
+        "q": "Do playground links send the code to a server?",
+        "a": "<p>No. The code goes in the part of the URL after the <code>#</code> symbol, which browsers never send to the server. Only whoever opens the link can see it.</p>"
+      },
+      "warning": {
+        "q": "Why does a warning sometimes appear before running a link?",
+        "a": "<p>Before running code that comes from a link, the site analyses it and warns you if it does things that are unusual in an RxJS example:</p><ul><li>requests to unknown sites;</li><li>running text as code;</li><li>opening connections or sending data on its own;</li><li>reading data stored in the browser;</li><li>encoded or hidden text;</li><li>loops that never end.</li></ul><p>The warning is for information only and does not guarantee that the code is safe; the real protection is the isolated environment. If you do not know where the link comes from, it is best not to run it.</p>"
+      },
+      "cookies": {
+        "q": "Which cookies does the site use?",
+        "a": "<p>Only two, to remember your preferences: the language and the state of the side menu (collapsed or expanded). The site uses no advertising or tracking cookies.</p>"
+      },
+      "mcpWhat": {
+        "q": "What is the Play RxJS MCP server?",
+        "a": "<p>It is a server based on the MCP protocol (Model Context Protocol) that connects your AI assistant to the Play RxJS documentation. It lets the assistant:</p><ul><li>recommend the right operators for a task, never suggesting deprecated ones;</li><li>look up an operator’s documentation: parameters, default values and its replacement, if it is deprecated;</li><li>review RxJS code to find deprecated APIs and common bugs, such as subscriptions that are never cancelled;</li><li>open the code in the playground with its marble diagrams.</li></ul>"
+      },
+      "mcpClients": {
+        "q": "Which assistants does it work with?",
+        "a": "<p>With Claude Code, Claude (desktop and web), Cursor, VS Code with GitHub Copilot and any MCP client that supports HTTP servers. The server address is <code>https://playrxjs.com/mcp</code>, and the <a href=\"/en/mcp\">MCP page</a> includes the setup for each client.</p>"
+      },
+      "mcpFree": {
+        "q": "Is it free? Does it need an account?",
+        "a": "<p>It is free and needs no account or access key.</p>"
+      },
+      "mcpCode": {
+        "q": "What happens to the code sent to the server?",
+        "a": "<p>It is analysed in memory and discarded straight away: it is neither stored nor run on the server. Each analysis accepts up to 20,000 characters of code.</p>"
+      },
+      "mcpFiles": {
+        "q": "Can the assistant change my files without asking?",
+        "a": "<p>No. Before applying any change, the assistant asks whether you would rather review it first on playrxjs.com or apply it directly.</p>"
+      },
+      "who": {
+        "q": "Who maintains Play RxJS?",
+        "a": "<p><a href=\"https://jmmg.dev\" target=\"_blank\" rel=\"noopener\">JMMG.dev</a>. It is a project for educational purposes and has no advertising.</p>"
+      },
+      "support": {
+        "q": "How can I support the project?",
+        "a": "<p>With a donation on <a href=\"https://ko-fi.com/jmmgdev\" target=\"_blank\" rel=\"noopener\">Ko-fi</a>. Contributions help keep the site and the MCP server free of advertising.</p>"
+      }
+    }
   }
 }
