@@ -9,6 +9,7 @@ import {
   OPERATOR_DOCS,
   playgroundUrl,
 } from './docs';
+import { hintScore } from './hints';
 import { Recipe, recipeCode, RECIPES } from './recipes';
 
 export interface OperatorRef {
@@ -27,6 +28,13 @@ export interface Suggestion {
   /** Playground with a runnable example already loaded. */
   playgroundUrl?: string;
 }
+
+/** Most suggestions in an answer: a task with several parts matches several recipes. */
+const MAX_SUGGESTIONS = 5;
+/** Matches by description are less precise: fewer of them. */
+const MAX_BY_DESCRIPTION = 3;
+/** Naming an operator counts more than describing it. */
+const NAME_SCORE = 10;
 
 /** Lowercase, without accents, words separated by single spaces. */
 export function normalize(text: string): string {
@@ -83,44 +91,74 @@ async function fromRecipe(recipe: Recipe, lang: Lang): Promise<Suggestion> {
   };
 }
 
+/** Operators whose name is also an everyday English word: in a sentence it is not a mention. */
+const EVERYDAY_NAMES = new Set(
+  'count empty every expand find first from generate last map max merge min never of race range repeat sample share single skip take window'.split(
+    ' ',
+  ),
+);
+
+/** Whether the request names the operator ("pairwise", "the first operator", "take()"). */
+function names(goal: string, query: string, id: string): boolean {
+  const name = id.toLowerCase();
+  if (!query.includes(` ${name} `)) return false;
+  return (
+    !EVERYDAY_NAMES.has(name) ||
+    query.trim() === name ||
+    query.includes(` ${name} operator `) ||
+    query.includes(` operador ${name} `) ||
+    goal.includes(`${id}(`)
+  );
+}
+
 /**
  * Suggests the operators for a task described in natural language (English or Spanish).
- * Curated recipes come first; then operators whose name or description match the words.
- * Deprecated operators are never suggested.
+ * Recipes, hints and operator names go first; the words of the descriptions are only used when
+ * none of them matches, because they are much less precise. Deprecated ones are never suggested.
  */
-export async function findOperators(goal: string, lang: Lang, limit = 3): Promise<Suggestion[]> {
+export async function findOperators(
+  goal: string,
+  lang: Lang,
+  limit = MAX_SUGGESTIONS,
+): Promise<Suggestion[]> {
   const query = ` ${normalize(goal)} `;
+  const request = query.trim().split(' ');
   const queryWords = new Set(words(goal));
+  const operatorScore = (id: string) =>
+    hintScore(id, request) + (names(goal, query, id) ? NAME_SCORE : 0);
 
   const recipes = RECIPES.map((recipe) => ({
-    recipe,
-    score: recipe.keywords.reduce(
-      (sum, k) => sum + (query.includes(` ${k} `) ? k.split(' ').length * 2 : 0),
-      0,
-    ),
-  }))
-    .filter((r) => r.score > 0)
+    score:
+      recipe.keywords.reduce(
+        (sum, k) => sum + (query.includes(` ${k} `) ? k.split(' ').length * 2 : 0),
+        0,
+      ) + (recipe.operators.length === 1 ? operatorScore(recipe.operators[0]) : 0),
+    build: () => fromRecipe(recipe, lang),
+  }));
+  const inRecipe = new Set(
+    RECIPES.filter((r) => r.operators.length === 1).map((r) => r.operators[0]),
+  );
+  const available = OPERATOR_DOCS.filter((doc) => !doc.deprecated);
+  const operators = available
+    .filter((doc) => !inRecipe.has(doc.id))
+    .map((doc) => ({
+      score: operatorScore(doc.id),
+      build: () => single(doc, docDescription(doc, lang), lang),
+    }));
+
+  const best = [...recipes, ...operators]
+    .filter((o) => o.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, limit);
+  if (best.length) return Promise.all(best.map((o) => o.build()));
 
-  const suggestions = await Promise.all(recipes.map((r) => fromRecipe(r.recipe, lang)));
-  const taken = new Set(suggestions.flatMap((s) => s.operators.map((o) => o.id)));
-
-  if (suggestions.length < limit) {
-    const operators = OPERATOR_DOCS.filter((doc) => !doc.deprecated && !taken.has(doc.id))
-      .map((doc) => {
-        const name = doc.id.toLowerCase();
-        const text = new Set(words(`${docTitle(doc, lang)} ${docDescription(doc, lang)}`));
-        let score = query.includes(` ${name} `) ? 10 : 0;
-        for (const w of queryWords) if (text.has(w)) score++;
-        return { doc, score };
-      })
-      .filter((o) => o.score > 1)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, limit - suggestions.length);
-    for (const { doc } of operators)
-      suggestions.push(await single(doc, docDescription(doc, lang), lang));
-  }
-
-  return suggestions;
+  const byDescription = available
+    .map((doc) => {
+      const text = new Set(words(`${docTitle(doc, lang)} ${docDescription(doc, lang)}`));
+      return { doc, score: [...queryWords].filter((w) => text.has(w)).length };
+    })
+    .filter((o) => o.score > 1)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, Math.min(limit, MAX_BY_DESCRIPTION));
+  return Promise.all(byDescription.map(({ doc }) => single(doc, docDescription(doc, lang), lang)));
 }

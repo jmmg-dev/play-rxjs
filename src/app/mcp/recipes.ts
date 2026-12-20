@@ -92,6 +92,22 @@ input$
     },
   },
   {
+    id: 'sequences',
+    keywords: [
+      'sequences',
+      'one sequence after another',
+      'when the first completes',
+      'secuencias',
+      'una secuencia detras de otra',
+      'cuando termine el primero',
+    ],
+    operators: ['concat'],
+    explanation: {
+      en: 'concat subscribes to several known observables one after another: each one starts when the previous one completes.',
+      es: 'concat se suscribe a varios observables ya conocidos, uno detrás de otro: cada uno empieza cuando se completa el anterior.',
+    },
+  },
+  {
     id: 'parallel-limit',
     keywords: [
       'parallel',
@@ -413,11 +429,18 @@ timer(0, 1000)
     keywords: [
       'state',
       'accumulate',
+      'accumulates',
+      'accumulating',
+      'accumulated',
       'running total',
       'store',
       'redux',
       'estado',
       'acumular',
+      'acumula',
+      'acumulando',
+      'acumulado',
+      'acumulada',
       'total acumulado',
       'ir sumando',
     ],
@@ -434,6 +457,25 @@ timer(0, 1000)
     explanation: {
       en: 'firstValueFrom (or lastValueFrom) turns an observable into a promise you can await. They replace the deprecated toPromise().',
       es: 'firstValueFrom (o lastValueFrom) convierte un observable en una promesa que puedes usar con await. Sustituyen al obsoleto toPromise().',
+    },
+  },
+  // Last on purpose: on a tie, the main operator goes first (retry with delay -> retry)
+  {
+    id: 'delay',
+    keywords: [
+      'delay',
+      'delays',
+      'delayed',
+      'retardo',
+      'retardos',
+      'retraso',
+      'retrasos',
+      'retrasar',
+    ],
+    operators: ['delay'],
+    explanation: {
+      en: 'delay shifts every value of the source by the given time. Applied to each inner observable, each one can have its own delay.',
+      es: 'delay retrasa todos los valores del origen el tiempo indicado. Aplicado a cada observable interno, cada uno puede tener su propio retardo.',
     },
   },
 ];

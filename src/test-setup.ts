@@ -14,3 +14,7 @@ const emptyRect = () => ({
 
 Range.prototype.getClientRects ??= emptyRects;
 Range.prototype.getBoundingClientRect ??= emptyRect as () => DOMRect;
+
+// The playground loads its editor with import(): wait for it, or Vitest reports an error when a
+// file finishes halfway through the load.
+afterAll(() => vi.dynamicImportSettled());

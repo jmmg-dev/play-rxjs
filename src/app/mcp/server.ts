@@ -53,6 +53,10 @@ const text = (tool: string, value: string) => ({
   content: [{ type: 'text' as const, text: '`' + SIGNATURE + ' · ' + tool + '`\n' + value }],
 });
 
+/** The playground has no buttons or inputs of its own: code that looks for them would fail. */
+const NO_PAGE_ELEMENTS =
+  'The playground page has no buttons or inputs: use interval, timer or of as the source instead of DOM elements.';
+
 /** A markdown link with a short text: the URLs (above all the playground ones) are long. */
 const link = (label: string, url: string) => `[${label}](${url})`;
 
@@ -131,7 +135,7 @@ export function createMcpServer(): McpServer {
         );
       return text(
         'find_operators',
-        `${suggestions.map((s, i) => formatSuggestion(s, i, l)).join('\n\n')}\n\nNext: write the code for the user's case and call playground_link with it.`,
+        `${suggestions.map((s, i) => formatSuggestion(s, i, l)).join('\n\n')}\n\nNext: write the code for the user's case and call playground_link with it. ${NO_PAGE_ELEMENTS}`,
       );
     },
   );
@@ -170,6 +174,9 @@ export function createMcpServer(): McpServer {
             : `DEPRECATED${removed}. Use ${doc.deprecated} instead${replacement ? `: ${link(doc.deprecated, docUrl(l, replacement.path))}` : ''}.`,
         );
       }
+      lines.push(
+        `Next: write a short example of ${doc.deprecated ?? doc.id} (for the user's case, if they gave one), call playground_link with it and include the link in your reply. ${NO_PAGE_ELEMENTS}`,
+      );
       return text('get_operator', lines.join('\n\n'));
     },
   );
