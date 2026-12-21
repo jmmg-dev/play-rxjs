@@ -1,4 +1,13 @@
-# Play RxJS v2
+<p align="center">
+  <img src="public/images/logo-prx.svg" width="96" alt="Play RxJS logo">
+</p>
+
+<h1 align="center">Play RxJS</h1>
+
+<p align="center">
+  Interactive RxJS documentation with live examples and marble diagrams, in English and Spanish.<br>
+  <a href="https://playrxjs.com"><b>playrxjs.com</b></a>
+</p>
 
 Interactive, bilingual (English / Spanish) RxJS documentation. Every example is a **live playground**: edit the code, press **Run** (or `Ctrl + Enter`) and watch the console react in real time. **Reset** restores the original example.
 
@@ -10,12 +19,18 @@ It also ships an **[MCP server](#mcp-server)** (`https://playrxjs.com/mcp`) that
 - RxJS 7.8
 - CodeMirror 6 (editor, lazy loaded) + Lezer (identical syntax highlighting on the server)
 - Sucrase (in-browser TypeScript transpilation, lazy loaded)
-- Express server, deployable on Vercel
+- Express server (SSR and the MCP endpoint)
 - MCP server with `@modelcontextprotocol/sdk` (Streamable HTTP, stateless) + zod
 - ESLint (`angular-eslint`) + Prettier
 - Vitest + jsdom (unit tests, run through Angular's `@angular/build:unit-test` builder) with v8 coverage
 - Playwright + axe-core (end-to-end tests against the production build, desktop and mobile)
 - GitHub Actions (lint, unit tests with coverage gate and E2E on every push / pull request to `main`)
+
+## Screenshot
+
+The `takeWhile` page: the example runs as the page loads, the console shows each value with its time and the marble diagram is drawn from that same run.
+
+![takeWhile page on playrxjs.com: the code, its console output and the marble diagram](docs/screenshot-takewhile.png)
 
 ## How it works
 
@@ -34,7 +49,7 @@ For a walkthrough of the code, from the URL to the running example, see the app 
 | MCP server (tools, analyzer, recipes) and its page          | `src/app/mcp/`, `src/app/pages/mcp-page.ts`                    |
 
 - **URLs are localized**: `/en/...` and `/es/...`. `/` redirects to the preferred language (cookie → `Accept-Language`).
-- **Every documentation page is prerendered** for both languages (334 pages), so the full documentation reaches crawlers and users already rendered. Unknown pages are rendered on demand with a real `404` status.
+- **Every documentation page is prerendered** for both languages (336 pages), so the full documentation reaches crawlers and users already rendered. Unknown pages are rendered on demand with a real `404` status.
 - **Marbles**: an example runs as its page loads (one with buttons, when the user runs it and uses them) and its marble diagrams are drawn from that run, so they always match its console.
 - **Sandbox**: user code is transpiled with Sucrase and executed inside a throw-away `<iframe sandbox="allow-scripts">` (opaque origin). Run / Stop / Reset destroy the iframe, so intervals and subscriptions never leak. `import ... from 'rxjs'`, `'rxjs/ajax'`, `'rxjs/fetch'` and `'rxjs/webSocket'` work as in a real project. A simulated `userService` (HTTP with latency) is available for the data examples.
 
@@ -46,6 +61,16 @@ For a walkthrough of the code, from the URL to the running example, see the app 
 4. Run `npm run check:examples` — it verifies that every example compiles, runs and has EN/ES texts.
 
 ## MCP server
+
+Play RxJS also works inside your AI assistant. Connect the MCP server and ask in English or Spanish, without leaving your editor:
+
+- _"Which operator do I need for a search box that cancels the previous request?"_ → the operators, their pages and a playground link with a runnable example.
+- _"Review this code"_ → deprecated APIs and common bugs (subscriptions that never end, nested `subscribe()`…), each with the page that explains the fix.
+- _"Show me this code in the playground"_ → a link that opens it on playrxjs.com with its marble diagrams.
+
+It works with any client that supports remote MCP servers over HTTP (Claude, Cursor, VS Code…). It is free, needs no account or key, and the code you send is not stored.
+
+### Connecting it
 
 `https://playrxjs.com/mcp` is a remote [Model Context Protocol](https://modelcontextprotocol.io) server: nothing to install, no account or key. Users describe what they want or paste their code, and the assistant answers with links to the site. Installation for each client is explained on the [/mcp page](https://playrxjs.com/en/mcp); for Claude Code:
 
@@ -70,7 +95,7 @@ The server instructions tell the assistant to answer in the user's language and,
 
 - **Endpoint** (`src/server.ts`): `POST /mcp` creates a server + Streamable HTTP transport per request (stateless, JSON responses), with CORS open to any origin. `GET /mcp` from a browser redirects to the `/{lang}/mcp` page; other GETs answer `405`. Bodies over 200 KB get a `413` with a JSON-RPC error, and `code` is limited to 20,000 characters.
 - **Data**: everything comes from the same catalog and locale files as the site (`src/app/mcp/docs.ts`), so new operators are available to the MCP without extra work. Deprecated pages stay documented; the MCP only uses them to point to their replacement.
-- **`find_operators`** (`find.ts`): scores curated recipes by keyword phrases (`recipes.ts`, EN/ES, lowercase, no accents), then falls back to a text search over the titles and descriptions of non-deprecated operators.
+- **`find_operators`** (`find.ts`): scores curated recipes by keyword phrases (`recipes.ts`) and operators by hints, the way people describe them without naming them (`hints.ts`: word roots, alternatives and numbers, in any order), both in EN/ES, plus the operator names (common English words such as `of` or `every` only count when the request clearly names the operator). Up to 5 suggestions, so a request with several steps gets all its parts. Only when nothing matches does it search the titles and descriptions of non-deprecated operators.
 - **`analyze_code`** (`analyze.ts`): parses the code with Lezer (TypeScript dialect) and walks the call expressions. Rules:
   - Deprecated: operators marked `deprecated` in the catalog (only when imported from `rxjs`, or in snippets without imports), `toPromise()`, `subscribe(next, error, complete)`, `throwError(value)`, `combineLatest` / `forkJoin` with separate arguments.
   - Problems: nested `subscribe()`, `subscribe()` in loops, subscriptions in a component (constructor, `ngOnInit` or any method, also pasted without their class) to a source that never completes (`interval`, `timer(a, b)`, `fromEvent`, Subjects, `route.params` / `paramMap` / `queryParams` / `data`, `router.events`, `valueChanges` / `statusChanges`, `store.select`, properties ending in `$`), whatever operators are piped, with no `takeUntil` / `takeUntilDestroyed` / `take` / `first` / `takeWhile` and not stored or added to a `Subscription` that is unsubscribed, `shareReplay` without `refCount: true`, `mergeMap` after `debounceTime` (search), `toArray` / `reduce` / `last`… on `interval`, `fromEvent` or `timer(a, b)` without a limit.
@@ -112,11 +137,11 @@ Unit tests use **Vitest** with a **jsdom** environment, run by Angular's officia
 
 **Playwright** runs the E2E tests in `e2e/` against the **production build** served by the SSR server (`npm run build` + `npm run serve:ssr` on port 3100, started by `webServer` in `playwright.config.ts`), in desktop Chrome and an emulated Pixel 7.
 
-- **Every route** (`routes.spec.ts`): the list is built from the same catalog as the sitemap — and a test checks that both match — so new sections and operators are covered automatically. Each of the 330 pages (165 per language) must answer `200`, have a single visible `h1`, a title and the right `lang`; unknown pages must answer a real `404` with the error page. Runs on desktop only (the HTML is the same on mobile).
+- **Every route** (`routes.spec.ts`): the list is built from the same catalog as the sitemap — and a test checks that both match — so new sections and operators are covered automatically. Each of the 334 pages (167 per language) must answer `200`, have a single visible `h1`, a title and the right `lang`; unknown pages must answer a real `404` with the error page. Runs on desktop only (the HTML is the same on mobile).
 - **Critical flows**: navigation (home → section → operator, pager, breadcrumbs, skip link, desktop sidebar, mobile drawer), language switch (same page, remembered for `/`, browser language, a full walk in each language), search (button, Ctrl+K, arrow keys, Enter, Esc), playground (run, console output, stop, clear, edit + Ctrl+Enter, reset, compile errors, info panel) and support (header heart and menu entry → `#support` below the header, Ko-fi in a new tab, mocked).
 - **No errors allowed**: a shared fixture (`e2e/fixtures.ts`) fails any test whose page logs a console error, throws, or gets a failed / 4xx response from our own server.
 - **Accessibility**: `@axe-core/playwright` checks the home, a section, an operator and the 404 page in both languages and fails on serious or critical violations.
-- **CI/CD**: the `e2e` job of `ci-cd.yml` runs after `checks`, installs Chromium, runs `npm run test:e2e` and uploads the HTML report (`playwright-report`) as an artifact. To block deploys or merges when it fails, add the `e2e` check to Vercel's Deployment Checks and to the branch protection rule.
+- **CI/CD**: the `e2e` job of `ci-cd.yml` runs after `checks`, installs Chromium, runs `npm run test:e2e` and uploads the HTML report (`playwright-report`) as an artifact. To block deploys or merges when it fails, add the `e2e` check to the branch protection rule.
 
 #### Running the E2E tests
 
@@ -134,7 +159,7 @@ npx playwright install chromium
 
 | Command                                  | What it does                                                                                 |
 | ---------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `npm run test:e2e`                       | Builds the app, serves it on :3100 and runs the whole suite in desktop and mobile (~2.5 min) |
+| `npm run test:e2e`                       | Builds the app, serves it on :3100 and runs the whole suite in desktop and mobile (~4-5 min) |
 | `npm run test:e2e:ui`                    | Playwright UI: pick tests, watch them step by step in the browser and rerun the failing ones |
 | `npm run test:e2e:report`                | Opens the HTML report of the last run (traces and screenshots of failures)                   |
 | `npx playwright test e2e/search.spec.ts` | Runs a single file                                                                           |
@@ -151,19 +176,9 @@ PORT=3100 npm run serve:ssr   # PowerShell: $env:PORT=3100; npm run serve:ssr
 
 Together with `npm run check:examples` (every example run against the real RxJS), this covers what unit tests cannot: server rendering and the real browser (layout, hydration, the sandbox iframe running RxJS).
 
-## Deploying to Vercel
+## License
 
-The repo is ready to import in Vercel (no framework preset needed, everything is in `vercel.json`):
-
-- `dist/play-rxjs/browser` (assets + prerendered pages) is served from the CDN.
-- Any other request goes to the `api/index.mjs` function, which runs the Angular SSR Express handler (`reqHandler`).
-- The build command deletes `browser/index.csr.html` (the server bundle keeps its own copy): otherwise Vercel serves that empty app shell for `/` and the server never redirects it to `/en` or `/es`.
-
-Before going live with a custom domain, update:
-
-- `SITE_URL` in `src/app/core/site.ts` (canonical, hreflang, Open Graph, sitemap)
-- `public/robots.txt` (sitemap URL)
-- `security.allowedHosts` in `angular.json` (hosts allowed to be server-rendered)
+[MIT](LICENSE) © 2027 Juan Manuel Muñoz González
 
 ## Author
 

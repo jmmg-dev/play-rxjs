@@ -30,7 +30,7 @@ import { Icon } from '../shared/icon';
               <img src="/brand/jmmg-dev-dark-bg.svg" alt="" width="80" height="15" />
             </a>
             <span aria-hidden="true">·</span>
-            <span>© 2026 JMMG.dev</span>
+            <span>© 2027 JMMG.dev</span>
           </p>
         </div>
         <nav class="footer__links" [attr.aria-label]="'operators.title' | t">

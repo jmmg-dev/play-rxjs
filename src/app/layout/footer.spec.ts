@@ -21,7 +21,7 @@ describe('Footer', () => {
     expect(credit.getAttribute('href')).toBe('https://jmmg.dev');
     expect(credit.getAttribute('target')).toBe('_blank');
     expect(credit.getAttribute('rel')).toBe('noopener');
-    expect(el.querySelector('.poweredby')?.textContent).toContain('© 2026 JMMG.dev');
+    expect(el.querySelector('.poweredby')?.textContent).toContain('© 2027 JMMG.dev');
   });
 
   it('no longer shows the author line', () => {

@@ -20,6 +20,7 @@
     "check:examples": "node scripts/check-examples.mjs"
   },
   "private": true,
+  "license": "MIT",
   "packageManager": "npm@11.19.1",
   "dependencies": {
     "@angular/common": "^22.2.0",
